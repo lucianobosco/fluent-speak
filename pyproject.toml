@@ -42,5 +42,25 @@ fluent-speak = "fluent_speak.adapters.cli.commands:main"
 line-length = 100
 target-version = "py311"
 
+# Conjunto explícito: los defaults de ruff cambian entre versiones y eso rompería
+# el CI sin que nadie haya tocado el código.
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle
+    "F",    # pyflakes
+    "I",    # isort
+    "UP",   # pyupgrade
+    "B",    # bugbear
+    "SIM",  # simplify
+    "RUF",  # reglas propias de ruff
+    "BLE",  # except Exception a pelo
+]
+# Los prompts de la CLI usan › a propósito
+allowed-confusables = ["›"]
+
+[tool.ruff.lint.per-file-ignores]
+# Los tests tocan helpers privados a propósito y usan asserts por todas partes
+"tests/**" = ["S101"]
+
 [tool.pytest.ini_options]
 asyncio_mode = "auto"

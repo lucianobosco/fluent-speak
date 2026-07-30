@@ -16,8 +16,8 @@ pip install -e ".[cloud,mic,dev]"                   # extras: cloud, mic, tts-lo
 pytest tests/ -v                                    # asyncio_mode = "auto" (no @pytest.mark.asyncio needed)
 pytest tests/unit/test_settings.py::test_legacy_silence_level_maps_to_sensitivity -v   # single test
 
-ruff check src/ tests/                              # line-length 100, target py311
-ruff format src/ tests/
+ruff check src/ tests/                              # rule set pinned in pyproject
+ruff format src/ tests/                             # CI runs --check, keep it formatted
 
 fluent-speak ui                                     # also: listen, config, devices, models
 streamlit run src/fluent_speak/adapters/streamlit_components/app.py
@@ -42,12 +42,15 @@ infrastructure/   llm/{openai,ollama,groq}, stt/faster_whisper, tts/{edge_tts,co
                   audio/playback.py — CLI playback, no domain port (a UI detail)
 application/      providers.py = composition root (build_llm/stt/tts/vad + Providers bundle)
                   voice_turn.py = the STT→LLM→TTS use case + DEFAULT_SYSTEM_PROMPT
+                  listen_session.py = continuous VAD-driven loop over voice_turn
 kernel/           settings.py — loads config/settings.toml into dataclasses
 adapters/         cli/commands.py (typer), streamlit_components/ (app.py + volume_meter.py)
 shared/           audio_utils.py (PCM→WAV, chunking), logger_config.py (loguru)
 ```
 
-Two entry points, one use case: `fluent-speak listen` drives the WebRTC VAD from the local microphone, the Streamlit app records in the browser. Both call `run_voice_turn`.
+Two entry points, one use case: `fluent-speak listen` drives the WebRTC VAD from the local microphone via `run_listen_session`, the Streamlit app records in the browser. Both end up in `run_voice_turn`. Presentation (printing, playback) is injected as `on_turn`, so the session logic stays testable with doubles — see `tests/integration/test_listen_session.py`, which fakes the VAD's worker thread.
+
+Shared port doubles live in `tests/fakes.py`; don't import fakes from another test module.
 
 The turn logic lives in `application/voice_turn.py`, **not** in the Streamlit app — that is what makes it testable with port doubles (`tests/integration/test_voice_turn.py`). A new UI should call `run_voice_turn`, not reimplement the chain.
 
@@ -89,5 +92,5 @@ Multi-stage build; `--build-arg EXTRAS` selects the optional-dependency groups, 
 ### Still pending
 
 - **Global hotkey** (F9 / Ctrl+Space per `IMPLEMENTATION_PLAN.md`): `fluent-speak listen` opens and closes each turn with the VAD, not with a key. `pynput` sits in the `mic` extra for that work.
-- **Echo cancellation**: `listen` ignores input while the assistant is talking (`busy` flag), but on speakers the tail of a response can still bleed into the next turn. Headphones for now.
+- **Echo cancellation**: `listen` ignores input while the assistant is talking (`busy` flag), but on speakers the tail of a response can still bleed into the next turn. Headphones for now. The flip side is covered by `test_speech_while_processing_is_dropped`: speaking over the assistant loses that phrase, by design.
 - **Third-party gotcha**: `webrtcvad` imports `pkg_resources`, which setuptools 81+ no longer ships, so the `mic` extra depends on the `webrtcvad-wheels` fork instead. Don't "fix" it back to `webrtcvad`.

@@ -159,11 +159,11 @@ class OpenAILLM(LLMProvider):
                     kwargs["organization"] = self._config.organization
 
                 self._client = AsyncOpenAI(**kwargs)  # type: ignore[call-arg]
-            except ImportError:
+            except ImportError as exc:
                 raise RuntimeError(
                     "openai package is required for OpenAI LLM adapter. "
                     "Install it with: pip install openai"
-                )
+                ) from exc
         return self._client
 
 

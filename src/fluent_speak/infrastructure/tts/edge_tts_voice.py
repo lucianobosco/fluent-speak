@@ -1,4 +1,4 @@
-"""edge-tts TTS adapter - Implements the TextToSpeechProvider port using Microsoft Edge's free TTS."""
+"""edge-tts TTS adapter — implementa TextToSpeechProvider con las voces gratuitas de Edge."""
 
 from __future__ import annotations
 
@@ -77,11 +77,11 @@ class EdgeTTSSynthesizer(TextToSpeechProvider):
         """
         try:
             import edge_tts  # type: ignore[import-untyped]
-        except ImportError:
+        except ImportError as exc:
             raise RuntimeError(
                 "edge-tts package is required for TTS adapter. "
                 "Install it with: pip install edge-tts"
-            )
+            ) from exc
 
         voice_name = voice or self._config.voice
 

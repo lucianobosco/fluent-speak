@@ -13,8 +13,19 @@ from fluent_speak.shared.audio_utils import pcm_to_wav_bytes
 # Configuration
 # ---------------------------------------------------------------------------
 
-# Modelo multilingüe con clonación de voz; sirve para español sin más ajustes
-DEFAULT_MODEL_NAME = "tts_models/multilingual/multi-dataset/xtts_v2"
+# Monolocutor español: sintetiza sin voz de referencia, es el caso por defecto
+DEFAULT_MODEL_NAME = "tts_models/es/mai/tacotron2-DDC"
+
+# Multilingüe con clonación. XTTS *exige* una referencia, así que solo se elige
+# cuando hay speaker_wav: ponerlo por defecto rompía la síntesis sin referencia.
+CLONING_MODEL_NAME = "tts_models/multilingual/multi-dataset/xtts_v2"
+
+
+def resolve_model_name(model_name: str, speaker_wav: str | None) -> str:
+    """Elige el modelo de Coqui según haya o no voz de referencia."""
+    if model_name:
+        return model_name
+    return CLONING_MODEL_NAME if speaker_wav else DEFAULT_MODEL_NAME
 
 
 class CoquiTTSConfig:
@@ -80,8 +91,9 @@ class CoquiTTSSynthesizer(TextToSpeechProvider):
         """
         import asyncio
 
-        model = self._get_model()
+        # El modelo se elige según haya referencia, así que hay que resolverla antes
         speaker_wav = voice or self._config.speaker_wav
+        model = self._get_model(speaker_wav)
 
         # Run synthesis in executor (TTS is CPU-bound)
         def _synthesize() -> tuple[Any, int]:
@@ -137,19 +149,26 @@ class CoquiTTSSynthesizer(TextToSpeechProvider):
 
     # -- internal helpers ----------------------------------------------------
 
-    def _get_model(self) -> Any:
-        """Lazy-initialize the Coqui TTS model."""
+    def _get_model(self, speaker_wav: str | None = None) -> Any:
+        """Lazy-initialize the Coqui TTS model.
+
+        Args:
+            speaker_wav: Voz de referencia; decide si hace falta un modelo con
+                clonación. Solo cuenta en la primera llamada: el modelo se cachea.
+        """
         if self._model is None:
             try:
                 from TTS.api import TTS  # type: ignore[import-untyped]
-            except ImportError:
+            except ImportError as exc:
                 raise RuntimeError(
                     "coqui-tts package is required for TTS adapter. "
                     "Install it with: pip install coqui-tts"
-                )
+                ) from exc
 
             model_kwargs: dict[str, Any] = {
-                "model_name": self._config.model_name or DEFAULT_MODEL_NAME,
+                "model_name": resolve_model_name(
+                    self._config.model_name, speaker_wav or self._config.speaker_wav
+                ),
                 "progress_bar": False,
             }
             if self._config.config_path:

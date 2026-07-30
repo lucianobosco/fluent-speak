@@ -558,6 +558,10 @@ el bundle LLM + STT + TTS. Es el **único** módulo que menciona clases concreta
 recorta el historial, pide respuesta al LLM y la sintetiza. Cualquier interfaz (CLI,
 Streamlit, API) debe llamar aquí en vez de reimplementar la cadena.
 
+**`application/listen_session.py`** — `run_listen_session()`: escucha continua con el
+VAD, un turno por frase. La presentación se inyecta con `on_turn`, así que la CLI pone
+los colores y la reproducción, y la sesión se puede probar con dobles.
+
 ## Estructura del proyecto
 
 ```
@@ -780,6 +784,7 @@ En la UI: selecciona provider = "openai", ingresa tu `sk-...` API key.
 | Micrófono local | ✅ `fluent-speak listen` | VAD → STT → LLM → TTS → altavoces |
 | Docker | ✅ Imagen + compose | Micrófono pasable al contenedor solo en Linux |
 | Tests | ✅ Unit + integration | Sin red ni modelos; los adapters reales no se ejercitan |
+| CI | ✅ GitHub Actions | Lint, formato y tests en 3.11 y 3.12 + build de la imagen |
 | Tecla global (F9) | 🚧 Pendiente | `pynput`; hoy el turno lo abre el VAD |
 | Cancelación de eco | 🚧 Pendiente | Usá auriculares o el asistente se oye a sí mismo |
 
@@ -806,7 +811,10 @@ En la UI: selecciona provider = "openai", ingresa tu `sk-...` API key.
 - [x] Captura de micrófono local (`fluent-speak listen`)
 - [x] Reproducción por altavoz fuera del navegador
 - [x] Docker support (imagen por perfiles + compose con Ollama)
+- [x] CI en GitHub Actions
 - [ ] Tecla global (F9 / Ctrl+Space) para abrir y cerrar el turno
+- [ ] Respuesta en streaming (los adapters ya exponen `generate_stream`, nadie lo usa)
+- [ ] Persistir la conversación entre recargas
 - [ ] Cancelación de eco para poder usar altavoces
 
 ## Licencia

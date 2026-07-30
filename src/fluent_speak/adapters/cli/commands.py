@@ -14,7 +14,6 @@ import asyncio
 import signal
 import subprocess
 import sys
-import threading
 from pathlib import Path
 
 import typer
@@ -28,9 +27,6 @@ app = typer.Typer(
 )
 
 _APP_MODULE = Path(__file__).resolve().parents[1] / "streamlit_components" / "app.py"
-
-# Audio más corto que esto (0,3 s a 16kHz/16-bit mono) no llega a ser una frase
-_MIN_AUDIO_BYTES = int(0.3 * 16000 * 2)
 
 
 @app.callback()
@@ -86,7 +82,7 @@ def devices() -> None:
         microphones = WebRTCVAD.list_available_microphones()
     except RuntimeError as exc:
         typer.secho(str(exc), fg=typer.colors.RED)
-        raise typer.Exit(1)
+        raise typer.Exit(1) from exc
 
     if not microphones:
         typer.echo("No se encontraron dispositivos de entrada.")
@@ -112,13 +108,14 @@ def listen(
         asyncio.run(_listen_loop(settings, mute=mute))
     except RuntimeError as exc:
         typer.secho(str(exc), fg=typer.colors.RED)
-        raise typer.Exit(1)
+        raise typer.Exit(1) from exc
 
 
 async def _listen_loop(settings: Settings, *, mute: bool) -> None:
     """Escucha el micrófono y ejecuta un turno de conversación por cada frase."""
+    from fluent_speak.application.listen_session import run_listen_session
     from fluent_speak.application.providers import Providers, build_vad
-    from fluent_speak.application.voice_turn import DEFAULT_SYSTEM_PROMPT, run_voice_turn
+    from fluent_speak.application.voice_turn import DEFAULT_SYSTEM_PROMPT, VoiceTurn
     from fluent_speak.domain.service.conversation_service import ConversationService
     from fluent_speak.infrastructure.audio.playback import play_audio
 
@@ -128,55 +125,25 @@ async def _listen_loop(settings: Settings, *, mute: bool) -> None:
     conversation = service.create_conversation(DEFAULT_SYSTEM_PROMPT)
     conversation.start()
 
-    loop = asyncio.get_running_loop()
-    # El VAD invoca los callbacks desde su hilo de captura: `busy` evita encadenar
-    # turnos y, sobre todo, que el TTS se escuche a sí mismo por el micrófono.
-    busy = threading.Event()
-
-    async def handle_turn(audio: bytes) -> None:
-        try:
-            turn = await run_voice_turn(
-                providers,
-                conversation,
-                audio,
-                service=service,
-                language=settings.stt.language,
-                model=settings.llm.model,
-                voice=settings.tts.voice,
-            )
-            if turn is None:
-                return
-
-            typer.secho(f"vos › {turn.transcript.text}", fg=typer.colors.CYAN)
-            typer.secho(f"bot › {turn.response}\n", fg=typer.colors.GREEN)
-
-            if not mute:
-                await play_audio(turn.synthesis.audio_data, turn.synthesis.format)
-        except Exception as exc:  # noqa: BLE001 - un turno fallido no corta la sesión
-            typer.secho(f"Error en el turno: {exc}", fg=typer.colors.RED)
-        finally:
-            vad.clear_buffer()
-            busy.clear()
-
-    def on_speech_end() -> None:
-        if busy.is_set():
-            vad.clear_buffer()
-            return
-
-        audio = vad.captured_audio_bytes
-        vad.clear_buffer()
-        if len(audio) < _MIN_AUDIO_BYTES:
-            return  # carraspeos y golpes de mesa
-
-        busy.set()
-        asyncio.run_coroutine_threadsafe(handle_turn(audio), loop)
+    async def show_turn(turn: VoiceTurn) -> None:
+        typer.secho(f"vos › {turn.transcript.text}", fg=typer.colors.CYAN)
+        typer.secho(f"bot › {turn.response}\n", fg=typer.colors.GREEN)
+        if not mute:
+            await play_audio(turn.synthesis.audio_data, turn.synthesis.format)
 
     # Ctrl+C tiene que llegar al hilo de captura, que no lo recibe por sí solo
-    loop.add_signal_handler(signal.SIGINT, vad.stop)
+    asyncio.get_running_loop().add_signal_handler(signal.SIGINT, vad.stop)
 
-    await vad.listen(
-        on_speech_start=lambda: None,
-        on_speech_end=on_speech_end,
+    await run_listen_session(
+        providers,
+        vad,
+        conversation,
+        service=service,
+        on_turn=show_turn,
+        on_error=lambda exc: typer.secho(f"Error en el turno: {exc}", fg=typer.colors.RED),
+        language=settings.stt.language,
+        model=settings.llm.model,
+        voice=settings.tts.voice,
         silence_threshold_seconds=settings.vad.silence_threshold_ms / 1000,
     )
     typer.echo("\nHasta luego.")

@@ -157,11 +157,11 @@ class GroqLLM(LLMProvider):
                     api_key=self._config.api_key,
                     base_url="https://api.groq.com/openai/v1",
                 )
-            except ImportError:
+            except ImportError as exc:
                 raise RuntimeError(
                     "openai package is required for Groq LLM adapter. "
                     "Install it with: pip install openai"
-                )
+                ) from exc
         return self._client
 
 

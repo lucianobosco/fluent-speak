@@ -100,10 +100,10 @@ class WebRTCVAD(VoiceActivityDetector):
         if self._vad is None:
             try:
                 import webrtcvad
-            except ImportError:
+            except ImportError as exc:
                 raise RuntimeError(
                     "webrtcvad no está instalado. Instálalo con: pip install webrtcvad"
-                )
+                ) from exc
             self._vad = webrtcvad.Vad(self._sensitivity)
         return self._vad
 
@@ -152,9 +152,7 @@ class WebRTCVAD(VoiceActivityDetector):
 
         vad = self._get_vad()
         self._is_listening = True
-        silence_threshold_chunks = int(
-            silence_threshold_seconds * 1000 / self._chunk_duration_ms
-        )
+        silence_threshold_chunks = int(silence_threshold_seconds * 1000 / self._chunk_duration_ms)
 
         stream = None
         try:

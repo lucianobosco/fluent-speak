@@ -3,10 +3,10 @@ from __future__ import annotations
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime
-from enum import Enum
+from enum import StrEnum
 
 
-class ConversationStatus(str, Enum):
+class ConversationStatus(StrEnum):
     IDLE = "idle"
     RECORDING = "recording"
     PROCESSING = "processing"

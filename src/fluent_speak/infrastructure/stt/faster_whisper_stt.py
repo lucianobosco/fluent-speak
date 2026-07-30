@@ -126,11 +126,11 @@ class FasterWhisperSTT(SpeechToTextProvider):
                     compute_type=self._config.compute_type,
                     num_workers=self._config.num_workers,
                 )
-            except ImportError:  # pragma: no cover
+            except ImportError as exc:  # pragma: no cover
                 raise RuntimeError(
                     "faster-whisper package is required for STT adapter. "
                     "Install it with: pip install faster-whisper"
-                )
+                ) from exc
         return self._model
 
 
@@ -154,9 +154,7 @@ def _prepare_audio(audio_data: bytes, sample_rate: int) -> Any:
     import numpy as np
 
     if sample_rate != 16000:
-        logger.warning(
-            f"Audio PCM a {sample_rate}Hz; Whisper espera 16kHz y no se remuestrea aquí"
-        )
+        logger.warning(f"Audio PCM a {sample_rate}Hz; Whisper espera 16kHz y no se remuestrea aquí")
     pcm = np.frombuffer(audio_data, dtype=np.int16)
     return pcm.astype(np.float32) / 32768.0
 

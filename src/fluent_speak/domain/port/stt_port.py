@@ -1,4 +1,5 @@
 """Speech-to-Text port — define la interfaz para cualquier proveedor STT."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -8,6 +9,7 @@ from typing import Protocol
 @dataclass
 class Transcript:
     """Resultado de una transcripción STT."""
+
     text: str
     timings: list[dict] | None = None
     language: str | None = None
@@ -21,7 +23,13 @@ class SpeechToTextProvider(Protocol):
     e inyectalo en el composition root (DI container).
     """
 
-    async def transcribe(self, audio_data: bytes, sample_rate: int = 16000, language: str | None = None, **kwargs) -> Transcript:
+    async def transcribe(
+        self,
+        audio_data: bytes,
+        sample_rate: int = 16000,
+        language: str | None = None,
+        **kwargs,
+    ) -> Transcript:
         """Transcribe audio a texto.
 
         Args:

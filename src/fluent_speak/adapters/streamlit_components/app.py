@@ -67,7 +67,9 @@ def render_sidebar(defaults: Settings) -> Settings:
         llm_provider = st.selectbox(
             "Proveedor",
             options=providers,
-            index=providers.index(defaults.llm.provider) if defaults.llm.provider in providers else 1,
+            index=(
+                providers.index(defaults.llm.provider) if defaults.llm.provider in providers else 1
+            ),
             help="Proveedor de inteligencia artificial para generar respuestas.",
         )
 
@@ -175,12 +177,13 @@ def render_recording_control(conversation: Conversation) -> bytes | None:
     _, col2, _ = st.columns([1, 2, 1])
 
     audio_bytes: bytes | None = None
+    icon = STATUS_ICONS[conversation.status]
 
     with col2:
         st.markdown(
             f"""
             <div style='text-align: center; margin-top: 20px;'>
-                <h3>{STATUS_ICONS[conversation.status]} Estado: {conversation.status.value.upper()}</h3>
+                <h3>{icon} Estado: {conversation.status.value.upper()}</h3>
             </div>
             """,
             unsafe_allow_html=True,

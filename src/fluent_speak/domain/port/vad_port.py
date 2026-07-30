@@ -1,4 +1,5 @@
 """Voice Activity Detection port — define la interfaz para cualquier VAD."""
+
 from __future__ import annotations
 
 from collections.abc import Callable

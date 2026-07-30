@@ -9,6 +9,11 @@ import pytest
 from fluent_speak.domain.model.conversation import Message
 from fluent_speak.infrastructure.llm.ollama_llm import _build_ollama_prompt
 from fluent_speak.infrastructure.stt.faster_whisper_stt import _build_timings, _prepare_audio
+from fluent_speak.infrastructure.tts.coqui_voice import (
+    CLONING_MODEL_NAME,
+    DEFAULT_MODEL_NAME,
+    resolve_model_name,
+)
 from fluent_speak.infrastructure.tts.edge_tts_voice import _estimate_duration
 from fluent_speak.infrastructure.vad.webrtc_vad import WebRTCVAD
 from fluent_speak.shared.audio_utils import pcm_to_wav_bytes
@@ -115,3 +120,22 @@ def test_vad_buffer_starts_empty_and_can_be_cleared():
 
     vad.clear_buffer()
     assert vad.captured_audio_bytes == b""
+
+
+# ─── Coqui ───────────────────────────────────────────────────────────
+
+
+def test_coqui_defaults_to_a_single_speaker_model():
+    # XTTS exige voz de referencia: sin ella hay que ir a un modelo monolocutor
+    assert resolve_model_name("", None) == DEFAULT_MODEL_NAME
+    assert "xtts" not in DEFAULT_MODEL_NAME
+
+
+def test_coqui_switches_to_the_cloning_model_with_a_reference():
+    assert resolve_model_name("", "/audio/mi-voz.wav") == CLONING_MODEL_NAME
+
+
+def test_an_explicit_model_always_wins():
+    assert resolve_model_name("tts_models/es/css10/vits", "/audio/x.wav") == (
+        "tts_models/es/css10/vits"
+    )

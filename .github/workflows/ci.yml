@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: tests (py${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      # portaudio hace falta para compilar pyaudio (extra `mic`)
+      - name: Instalar dependencias del sistema
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends portaudio19-dev
+
+      # Sin tts-local a propósito: torch son 2,5 GB y ningún test lo toca
+      - name: Instalar el proyecto
+        run: pip install -e ".[cloud,mic,dev]"
+
+      - name: Lint
+        run: ruff check src/ tests/
+
+      - name: Formato
+        run: ruff format --check src/ tests/
+
+      - name: Tests
+        run: pytest tests/ -v
+
+      # Los adapters importan sus dependencias pesadas de forma perezosa; si
+      # alguien lo rompe, la imagen slim y la suite dejan de arrancar
+      - name: Los tests no dependen de torch
+        run: |
+          python -c "
+          import importlib.util, sys
+          if importlib.util.find_spec('torch'):
+              sys.exit('torch se coló en el entorno de tests')
+          "
+
+  docker:
+    name: imagen docker
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Construir la imagen
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          build-args: EXTRAS=cloud,mic
+          push: false
+          load: true
+          tags: fluent-speak:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Comprobar que arranca
+        run: |
+          docker run --rm fluent-speak:ci config
+          docker run --rm --entrypoint python fluent-speak:ci -c "
+          from fluent_speak.application.providers import Providers
+          from fluent_speak.kernel.settings import load_settings
+          p = Providers.from_settings(load_settings())
+          print('providers OK:', type(p.llm).__name__, type(p.stt).__name__, type(p.tts).__name__)
+          "

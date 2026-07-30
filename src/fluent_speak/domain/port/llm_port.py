@@ -1,4 +1,5 @@
 """Large Language Model port — define la interfaz para cualquier proveedor LLM."""
+
 from __future__ import annotations
 
 from abc import abstractmethod

@@ -1,4 +1,5 @@
 """Conversation service — gestiona el ciclo de vida de una conversación."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -70,10 +71,7 @@ class ConversationService:
 
         # Siempre mantener el primer system prompt si existe
         system_msg = None
-        if (
-            conversation.messages
-            and conversation.messages[0].role == "system"
-        ):
+        if conversation.messages and conversation.messages[0].role == "system":
             system_msg = conversation.messages[0]
             messages_to_keep = [system_msg]
         else:

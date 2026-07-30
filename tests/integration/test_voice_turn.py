@@ -6,66 +6,17 @@ consistente, sin tocar red, micrófono ni modelos.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-
 import pytest
 
 from fluent_speak.application.voice_turn import run_voice_turn
 from fluent_speak.domain.model.conversation import ConversationStatus
-from fluent_speak.domain.port.stt_port import Transcript
-from fluent_speak.domain.port.tts_port import SynthesisResult
 from fluent_speak.domain.service.conversation_service import ConversationService
-
-
-class FakeSTT:
-    def __init__(self, text: str = "cómo declaro una lista en python"):
-        self.text = text
-        self.calls: list[tuple[bytes, str | None]] = []
-
-    async def transcribe(self, audio_data, sample_rate=16000, language=None, **kwargs):
-        self.calls.append((audio_data, language))
-        return Transcript(text=self.text, timings=[], language=language)
-
-
-class FakeLLM:
-    def __init__(self, response: str = "Con corchetes: mi_lista igual corchetes."):
-        self.response = response
-        self.seen_messages: list = []
-        self.seen_model: str | None = None
-
-    async def generate(self, messages, model=None, temperature=0.1, max_tokens=8192, **kwargs):
-        self.seen_messages = list(messages)
-        self.seen_model = model
-        return self.response
-
-    async def generate_stream(self, messages, model=None, **kwargs):  # pragma: no cover
-        yield self.response
-
-    async def list_available_models(self):  # pragma: no cover
-        return ["fake"]
-
-
-class FakeTTS:
-    def __init__(self):
-        self.seen_text: str | None = None
-        self.seen_voice: str | None = None
-
-    async def synthesize(self, text, voice=None, speed=1.0, **kwargs):
-        self.seen_text = text
-        self.seen_voice = voice
-        return SynthesisResult(audio_data=b"audio-mp3", format="mp3", sample_rate=24000)
-
-
-@dataclass
-class FakeProviders:
-    stt: FakeSTT
-    llm: FakeLLM
-    tts: FakeTTS
+from tests.fakes import FakeLLM, FakeProviders, FakeSTT, FakeTTS
 
 
 @pytest.fixture
 def providers() -> FakeProviders:
-    return FakeProviders(stt=FakeSTT(), llm=FakeLLM(), tts=FakeTTS())
+    return FakeProviders.build()
 
 
 @pytest.fixture
