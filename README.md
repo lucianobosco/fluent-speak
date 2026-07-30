@@ -44,28 +44,51 @@
 cd fluent-speak
 python -m venv .venv
 source .venv/bin/activate
-pip install -e .
+pip install -e .              # núcleo: ollama + faster-whisper + edge-tts
 ```
 
-### Dependencias opcionales por proveedor
+O con Docker, sin instalar nada en el host: ver [Docker](#docker).
 
-| Proveedor | Instalación adicional | Nota |
-|-----------|----------------------|------|
-| **OpenAI** | `openai>=1.0` | Incluido en dependencies |
-| **Ollama** | `ollama` + servidor local | Descargar desde [ollama.com](https://ollama.com) |
-| **Groq** | `groq` | Requiere API key de Groq |
-| **faster-whisper** | `faster-whisper`, `torch`, `torchaudio` | Modelo se descarga automáticamente |
-| **edge-tts** | `edge-tts` | TTS gratuito de Microsoft |
-| **Coqui-TTS** | `coqui-tts` | TTS local, más pesado |
+### Extras opcionales
+
+El núcleo cubre la configuración por defecto. Lo demás va aparte para no
+arrastrar gigabytes que no vas a usar:
+
+| Extra | Instala | Cuándo lo necesitás |
+|-------|---------|---------------------|
+| `cloud` | `openai` | LLM en OpenAI o Groq (Groq usa el mismo SDK) |
+| `mic` | `pyaudio`, `webrtcvad-wheels`, `sounddevice`, `pynput` | `fluent-speak listen` con el micrófono local |
+| `tts-local` | `coqui-tts` | TTS offline. **Arrastra torch** (~2,5 GB con CUDA) |
+| `dev` | `pytest`, `pytest-asyncio`, `ruff` | Desarrollo |
+| `all` | todo lo anterior | |
+
+```bash
+pip install -e ".[cloud,mic]"
+pip install -e ".[dev]"
+```
+
+**faster-whisper no necesita torch**: usa CTranslate2. Torch solo entra con
+`tts-local`. Si no tenés GPU, instalá antes la rueda de CPU para ahorrar 2 GB:
+
+```bash
+pip install torch --index-url https://download.pytorch.org/whl/cpu
+```
+
+Ollama corre aparte, como servidor: descargalo de [ollama.com](https://ollama.com)
+o usá el contenedor del compose.
 
 ## Configuración
 
 ### Archivo de configuración
 
 `config/settings.toml` es la fuente de verdad de los valores por defecto. Lo lee
-`kernel/settings.py`: si el fichero no existe se usan los defaults, las claves
-desconocidas se ignoran con un aviso, y una `api_key` vacía se completa desde
-`OPENAI_API_KEY` / `GROQ_API_KEY` según el proveedor.
+`kernel/settings.py`: si el fichero no existe se usan los defaults y las claves
+desconocidas se ignoran con un aviso.
+
+Precedencia: **entorno > fichero > defaults**. Las variables que pisan el TOML son
+`OPENAI_API_KEY`, `GROQ_API_KEY` y `OLLAMA_HOST` — eso es lo que permite apuntar el
+contenedor a `http://ollama:11434` sin tocar el fichero. El propio fichero se busca
+en `$FLUENT_SPEAK_SETTINGS`, luego `./config/settings.toml`, luego junto al repo.
 
 ```toml
 [llm]
@@ -102,6 +125,7 @@ Para ver la configuración resuelta: `fluent-speak config`.
 
 ```bash
 fluent-speak ui            # lanza la interfaz Streamlit
+fluent-speak listen        # conversación por voz desde el micrófono local
 fluent-speak config        # muestra la configuración efectiva
 fluent-speak devices       # lista los micrófonos disponibles
 fluent-speak models        # lista los modelos del proveedor LLM configurado
@@ -472,14 +496,20 @@ Todos los adapters implementan los ports definidos en `domain/port/`. A continua
   - `list_available_microphones()` → lista de dispositivos de entrada (índice, nombre, sample rate)
   - `stop()` → detiene la captura desde otro hilo; también sirve como context manager
 
-> `infrastructure/audio/` está reservado para la captura de micrófono independiente
-> del VAD; hoy la captura vive dentro del adapter WebRTC.
+#### Reproducción de audio
+
+**`infrastructure/audio/playback.py`**
+- **Responsabilidad**: reproducir la respuesta sintetizada en la CLI
+- No tiene port de dominio: reproducir es un detalle de la interfaz, igual que
+  `st.audio` lo es de la web
+- Delega en el primer reproductor disponible del sistema (`ffplay`, `mpv`, `paplay`,
+  `aplay`, `mpg123`) en vez de añadir otra dependencia binaria
 
 ### `adapters/` — Interfaces de usuario
 
 | Directorio | Responsabilidad | Estado |
 |------------|----------------|--------|
-| `cli/` | CLI del proyecto (entry point: `fluent-speak`) | ✅ `ui`, `config`, `devices`, `models` |
+| `cli/` | CLI del proyecto (entry point: `fluent-speak`) | ✅ `ui`, `listen`, `config`, `devices`, `models` |
 | `streamlit_components/` | UI conversacional con Streamlit | ✅ Implementado |
 
 #### Streamlit UI (`adapters/streamlit_components/app.py`)
@@ -745,10 +775,13 @@ En la UI: selecciona provider = "openai", ingresa tu `sk-...` API key.
 | VAD adapter | ✅ Implementado | webrtcvad; sin entry point que lo dispare |
 | Configuración | ✅ Implementada | `kernel/settings.py` + `fluent-speak config` |
 | Composition root | ✅ Implementado | `application/providers.py` |
-| Streamlit UI | ✅ Flujo completo | Graba en el navegador, no desde el micrófono local |
-| CLI | ✅ Implementada | `ui`, `config`, `devices`, `models` |
+| Streamlit UI | ✅ Flujo completo | Graba en el navegador |
+| CLI | ✅ Implementada | `ui`, `listen`, `config`, `devices`, `models` |
+| Micrófono local | ✅ `fluent-speak listen` | VAD → STT → LLM → TTS → altavoces |
+| Docker | ✅ Imagen + compose | Micrófono pasable al contenedor solo en Linux |
 | Tests | ✅ Unit + integration | Sin red ni modelos; los adapters reales no se ejercitan |
-| Micrófono local + tecla global | 🚧 Pendiente | F9 / Ctrl+Space con `pynput` |
+| Tecla global (F9) | 🚧 Pendiente | `pynput`; hoy el turno lo abre el VAD |
+| Cancelación de eco | 🚧 Pendiente | Usá auriculares o el asistente se oye a sí mismo |
 
 ## Roadmap
 
@@ -770,9 +803,11 @@ En la UI: selecciona provider = "openai", ingresa tu `sk-...` API key.
 - [x] UI con Streamlit completa (flujo end-to-end vía navegador)
 - [x] CLI (`ui`, `config`, `devices`, `models`)
 - [x] Tests unitarios e integration tests
-- [ ] Captura de micrófono local con tecla global (F9 / Ctrl+Space)
-- [ ] Reproducción por altavoz fuera del navegador
-- [ ] Docker support
+- [x] Captura de micrófono local (`fluent-speak listen`)
+- [x] Reproducción por altavoz fuera del navegador
+- [x] Docker support (imagen por perfiles + compose con Ollama)
+- [ ] Tecla global (F9 / Ctrl+Space) para abrir y cerrar el turno
+- [ ] Cancelación de eco para poder usar altavoces
 
 ## Licencia
 
@@ -781,3 +816,72 @@ Por definir.
 ## Contribuciones
 
 Las contribuciones son bienvenidas. Por favor, seguir el estilo del proyecto (ruff) y añadir tests para nuevas funcionalidades.
+## Docker
+
+La pila entera corre en contenedores: la app, Ollama y las cachés de modelos.
+
+```bash
+docker compose up -d                              # app en http://localhost:8501 + ollama
+docker compose exec ollama ollama pull llama3.1   # solo la primera vez
+```
+
+Los modelos **no** se hornean en la imagen: viven en volúmenes nombrados
+(`models` para Whisper/Coqui, `ollama` para el LLM). La primera ejecución los
+descarga y las siguientes arrancan en segundos, sin reconstruir nada al tocar
+el código.
+
+### Perfiles de imagen
+
+El tamaño depende de lo que instales, vía `--build-arg EXTRAS`:
+
+| EXTRAS | Incluye | Tamaño aprox. |
+|--------|---------|---------------|
+| *(vacío)* | ollama + faster-whisper + edge-tts | ~1,2 GB |
+| `cloud` | + OpenAI / Groq | ~1,2 GB |
+| `cloud,mic` | + captura de micrófono local | ~1,4 GB |
+| `tts-local` | + Coqui TTS (arrastra torch) | ~3,5 GB |
+
+**faster-whisper no necesita torch** — usa CTranslate2. Torch solo entra con
+`tts-local`, y el Dockerfile instala en ese caso la rueda de CPU (la de CUDA
+pesa unos 2,5 GB de más).
+
+### Micrófono local desde el contenedor (solo Linux)
+
+En Linux se puede pasar el audio del host al contenedor y usar el micrófono de
+verdad, no el del navegador:
+
+```bash
+docker compose --profile mic run --rm mic
+```
+
+El servicio `mic` monta `/dev/snd`, añade el contenedor al grupo `audio` y pasa
+el socket de PulseAudio/PipeWire. Dentro corre `fluent-speak listen`, que escucha
+con el VAD y responde en voz por los altavoces del host.
+
+Comprobá qué ve el contenedor con `docker compose --profile mic run --rm mic devices`.
+
+Limitaciones honestas:
+
+- **Solo Linux.** Docker Desktop en macOS y Windows corre en una VM sin
+  passthrough de audio: ahí el micrófono local no es posible y hay que usar la UI
+  web, que graba en el navegador.
+- **Sin cancelación de eco.** El bucle ignora lo que entra mientras habla el
+  asistente, pero si usás altavoces en vez de auriculares la cola de la respuesta
+  puede colarse en el siguiente turno.
+- `XDG_RUNTIME_DIR` y `HOME` tienen que estar definidos en la shell que lanza el
+  compose (lo están en cualquier sesión de escritorio normal).
+
+### GPU
+
+Descomentá el bloque `deploy.resources` de `ollama` en `docker-compose.yml` y
+arrancá con `nvidia-container-toolkit` instalado en el host. El `device = "auto"`
+de la configuración hace que Whisper y Coqui usen la tarjeta si la ven, así que
+la misma imagen sirve con y sin GPU.
+
+### ¿Todo offline?
+
+Casi. Con Ollama + faster-whisper + Coqui no sale ni un byte a internet una vez
+descargados los modelos. Con la configuración por defecto queda una llamada
+saliente: **edge-tts sintetiza en los servidores de Microsoft**. Si necesitás
+aislamiento total, cambiá a `tts.provider = "coqui_tts"` y construí con
+`EXTRAS=tts-local`.

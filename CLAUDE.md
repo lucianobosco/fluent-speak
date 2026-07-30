@@ -10,7 +10,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
-pip install -e .                                    # no .venv is committed; create one first
+pip install -e ".[dev]"                             # no .venv is committed; create one first
+pip install -e ".[cloud,mic,dev]"                   # extras: cloud, mic, tts-local, dev, all
 
 pytest tests/ -v                                    # asyncio_mode = "auto" (no @pytest.mark.asyncio needed)
 pytest tests/unit/test_settings.py::test_legacy_silence_level_maps_to_sensitivity -v   # single test
@@ -18,11 +19,15 @@ pytest tests/unit/test_settings.py::test_legacy_silence_level_maps_to_sensitivit
 ruff check src/ tests/                              # line-length 100, target py311
 ruff format src/ tests/
 
-fluent-speak ui                                     # console entry point (also: config, devices, models)
+fluent-speak ui                                     # also: listen, config, devices, models
 streamlit run src/fluent_speak/adapters/streamlit_components/app.py
+
+docker compose up -d                                # app + ollama
+docker compose --profile mic run --rm mic           # local microphone (Linux only)
+docker build --build-arg EXTRAS=cloud,mic -t fluent-speak .
 ```
 
-`ruff` is not a project dependency — install it separately. The unit + integration suites run without torch, pyaudio, webrtcvad or network access, because every adapter imports its heavy dependency lazily. Keep it that way: a new adapter that imports its SDK at module scope breaks the suite on machines that don't have it.
+The unit + integration suites run without torch, pyaudio, webrtcvad or network access, because every adapter imports its heavy dependency lazily. Keep it that way: a new adapter that imports its SDK at module scope breaks the suite on machines that don't have it — and inflates the Docker image for everyone who doesn't use that provider.
 
 ## Architecture
 
@@ -34,12 +39,15 @@ domain/port       Protocols: LLMProvider, SpeechToTextProvider,
                   TextToSpeechProvider, VoiceActivityDetector
 domain/service    ConversationService (history, truncation) — no adapter knowledge
 infrastructure/   llm/{openai,ollama,groq}, stt/faster_whisper, tts/{edge_tts,coqui}, vad/webrtc
+                  audio/playback.py — CLI playback, no domain port (a UI detail)
 application/      providers.py = composition root (build_llm/stt/tts/vad + Providers bundle)
-                  voice_turn.py = the STT→LLM→TTS use case
+                  voice_turn.py = the STT→LLM→TTS use case + DEFAULT_SYSTEM_PROMPT
 kernel/           settings.py — loads config/settings.toml into dataclasses
 adapters/         cli/commands.py (typer), streamlit_components/ (app.py + volume_meter.py)
 shared/           audio_utils.py (PCM→WAV, chunking), logger_config.py (loguru)
 ```
+
+Two entry points, one use case: `fluent-speak listen` drives the WebRTC VAD from the local microphone, the Streamlit app records in the browser. Both call `run_voice_turn`.
 
 The turn logic lives in `application/voice_turn.py`, **not** in the Streamlit app — that is what makes it testable with port doubles (`tests/integration/test_voice_turn.py`). A new UI should call `run_voice_turn`, not reimplement the chain.
 
@@ -66,7 +74,11 @@ Adding a provider: new file under the matching `infrastructure/` subpackage impl
 
 ### Configuration
 
-`kernel/settings.py` reads `config/settings.toml` into `Settings` dataclasses; a missing file falls back to defaults, unknown keys are logged and ignored, and an empty `llm.api_key` is filled from `OPENAI_API_KEY` / `GROQ_API_KEY` depending on the provider. `vad.silence_level` is accepted as a legacy alias of `vad.sensitivity`.
+`kernel/settings.py` reads `config/settings.toml` into `Settings` dataclasses; a missing file falls back to defaults and unknown keys are logged and ignored. Precedence is **env > file > defaults** — `OPENAI_API_KEY`, `GROQ_API_KEY` and `OLLAMA_HOST` override the TOML, which is how the container points at `http://ollama:11434`. The file itself is located via `$FLUENT_SPEAK_SETTINGS`, then `./config/settings.toml`, then a repo-relative path (only correct for editable installs). `vad.silence_level` is accepted as a legacy alias of `vad.sensitivity`.
+
+### Docker
+
+Multi-stage build; `--build-arg EXTRAS` selects the optional-dependency groups, so image size tracks what you actually use (~1.2 GB core, ~3.5 GB with `tts-local`). Models are **not** baked in — they live in the `models` and `ollama` named volumes. The compose `mic` profile passes `/dev/snd` plus the PulseAudio socket into the container and runs `fluent-speak listen`; that only works on Linux, since Docker Desktop on macOS/Windows has no audio passthrough.
 
 ### Domain notes
 
@@ -76,4 +88,6 @@ Adding a provider: new file under the matching `infrastructure/` subpackage impl
 
 ### Still pending
 
-Standalone microphone capture driven by a global hotkey (F9 / Ctrl+Space per `IMPLEMENTATION_PLAN.md`) is not implemented: the Streamlit UI records through the browser's `st.audio_input`, and `WebRTCVAD` is wired but no entry point drives it end to end. `pynput` is declared as a dependency for that future work.
+- **Global hotkey** (F9 / Ctrl+Space per `IMPLEMENTATION_PLAN.md`): `fluent-speak listen` opens and closes each turn with the VAD, not with a key. `pynput` sits in the `mic` extra for that work.
+- **Echo cancellation**: `listen` ignores input while the assistant is talking (`busy` flag), but on speakers the tail of a response can still bleed into the next turn. Headphones for now.
+- **Third-party gotcha**: `webrtcvad` imports `pkg_resources`, which setuptools 81+ no longer ships, so the `mic` extra depends on the `webrtcvad-wheels` fork instead. Don't "fix" it back to `webrtcvad`.

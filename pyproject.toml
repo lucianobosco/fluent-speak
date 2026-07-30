@@ -8,42 +8,32 @@ version = "0.1.0"
 description = "Programa con la voz — conversational programming assistant (STT→LLM→TTS)"
 readme = "README.md"
 requires-python = ">=3.11"
+
+# Núcleo: lo que necesita la configuración por defecto (ollama + faster-whisper + edge-tts).
+# faster-whisper usa CTranslate2, NO torch: torch solo entra con el extra `tts-local`.
 dependencies = [
-    # HTTP client (shared across adapters)
-    "httpx>=0.25",
-    # STT
-    "faster-whisper",
-    "torch",
-    "torchaudio",
-    # LLM
-    "ollama",
-    "openai>=1.0",
-    "groq",
-    # TTS
-    "coqui-tts",
-    "edge-tts",
-    # VAD + Audio
-    "numpy",
-    "webrtcvad",
-    "pyaudio",
-    "sounddevice",
-    "scipy",
-    "pydub",
-    # Interface
-    "streamlit",
-    "fastapi",
-    "uvicorn[standard]",
-    "pynput",
-    # CLI
-    "typer",
-    # Config + Utilities
-    "toml",
-    "loguru",
-    "pydantic>=2.0",
-    # Testing
-    "pytest",
-    "pytest-asyncio",
+    "httpx>=0.25",      # cliente HTTP de los adapters ollama/groq
+    "faster-whisper",   # STT
+    "edge-tts",         # TTS por defecto
+    "numpy",            # conversión de audio
+    "streamlit",        # UI
+    "typer",            # CLI
+    "loguru",           # logging
 ]
+
+[project.optional-dependencies]
+# Proveedores LLM en la nube (Groq habla la API de OpenAI, así que comparten SDK)
+cloud = ["openai>=1.0"]
+# TTS local: arrastra torch (~2,5 GB con CUDA). Instalá la rueda CPU si no tenés GPU:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+tts-local = ["coqui-tts"]
+# Captura de micrófono local y tecla global.
+# webrtcvad-wheels en vez de webrtcvad: el paquete original importa pkg_resources,
+# que setuptools 81+ ya no expone, así que `import webrtcvad` falla en Python 3.12.
+# El fork expone el mismo módulo y además trae ruedas precompiladas.
+mic = ["pyaudio", "webrtcvad-wheels", "sounddevice", "pynput"]
+dev = ["pytest", "pytest-asyncio", "ruff"]
+all = ["fluent-speak[cloud,tts-local,mic,dev]"]
 
 [project.scripts]
 fluent-speak = "fluent_speak.adapters.cli.commands:main"

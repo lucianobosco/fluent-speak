@@ -18,20 +18,13 @@ import streamlit as st
 
 from fluent_speak.adapters.streamlit_components.volume_meter import render_volume_meter
 from fluent_speak.application.providers import Providers
-from fluent_speak.application.voice_turn import run_voice_turn
+from fluent_speak.application.voice_turn import DEFAULT_SYSTEM_PROMPT, run_voice_turn
 from fluent_speak.domain.model.conversation import Conversation, ConversationStatus
 from fluent_speak.domain.service.conversation_service import ConversationService
 from fluent_speak.kernel.settings import Settings, load_settings
 from fluent_speak.shared.logger_config import get_logger
 
 logger = get_logger(__name__)
-
-SYSTEM_PROMPT = (
-    "Eres un asistente de programación que responde por voz. "
-    "Sé breve y directo: tres o cuatro frases como mucho. "
-    "Evita listas, tablas y bloques de código salvo que te los pidan explícitamente, "
-    "porque tu respuesta se va a leer en voz alta."
-)
 
 STATUS_ICONS = {
     ConversationStatus.IDLE: "⏸️",
@@ -49,13 +42,13 @@ _service = ConversationService()
 def get_conversation() -> Conversation:
     """Devuelve la conversación actual, creándola en la primera ejecución."""
     if "conversation" not in st.session_state:
-        st.session_state.conversation = _service.create_conversation(SYSTEM_PROMPT)
+        st.session_state.conversation = _service.create_conversation(DEFAULT_SYSTEM_PROMPT)
     return st.session_state.conversation
 
 
 def reset_conversation() -> None:
     """Descarta la conversación actual y empieza una nueva."""
-    st.session_state.conversation = _service.create_conversation(SYSTEM_PROMPT)
+    st.session_state.conversation = _service.create_conversation(DEFAULT_SYSTEM_PROMPT)
     st.session_state.pop("last_audio", None)
     st.session_state.pop("last_audio_digest", None)
 

@@ -1,0 +1,98 @@
+# syntax=docker/dockerfile:1
+
+# Imagen de fluent-speak.
+#
+# El perfil se elige con --build-arg EXTRAS:
+#   ""            núcleo: ollama + faster-whisper + edge-tts   (~1 GB)
+#   "cloud"       + OpenAI / Groq
+#   "mic"         + captura de micrófono local (pyaudio, webrtcvad)
+#   "cloud,mic"   combinaciones separadas por coma
+#   "tts-local"   + Coqui TTS, que arrastra torch (~+2 GB con la rueda CPU)
+#
+#   docker build --build-arg EXTRAS=cloud,mic -t fluent-speak .
+#
+# Los modelos NO se hornean en la imagen: se descargan a un volumen la primera
+# vez (ver docker-compose.yml). Hornearlos multiplicaría por diez el tamaño y
+# obligaría a reconstruir todo al tocar una línea de Python.
+
+# ── Etapa de construcción ────────────────────────────────────────────
+FROM python:3.12-slim AS builder
+
+ARG EXTRAS=""
+
+# gcc y portaudio19-dev solo hacen falta para compilar pyaudio/webrtcvad;
+# se quedan en esta etapa y no llegan a la imagen final.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        build-essential \
+        portaudio19-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+ENV VIRTUAL_ENV=/opt/venv \
+    PATH="/opt/venv/bin:$PATH" \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PIP_NO_CACHE_DIR=1
+
+RUN python -m venv "$VIRTUAL_ENV"
+
+# torch se instala aparte y desde el índice de CPU: la rueda por defecto trae
+# CUDA y pesa unos 2,5 GB. Solo se necesita si se pide el extra tts-local.
+RUN if echo ",$EXTRAS," | grep -q ",tts-local,"; then \
+        pip install --no-cache-dir torch torchaudio \
+            --index-url https://download.pytorch.org/whl/cpu; \
+    fi
+
+WORKDIR /app
+COPY pyproject.toml README.md ./
+COPY src/ ./src/
+
+RUN if [ -n "$EXTRAS" ]; then \
+        pip install --no-cache-dir ".[$EXTRAS]"; \
+    else \
+        pip install --no-cache-dir .; \
+    fi
+
+# ── Imagen final ─────────────────────────────────────────────────────
+FROM python:3.12-slim
+
+# libportaudio2: runtime de pyaudio (el -dev solo hacía falta para compilar)
+# ffmpeg: decodificación de audio de faster-whisper y reproducción con ffplay
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        ffmpeg \
+        libportaudio2 \
+        libsndfile1 \
+    && rm -rf /var/lib/apt/lists/*
+
+ENV VIRTUAL_ENV=/opt/venv \
+    PATH="/opt/venv/bin:$PATH" \
+    PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    # Caché de modelos: montá un volumen aquí para no volver a descargarlos
+    HF_HOME=/models/huggingface \
+    TTS_HOME=/models/coqui \
+    # Coqui XTTS pide aceptar su licencia por stdin y colgaría el arranque
+    COQUI_TOS_AGREED=1 \
+    # Sin navegador que abrir, y accesible desde fuera del contenedor
+    STREAMLIT_SERVER_HEADLESS=true \
+    STREAMLIT_SERVER_ADDRESS=0.0.0.0 \
+    STREAMLIT_BROWSER_GATHER_USAGE_STATS=false
+
+COPY --from=builder /opt/venv /opt/venv
+
+# Usuario sin privilegios; el GID 29 es el grupo `audio` de Debian, necesario
+# para leer /dev/snd cuando se pasa el micrófono del host.
+RUN groupadd -r fluent && useradd -r -g fluent -G audio fluent \
+    && mkdir -p /models && chown -R fluent:fluent /models
+
+WORKDIR /app
+COPY --chown=fluent:fluent config/ ./config/
+COPY --chown=fluent:fluent src/ ./src/
+
+USER fluent
+
+EXPOSE 8501
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8501/_stcore/health')"
+
+ENTRYPOINT ["fluent-speak"]
+CMD ["ui", "--port", "8501"]

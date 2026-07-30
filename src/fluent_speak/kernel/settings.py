@@ -6,8 +6,13 @@ pueden venir del entorno (OPENAI_API_KEY / GROQ_API_KEY) para no guardarlas en d
 Uso:
     from fluent_speak.kernel.settings import load_settings
 
-    settings = load_settings()          # busca config/settings.toml en la raíz
+    settings = load_settings()          # autodetecta el fichero
     settings = load_settings("otro.toml")
+
+Orden de búsqueda cuando no se pasa ruta explícita:
+    1. $FLUENT_SPEAK_SETTINGS
+    2. ./config/settings.toml (directorio de trabajo — es el caso del contenedor)
+    3. config/settings.toml junto al repo (instalaciones editables, `pip install -e .`)
 """
 
 from __future__ import annotations
@@ -21,9 +26,34 @@ from fluent_speak.shared.logger_config import get_logger
 
 logger = get_logger(__name__)
 
-# Raíz del repo: .../src/fluent_speak/kernel/settings.py -> subir 4 niveles
+SETTINGS_ENV_VAR = "FLUENT_SPEAK_SETTINGS"
+_RELATIVE_SETTINGS_PATH = Path("config") / "settings.toml"
+
+# Raíz del repo: .../src/fluent_speak/kernel/settings.py -> subir 4 niveles.
+# Solo es correcta en instalaciones editables; para el resto está resolve_settings_path().
 _PROJECT_ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_SETTINGS_PATH = _PROJECT_ROOT / "config" / "settings.toml"
+DEFAULT_SETTINGS_PATH = _PROJECT_ROOT / _RELATIVE_SETTINGS_PATH
+
+
+def resolve_settings_path() -> Path:
+    """Localiza el fichero de configuración a usar.
+
+    Devuelve el primer candidato que exista, o el del repo como último recurso
+    (load_settings ya sabe caer a los defaults si no está).
+    """
+    candidates = []
+
+    from_env = os.getenv(SETTINGS_ENV_VAR)
+    if from_env:
+        candidates.append(Path(from_env))
+
+    candidates.append(Path.cwd() / _RELATIVE_SETTINGS_PATH)
+    candidates.append(DEFAULT_SETTINGS_PATH)
+
+    for candidate in candidates:
+        if candidate.is_file():
+            return candidate
+    return DEFAULT_SETTINGS_PATH
 
 
 @dataclass
@@ -79,12 +109,12 @@ def load_settings(path: str | Path | None = None) -> Settings:
     """Lee la configuración desde un TOML, cayendo a los defaults si no existe.
 
     Args:
-        path: Ruta al fichero TOML. None = config/settings.toml en la raíz del repo.
+        path: Ruta al fichero TOML. None = autodetectar (ver `resolve_settings_path`).
 
     Returns:
         Settings con los valores del fichero mezclados sobre los defaults.
     """
-    settings_path = Path(path) if path is not None else DEFAULT_SETTINGS_PATH
+    settings_path = Path(path) if path is not None else resolve_settings_path()
 
     raw: dict = {}
     if settings_path.is_file():
@@ -108,13 +138,22 @@ def load_settings(path: str | Path | None = None) -> Settings:
         keyboard=_build(KeyboardSettings, raw.get("keyboard", {})),
     )
 
-    # Las API keys vacías se completan desde el entorno
-    if not settings.llm.api_key:
-        env_var = {"openai": "OPENAI_API_KEY", "groq": "GROQ_API_KEY"}.get(settings.llm.provider)
-        if env_var:
-            settings.llm.api_key = os.getenv(env_var, "")
-
+    _apply_env_overrides(settings)
     return settings
+
+
+def _apply_env_overrides(settings: Settings) -> None:
+    """Aplica las variables de entorno sobre lo leído del fichero.
+
+    Precedencia estándar: entorno > fichero > defaults. Es lo que permite
+    apuntar el contenedor a `http://ollama:11434` o inyectar credenciales sin
+    tocar el TOML ni guardarlas en disco.
+    """
+    api_key_var = {"openai": "OPENAI_API_KEY", "groq": "GROQ_API_KEY"}.get(settings.llm.provider)
+    if api_key_var:
+        settings.llm.api_key = os.getenv(api_key_var) or settings.llm.api_key
+
+    settings.llm.host = os.getenv("OLLAMA_HOST") or settings.llm.host
 
 
 def _build(cls: type, values: dict) -> object:

@@ -1,0 +1,99 @@
+# fluent-speak — pila local completa.
+#
+#   docker compose up -d              app + ollama
+#   docker compose --profile mic run --rm mic     conversación por micrófono (solo Linux)
+#
+# La primera vez hay que bajar el modelo del LLM:
+#   docker compose exec ollama ollama pull llama3.1
+#
+# Los modelos viven en volúmenes nombrados, no en las imágenes: la primera
+# ejecución los descarga y las siguientes arrancan en segundos.
+
+services:
+  app:
+    build:
+      context: .
+      args:
+        # Añadí "cloud" si vas a usar OpenAI/Groq, "tts-local" para Coqui
+        EXTRAS: ""
+    image: fluent-speak:latest
+    ports:
+      - "8501:8501"
+    environment:
+      FLUENT_SPEAK_SETTINGS: /app/config/settings.toml
+      # Dentro de la red de compose, ollama no está en localhost
+      OLLAMA_HOST: http://ollama:11434
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+    volumes:
+      # Configuración editable sin reconstruir la imagen
+      - ./config:/app/config:ro
+      # Caché de modelos de STT/TTS
+      - models:/models
+    depends_on:
+      ollama:
+        condition: service_healthy
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama:latest
+    volumes:
+      - ollama:/root/.ollama
+    # Descomentá para exponerlo también al host (útil para depurar)
+    # ports:
+    #   - "11434:11434"
+    healthcheck:
+      test: ["CMD-SHELL", "ollama list >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    restart: unless-stopped
+    # GPU: requiere nvidia-container-toolkit en el host
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
+
+  # ── Micrófono local (solo Linux) ───────────────────────────────────
+  # Servicio aparte porque necesita una imagen con el extra `mic` y acceso
+  # al audio del host. Se ejecuta a demanda, no en background:
+  #   docker compose --profile mic run --rm mic
+  mic:
+    profiles: ["mic"]
+    build:
+      context: .
+      args:
+        EXTRAS: "mic"
+    image: fluent-speak:mic
+    command: ["listen"]
+    stdin_open: true
+    tty: true
+    environment:
+      FLUENT_SPEAK_SETTINGS: /app/config/settings.toml
+      OLLAMA_HOST: http://ollama:11434
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      # PulseAudio/PipeWire del host, vía socket
+      PULSE_SERVER: unix:/run/pulse/native
+    devices:
+      # ALSA directo, por si no hay PulseAudio
+      - /dev/snd:/dev/snd
+    group_add:
+      - audio
+    volumes:
+      - ./config:/app/config:ro
+      - models:/models
+      # El socket de PulseAudio/PipeWire del usuario que lanza el compose
+      - ${XDG_RUNTIME_DIR}/pulse/native:/run/pulse/native
+      - ${HOME}/.config/pulse/cookie:/home/fluent/.config/pulse/cookie:ro
+    depends_on:
+      ollama:
+        condition: service_healthy
+
+volumes:
+  models:
+  ollama:

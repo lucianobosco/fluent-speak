@@ -2,7 +2,12 @@
 
 from __future__ import annotations
 
-from fluent_speak.kernel.settings import Settings, load_settings
+from fluent_speak.kernel.settings import (
+    SETTINGS_ENV_VAR,
+    Settings,
+    load_settings,
+    resolve_settings_path,
+)
 
 
 def _write(tmp_path, body: str):
@@ -59,11 +64,11 @@ def test_api_key_falls_back_to_environment(tmp_path, monkeypatch):
     assert load_settings(path).llm.api_key == "gsk_desde_el_entorno"
 
 
-def test_api_key_in_file_wins_over_environment(tmp_path, monkeypatch):
+def test_environment_wins_over_the_file(tmp_path, monkeypatch):
     monkeypatch.setenv("OPENAI_API_KEY", "sk_entorno")
     path = _write(tmp_path, '[llm]\nprovider = "openai"\napi_key = "sk_fichero"\n')
 
-    assert load_settings(path).llm.api_key == "sk_fichero"
+    assert load_settings(path).llm.api_key == "sk_entorno"
 
 
 def test_ollama_does_not_pick_up_foreign_api_keys(tmp_path, monkeypatch):
@@ -71,6 +76,30 @@ def test_ollama_does_not_pick_up_foreign_api_keys(tmp_path, monkeypatch):
     path = _write(tmp_path, '[llm]\nprovider = "ollama"\n')
 
     assert load_settings(path).llm.api_key == ""
+
+
+def test_ollama_host_can_be_overridden_from_the_environment(tmp_path, monkeypatch):
+    monkeypatch.setenv("OLLAMA_HOST", "http://ollama:11434")
+    path = _write(tmp_path, '[llm]\nhost = "http://localhost:11434"\n')
+
+    assert load_settings(path).llm.host == "http://ollama:11434"
+
+
+def test_settings_path_prefers_the_environment_variable(tmp_path, monkeypatch):
+    path = _write(tmp_path, '[llm]\nprovider = "groq"\n')
+    monkeypatch.setenv(SETTINGS_ENV_VAR, str(path))
+
+    assert resolve_settings_path() == path
+    assert load_settings().llm.provider == "groq"
+
+
+def test_settings_path_falls_back_to_the_working_directory(tmp_path, monkeypatch):
+    monkeypatch.delenv(SETTINGS_ENV_VAR, raising=False)
+    (tmp_path / "config").mkdir()
+    (tmp_path / "config" / "settings.toml").write_text('[tts]\nvoice = "desde-cwd"\n')
+    monkeypatch.chdir(tmp_path)
+
+    assert load_settings().tts.voice == "desde-cwd"
 
 
 def test_to_dict_round_trips_sections():

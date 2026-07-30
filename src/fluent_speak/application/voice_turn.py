@@ -17,6 +17,13 @@ from fluent_speak.shared.logger_config import get_logger
 
 logger = get_logger(__name__)
 
+DEFAULT_SYSTEM_PROMPT = (
+    "Eres un asistente de programación que responde por voz. "
+    "Sé breve y directo: tres o cuatro frases como mucho. "
+    "Evita listas, tablas y bloques de código salvo que te los pidan explícitamente, "
+    "porque tu respuesta se va a leer en voz alta."
+)
+
 
 @dataclass
 class VoiceTurn:
