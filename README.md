@@ -6,13 +6,21 @@
 
 `fluent-speak` es un framework Python para crear asistentes de programación interactivos por voz. La arquitectura sigue los principios de **Clean Architecture** y **DDD** (Domain-Driven Design), separando el dominio (conversaciones, mensajes) de los adapters externos (LLM providers, STT/TTS engines, VAD).
 
+**Índice:** [Instalación](#instalación) · [Configuración](#configuración) · [Uso](#uso) ·
+[Arquitectura](#arquitectura-del-sistema) · [Capas](#capas-del-proyecto) ·
+[Estructura](#estructura-del-proyecto) · [Desarrollo](#desarrollo) ·
+[Cómo probar](#cómo-probar) · [Limitaciones](#limitaciones-actuales) ·
+[Roadmap](#roadmap) · [Docker](#docker)
+
 ### Características principales
 
 - **Arquitectura hexagonal (ports & adapters)**: Fácil cambio de proveedores STT, TTS y LLM sin modificar el núcleo del dominio
 - **Detección de actividad de voz**: Adapter WebRTC VAD para detectar inicio y fin del habla
 - **Activación con tecla global**: prevista (F9 / Ctrl+Space), todavía sin implementar
 - **UI con Streamlit**: Interfaz web interactiva para monitorear y controlar la conversación
-- **Standalone + compatible con Cline**: Diseñado para funcionar como aplicación independiente pero preparado para integrarse con Cline durante el desarrollo
+- **Dos interfaces, un solo flujo**: UI web con Streamlit y CLI (`fluent-speak listen`)
+  comparten el mismo caso de uso
+- **Todo en contenedores**: app, LLM y modelos, con el micrófono del host accesible en Linux
 
 ### Flujo de la conversación
 
@@ -264,7 +272,7 @@ class Conversation:
     def to_dict(self) -> dict       # serialización completa
 ```
 
-**`ConversationStatus`** (Enum)
+**`ConversationStatus`** (`StrEnum`)
 | Valor | Descripción |
 |-------|-------------|
 | `IDLE` | Inactivo, esperando interacción |
@@ -488,7 +496,7 @@ Todos los adapters implementan los ports definidos en `domain/port/`. A continua
 **webrtcvad** (`infrastructure/vad/webrtc_vad.py`)
 - **Port**: `VoiceActivityDetector`
 - **Umbral por defecto**: `1.5` segundos de silencio
-- **Requisitos**: `webrtcvad`, `pyaudio` — sin descarga de modelos
+- **Requisitos**: extra `mic` (`webrtcvad-wheels`, `pyaudio`) — sin descarga de modelos
 - **Métodos implementados**:
   - `listen(on_speech_start, on_speech_end, on_audio_chunk, silence_threshold_seconds)`:
     captura el micrófono en un hilo aparte (no bloquea el event loop) y notifica
@@ -511,6 +519,12 @@ Todos los adapters implementan los ports definidos en `domain/port/`. A continua
 |------------|----------------|--------|
 | `cli/` | CLI del proyecto (entry point: `fluent-speak`) | ✅ `ui`, `listen`, `config`, `devices`, `models` |
 | `streamlit_components/` | UI conversacional con Streamlit | ✅ Implementado |
+
+#### CLI (`adapters/cli/commands.py`)
+
+`fluent-speak listen` es la otra interfaz completa: monta el VAD, delega en
+`run_listen_session()` e imprime y reproduce cada turno. El resto de comandos son
+de diagnóstico (`config`, `devices`, `models`) o lanzan la UI (`ui`).
 
 #### Streamlit UI (`adapters/streamlit_components/app.py`)
 
@@ -541,7 +555,9 @@ Interfaz web interactiva para controlar la conversación completa:
 **Estado de la app:**
 La UI no define modelos propios: guarda en `st.session_state` la `Conversation` del
 dominio y delega el turno completo en `application/voice_turn.py`. El panel lateral
-construye un `Settings` que se pasa al composition root.
+construye un `Settings` que se pasa al composition root. El audio ya procesado se
+identifica por hash, porque Streamlit re-ejecuta el script entero en cada interacción
+y si no se reenviaría el mismo turno una y otra vez.
 
 ### `application/` y `kernel/` — Composición e inyección de dependencias
 
@@ -566,41 +582,48 @@ los colores y la reproducción, y la sesión se puede probar con dobles.
 
 ```
 fluent-speak/
-├── config/                          # Configuración del proyecto
-│   └── settings.toml               # Settings de providers
+├── config/
+│   └── settings.toml               # Configuración de los providers
 ├── src/fluent_speak/
 │   ├── domain/                     # Core del dominio (estable)
-│   │   ├── model/                  # Modelos de dominio
+│   │   ├── model/
 │   │   │   ├── conversation.py     # Conversation, Message, VoiceSettings
-│   │   │   └── message.py
-│   │   ├── port/                   # Interfaces (ports)
-│   │   │   ├── llm_port.py         # LLMProvider protocol
-│   │   │   ├── stt_port.py         # SpeechToTextProvider protocol
-│   │   │   ├── tts_port.py         # TextToSpeechProvider protocol
-│   │   │   └── vad_port.py         # VoiceActivityDetector protocol
-│   │   └── service/                # Lógica de negocio
+│   │   │   └── message.py          # Shim deprecado, reexporta Message
+│   │   ├── port/                   # Interfaces (protocolos)
+│   │   │   ├── llm_port.py         # LLMProvider
+│   │   │   ├── stt_port.py         # SpeechToTextProvider + Transcript
+│   │   │   ├── tts_port.py         # TextToSpeechProvider + SynthesisResult
+│   │   │   └── vad_port.py         # VoiceActivityDetector
+│   │   └── service/
 │   │       └── conversation_service.py
 │   ├── infrastructure/             # Adapters externos
-│   │   ├── llm/                    # Implementaciones LLM
-│   │   ├── stt/                    # Implementaciones STT
-│   │   ├── tts/                    # Implementaciones TTS
-│   │   ├── vad/                    # Implementaciones VAD
-│   │   └── audio/                  # Captura de micrófono
-│   ├── adapters/                   # Interfaces de usuario
-│   │   ├── cli/commands.py         # CLI (typer)
-│   │   └── streamlit_components/   # UI con Streamlit
+│   │   ├── llm/                    # openai, ollama, groq
+│   │   ├── stt/                    # faster_whisper
+│   │   ├── tts/                    # edge_tts, coqui
+│   │   ├── vad/                    # webrtc (captura de micrófono incluida)
+│   │   └── audio/playback.py       # Reproducción para la CLI
 │   ├── application/                # Composición y casos de uso
 │   │   ├── providers.py            # Composition root
-│   │   └── voice_turn.py           # Caso de uso STT→LLM→TTS
+│   │   ├── voice_turn.py           # Un turno: STT→LLM→TTS
+│   │   └── listen_session.py       # Escucha continua sobre voice_turn
 │   ├── kernel/
 │   │   └── settings.py             # Carga de config/settings.toml
+│   ├── adapters/                   # Interfaces de usuario
+│   │   ├── cli/commands.py         # CLI (typer)
+│   │   └── streamlit_components/   # UI con Streamlit + medidor de volumen
 │   └── shared/                     # Utilidades transversales
-│       ├── audio_utils.py
-│       └── logger_config.py
+│       ├── audio_utils.py          # PCM→WAV, troceado
+│       └── logger_config.py        # loguru
 ├── tests/
+│   ├── fakes.py                    # Dobles de los ports, compartidos
 │   ├── unit/                       # Dominio, settings, providers, helpers
-│   └── integration/                # Turno completo con dobles de los ports
-├── pyproject.toml                  # Dependencias y configuración
+│   └── integration/                # Turno y sesión de escucha con dobles
+├── .github/workflows/ci.yml        # Lint, formato, tests y build de la imagen
+├── Dockerfile                      # Imagen por perfiles (--build-arg EXTRAS)
+├── docker-compose.yml              # app + ollama + perfil `mic`
+├── pyproject.toml                  # Dependencias, extras y config de ruff
+├── CLAUDE.md                       # Notas para agentes que trabajen en el repo
+├── IMPLEMENTATION_PLAN.md          # Plan original (histórico)
 └── README.md
 ```
 
@@ -738,36 +761,58 @@ provider = "nuevo_tts"
 
 ## Cómo probar
 
-### Solo UI (sin dependencias externas)
+De menos a más compromiso. Los tres caminos asumen el entorno virtual ya creado
+(ver [Instalación](#instalación)).
+
+### 1. Solo la UI, sin proveedores
 
 ```bash
-cd fluent-speak
-python -m venv .venv && source .venv/bin/activate
-pip install -e .
-streamlit run src/fluent_speak/adapters/streamlit_components/app.py
+fluent-speak ui
 ```
 
-La UI arranca sin proveedores configurados: puedes probar selects, sliders, estados y
-navegación. Para completar un turno necesitas al menos un LLM alcanzable y el modelo
-de STT descargado.
+Arranca y se navega sin nada configurado: selects, sliders y estados funcionan.
+Para completar un turno hace falta un LLM alcanzable; el modelo de STT se descarga
+solo la primera vez que transcribís.
 
-### Con LLM local (Ollama recomendado)
+### 2. Todo local con Ollama
 
 ```bash
-# 1. Instalar Ollama
 curl -fsSL https://ollama.com/install.sh | sh
 ollama pull llama3.1
-
-# 2. Instalar dependencias del proyecto
-cd fluent-speak && source .venv/bin/activate && pip install -e .
-
-# 3. Ejecutar Streamlit y seleccionar "ollama" en el panel lateral
-streamlit run src/fluent_speak/adapters/streamlit_components/app.py
+fluent-speak ui          # el panel lateral ya viene con "ollama" seleccionado
 ```
 
-### Con OpenAI (requiere API key)
+Comprobá que el servidor responde antes de hablar: `fluent-speak models` lista los
+modelos que ve. Si devuelve vacío, el problema es Ollama, no la app.
 
-En la UI: selecciona provider = "openai", ingresa tu `sk-...` API key.
+### 3. Con un proveedor en la nube
+
+```bash
+pip install -e ".[cloud]"
+export OPENAI_API_KEY=sk-...   # o GROQ_API_KEY
+fluent-speak ui                # elegí "openai" o "groq" en el panel lateral
+```
+
+La clave también se puede escribir en el panel lateral si preferís no exportarla.
+
+### Por voz, desde la terminal
+
+```bash
+pip install -e ".[mic]"
+fluent-speak devices     # comprobá que se ve tu micrófono
+fluent-speak listen      # hablá; Ctrl+C para salir
+```
+
+Usá auriculares: todavía no hay cancelación de eco.
+
+### Sin instalar nada
+
+```bash
+docker compose up -d
+docker compose exec ollama ollama pull llama3.1
+```
+
+Ver [Docker](#docker).
 
 ## Limitaciones actuales
 
@@ -776,7 +821,7 @@ En la UI: selecciona provider = "openai", ingresa tu `sk-...` API key.
 | LLM adapters | ✅ Implementados | OpenAI, Ollama, Groq |
 | STT adapter | ✅ Implementado | faster-whisper |
 | TTS adapters | ✅ Implementados | edge-tts (MP3), Coqui-TTS (WAV) |
-| VAD adapter | ✅ Implementado | webrtcvad; sin entry point que lo dispare |
+| VAD adapter | ✅ Implementado | webrtcvad, lo dispara `fluent-speak listen` |
 | Configuración | ✅ Implementada | `kernel/settings.py` + `fluent-speak config` |
 | Composition root | ✅ Implementado | `application/providers.py` |
 | Streamlit UI | ✅ Flujo completo | Graba en el navegador |
@@ -806,7 +851,7 @@ En la UI: selecciona provider = "openai", ingresa tu `sk-...` API key.
 - [x] Composition root e inyección de dependencias
 - [x] Caso de uso del turno de voz (STT → LLM → TTS)
 - [x] UI con Streamlit completa (flujo end-to-end vía navegador)
-- [x] CLI (`ui`, `config`, `devices`, `models`)
+- [x] CLI (`ui`, `listen`, `config`, `devices`, `models`)
 - [x] Tests unitarios e integration tests
 - [x] Captura de micrófono local (`fluent-speak listen`)
 - [x] Reproducción por altavoz fuera del navegador
@@ -817,13 +862,6 @@ En la UI: selecciona provider = "openai", ingresa tu `sk-...` API key.
 - [ ] Persistir la conversación entre recargas
 - [ ] Cancelación de eco para poder usar altavoces
 
-## Licencia
-
-Por definir.
-
-## Contribuciones
-
-Las contribuciones son bienvenidas. Por favor, seguir el estilo del proyecto (ruff) y añadir tests para nuevas funcionalidades.
 ## Docker
 
 La pila entera corre en contenedores: la app, Ollama y las cachés de modelos.
@@ -842,16 +880,19 @@ el código.
 
 El tamaño depende de lo que instales, vía `--build-arg EXTRAS`:
 
-| EXTRAS | Incluye | Tamaño aprox. |
-|--------|---------|---------------|
-| *(vacío)* | ollama + faster-whisper + edge-tts | ~1,2 GB |
-| `cloud` | + OpenAI / Groq | ~1,2 GB |
-| `cloud,mic` | + captura de micrófono local | ~1,4 GB |
-| `tts-local` | + Coqui TTS (arrastra torch) | ~3,5 GB |
+| EXTRAS | Incluye | Tamaño |
+|--------|---------|--------|
+| *(vacío)* | ollama + faster-whisper + edge-tts | 1,38 GB |
+| `cloud,mic` | + OpenAI/Groq + captura de micrófono | 1,41 GB |
+| `tts-local` | + Coqui TTS (arrastra torch) | 2,9 GB |
 
 **faster-whisper no necesita torch** — usa CTranslate2. Torch solo entra con
 `tts-local`, y el Dockerfile instala en ese caso la rueda de CPU (la de CUDA
 pesa unos 2,5 GB de más).
+
+El extra `tts-local` fija `transformers<5` e instala `coqui-tts[codec]`: son dos
+restricciones que coqui-tts no declara y sin las cuales `from TTS.api import TTS`
+falla nada más importar.
 
 ### Micrófono local desde el contenedor (solo Linux)
 
@@ -893,3 +934,12 @@ descargados los modelos. Con la configuración por defecto queda una llamada
 saliente: **edge-tts sintetiza en los servidores de Microsoft**. Si necesitás
 aislamiento total, cambiá a `tts.provider = "coqui_tts"` y construí con
 `EXTRAS=tts-local`.
+
+## Licencia
+
+Por definir.
+
+## Contribuciones
+
+Las contribuciones son bienvenidas. Seguí el estilo del proyecto (`ruff check` y
+`ruff format`, que el CI verifica) y añadí tests para lo que toques.

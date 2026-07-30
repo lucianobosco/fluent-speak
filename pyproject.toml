@@ -26,7 +26,12 @@ dependencies = [
 cloud = ["openai>=1.0"]
 # TTS local: arrastra torch (~2,5 GB con CUDA). Instalá la rueda CPU si no tenés GPU:
 #   pip install torch --index-url https://download.pytorch.org/whl/cpu
-tts-local = ["coqui-tts"]
+#
+# Dos restricciones que no declara coqui-tts y sin las cuales `from TTS.api import TTS`
+# falla nada más importar:
+#   - transformers<5: usa isin_mps_friendly, que desapareció en la 5.x
+#   - extra [codec]: desde torch 2.9 la E/S de audio necesita torchcodec
+tts-local = ["coqui-tts[codec]", "transformers<5"]
 # Captura de micrófono local y tecla global.
 # webrtcvad-wheels en vez de webrtcvad: el paquete original importa pkg_resources,
 # que setuptools 81+ ya no expone, así que `import webrtcvad` falla en Python 3.12.

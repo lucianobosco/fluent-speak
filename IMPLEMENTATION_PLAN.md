@@ -1,5 +1,18 @@
 # Plan de Implementación - fluent-speak
 
+> **Documento histórico.** Es el plan original, no el estado actual del proyecto.
+> Para lo que hace el código hoy, mirá el [README](README.md).
+>
+> Diferencias conocidas con la implementación:
+>
+> | Decisión del plan | Estado real |
+> |---|---|
+> | Integración con Cline | No implementada; no hay ni una línea |
+> | Ctrl+Space para abrir y cerrar el turno | Sin tecla global: el turno lo abre y cierra el VAD |
+> | Reproducción con `<audio>` HTML5 en base64 | La UI usa `st.audio`; la CLI, un reproductor del sistema |
+> | System prompt configurable en `settings.toml` | Constante en `application/voice_turn.py` |
+> | Adapters primero, UI después, siempre con cobertura | Los adapters se escribieron sin tests; llegaron después |
+
 ## Decisiones de Diseño (Tomadas con el Usuario)
 
 ### 1. Integración con Cline

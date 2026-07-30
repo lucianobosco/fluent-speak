@@ -69,6 +69,11 @@ ENV VIRTUAL_ENV=/opt/venv \
     # Caché de modelos: montá un volumen aquí para no volver a descargarlos
     HF_HOME=/models/huggingface \
     TTS_HOME=/models/coqui \
+    # numba y matplotlib (los arrastra Coqui vía librosa) escriben caché al importar
+    # y por defecto lo intentan dentro de site-packages, donde el usuario sin
+    # privilegios no puede: sin esto, `from TTS.api import TTS` revienta.
+    NUMBA_CACHE_DIR=/models/numba \
+    MPLCONFIGDIR=/models/matplotlib \
     # Coqui XTTS pide aceptar su licencia por stdin y colgaría el arranque
     COQUI_TOS_AGREED=1 \
     # Sin navegador que abrir, y accesible desde fuera del contenedor
@@ -81,7 +86,8 @@ COPY --from=builder /opt/venv /opt/venv
 # Usuario sin privilegios; el GID 29 es el grupo `audio` de Debian, necesario
 # para leer /dev/snd cuando se pasa el micrófono del host.
 RUN groupadd -r fluent && useradd -r -g fluent -G audio fluent \
-    && mkdir -p /models && chown -R fluent:fluent /models
+    && mkdir -p /models/numba /models/matplotlib \
+    && chown -R fluent:fluent /models
 
 WORKDIR /app
 COPY --chown=fluent:fluent config/ ./config/

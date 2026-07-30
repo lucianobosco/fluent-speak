@@ -52,8 +52,6 @@ Two entry points, one use case: `fluent-speak listen` drives the WebRTC VAD from
 
 Shared port doubles live in `tests/fakes.py`; don't import fakes from another test module.
 
-The turn logic lives in `application/voice_turn.py`, **not** in the Streamlit app — that is what makes it testable with port doubles (`tests/integration/test_voice_turn.py`). A new UI should call `run_voice_turn`, not reimplement the chain.
-
 Concrete adapter classes are only named inside `application/providers.py`. Everything else talks to the ports.
 
 ### Port contracts
@@ -81,7 +79,11 @@ Adding a provider: new file under the matching `infrastructure/` subpackage impl
 
 ### Docker
 
-Multi-stage build; `--build-arg EXTRAS` selects the optional-dependency groups, so image size tracks what you actually use (~1.2 GB core, ~3.5 GB with `tts-local`). Models are **not** baked in — they live in the `models` and `ollama` named volumes. The compose `mic` profile passes `/dev/snd` plus the PulseAudio socket into the container and runs `fluent-speak listen`; that only works on Linux, since Docker Desktop on macOS/Windows has no audio passthrough.
+Multi-stage build; `--build-arg EXTRAS` selects the optional-dependency groups, so image size tracks what you actually use (measured: 1.38 GB core, 1.41 GB with `cloud,mic`, 2.9 GB with `tts-local`). Models are **not** baked in — they live in the `models` and `ollama` named volumes. The compose `mic` profile passes `/dev/snd` plus the PulseAudio socket into the container and runs `fluent-speak listen`; that only works on Linux, since Docker Desktop on macOS/Windows has no audio passthrough.
+
+### CI
+
+`.github/workflows/ci.yml` runs lint, `ruff format --check`, and the suite on 3.11 and 3.12, then builds the Docker image and boots it. One step asserts torch is **absent** from the test environment — that guard is what keeps the lazy-import rule from silently rotting. Don't add `tts-local` to the CI install to make something pass.
 
 ### Domain notes
 
@@ -93,4 +95,9 @@ Multi-stage build; `--build-arg EXTRAS` selects the optional-dependency groups, 
 
 - **Global hotkey** (F9 / Ctrl+Space per `IMPLEMENTATION_PLAN.md`): `fluent-speak listen` opens and closes each turn with the VAD, not with a key. `pynput` sits in the `mic` extra for that work.
 - **Echo cancellation**: `listen` ignores input while the assistant is talking (`busy` flag), but on speakers the tail of a response can still bleed into the next turn. Headphones for now. The flip side is covered by `test_speech_while_processing_is_dropped`: speaking over the assistant loses that phrase, by design.
-- **Third-party gotcha**: `webrtcvad` imports `pkg_resources`, which setuptools 81+ no longer ships, so the `mic` extra depends on the `webrtcvad-wheels` fork instead. Don't "fix" it back to `webrtcvad`.
+- **Streaming is dead code**: all three LLM adapters implement `generate_stream`, and nothing calls it. The UI and the CLI both wait for the full response before synthesising.
+- **Nothing has been run against the real services.** Only edge-tts was exercised for real. Whisper, Ollama, OpenAI, Groq and Coqui are fixed-by-reading, not verified — treat them as suspect when something misbehaves.
+- **Third-party gotchas, all load-bearing — don't "simplify" them away:**
+  - `mic` uses the `webrtcvad-wheels` fork, not `webrtcvad`: the original imports `pkg_resources`, which setuptools 81+ no longer ships.
+  - `tts-local` pins `transformers<5` and installs `coqui-tts[codec]`. coqui-tts declares neither, and without them `from TTS.api import TTS` raises on import (`isin_mps_friendly` gone in 5.x; torchcodec required since torch 2.9).
+  - The Dockerfile sets `NUMBA_CACHE_DIR` and `MPLCONFIGDIR` under `/models`. librosa/numba write a cache at import time and default to site-packages, which the unprivileged container user cannot write.
