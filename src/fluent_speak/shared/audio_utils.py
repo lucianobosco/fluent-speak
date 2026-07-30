@@ -1,0 +1,60 @@
+"""Utilidades para procesamiento de audio."""
+from __future__ import annotations
+
+import struct
+from typing import Iterator
+
+
+def pcm_to_wav_bytes(pcm_data: bytes, sample_rate: int = 16000, num_channels: int = 1) -> bytes:
+    """Convierte PCM crudo (16-bit signed LE) a formato WAV en memoria."""
+    header_size = 44
+    wav_buffer = bytearray()
+    
+    # RIFF header
+    wav_buffer.extend(b'RIFF')
+    wav_buffer.extend(struct.pack('<I', 36 + len(pcm_data)))
+    wav_buffer.extend(b'WAVE')
+    
+    # fmt subchunk
+    wav_buffer.extend(b'fmt ')
+    wav_buffer.extend(struct.pack('<I', 16))          # Subchunk1Size
+    wav_buffer.extend(struct.pack('<H', 1))           # AudioFormat (PCM)
+    wav_buffer.extend(struct.pack('<H', num_channels))
+    wav_buffer.extend(struct.pack('<I', sample_rate))
+    wav_buffer.extend(struct.pack('<I', sample_rate * num_channels * 2))  # ByteRate
+    wav_buffer.extend(struct.pack('<H', num_channels * 2))         # BlockAlign
+    wav_buffer.extend(struct.pack('<H', 16))               # BitsPerSample
+    
+    # data subchunk
+    wav_buffer.extend(b'data')
+    wav_buffer.extend(struct.pack('<I', len(pcm_data)))
+    wav_buffer.extend(pcm_data)
+    
+    return bytes(wav_buffer)
+
+
+def split_audio_chunks(audio_data: bytes, chunk_size_samples: int = 48000) -> Iterator[bytes]:
+    """Divide audio crudo en chunks para procesamiento incremental.
+
+    Args:
+        audio_data: PCM data cruda (16-bit signed).
+        chunk_size_samples: Tamaño de cada chunk en samples.
+
+    Yields:
+        Chunks de audio individuales.
+    """
+    for i in range(0, len(audio_data), chunk_size_samples):
+        yield audio_data[i:i + chunk_size_samples]
+
+
+def get_device_name_from_index(device_index: int) -> str | None:
+    """Obtiene el nombre del dispositivo de audio por su índice."""
+    try:
+        import sounddevice as sd
+        devices = sd.query_devices()
+        if device_index < len(devices):
+            return devices[device_index]['name']
+    except Exception:
+        pass
+    return None
+
