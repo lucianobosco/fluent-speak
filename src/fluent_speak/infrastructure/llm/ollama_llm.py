@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
-import asyncio
-from typing import Any, AsyncIterator, Sequence
+import json
+from collections.abc import AsyncIterator, Sequence
+from typing import Any
+
+from loguru import logger
 
 from fluent_speak.domain.port.llm_port import LLMProvider, Message
-from loguru import logger
 
 # ---------------------------------------------------------------------------
 # Configuration
@@ -114,23 +116,24 @@ class OllamaLLM(LLMProvider):
 
         full_text_parts: list[str] = []
 
-        async with httpx.AsyncClient(timeout=self._config.timeout_sec) as client:
-            async with client.stream("POST", url, json=payload) as response:
-                response.raise_for_status()
-                async for line in response.aiter_lines():
-                    if not line:
-                        continue
-                    # Ollama streams JSON lines
-                    import json
+        async with (
+            httpx.AsyncClient(timeout=self._config.timeout_sec) as client,
+            client.stream("POST", url, json=payload) as response,
+        ):
+            response.raise_for_status()
+            async for line in response.aiter_lines():
+                if not line:
+                    continue
+                # Ollama devuelve una línea JSON por token
+                try:
+                    chunk = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
 
-                    try:
-                        chunk = json.loads(line)
-                        text_chunk = chunk.get("response", "")
-                        if text_chunk:
-                            full_text_parts.append(text_chunk)
-                            yield text_chunk
-                    except json.JSONDecodeError:
-                        continue
+                text_chunk = chunk.get("response", "")
+                if text_chunk:
+                    full_text_parts.append(text_chunk)
+                    yield text_chunk
 
         logger.debug(f"Ollama streamed {''.join(full_text_parts)}")
 
@@ -146,7 +149,7 @@ class OllamaLLM(LLMProvider):
                 data = response.json()
                 models = data.get("models", [])
                 return [m.get("name", "") for m in models if isinstance(m, dict)]
-        except Exception as exc:  # pragma: no cover - server unavailable
+        except Exception as exc:  # noqa: BLE001 - degradar a lista vacía si no hay servidor
             logger.warning(f"Ollama list_available_models failed: {exc}")
             return []
 
@@ -162,9 +165,9 @@ def _build_ollama_prompt(messages: Sequence[Message]) -> str:
     parts: list[str] = []
     for msg in messages:
         if msg.role == "system":
-            parts.append(f"[SYSTEM]\\n{msg.content}")
+            parts.append(f"[SYSTEM]\n{msg.content}")
         elif msg.role == "user":
-            parts.append(f"[USER]\\n{msg.content}")
+            parts.append(f"[USER]\n{msg.content}")
         elif msg.role == "assistant":
-            parts.append(f"[ASSISTANT]\\n{msg.content}")
-    return "\n\n".join(parts) + "\n\n[ASSISTANT]\\n"
+            parts.append(f"[ASSISTANT]\n{msg.content}")
+    return "\n\n".join(parts) + "\n\n[ASSISTANT]\n"

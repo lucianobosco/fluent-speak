@@ -2,12 +2,15 @@
 from __future__ import annotations
 
 import struct
-from typing import Iterator
+from collections.abc import Iterator
+
+from fluent_speak.shared.logger_config import get_logger
+
+logger = get_logger(__name__)
 
 
 def pcm_to_wav_bytes(pcm_data: bytes, sample_rate: int = 16000, num_channels: int = 1) -> bytes:
     """Convierte PCM crudo (16-bit signed LE) a formato WAV en memoria."""
-    header_size = 44
     wav_buffer = bytearray()
     
     # RIFF header
@@ -54,7 +57,7 @@ def get_device_name_from_index(device_index: int) -> str | None:
         devices = sd.query_devices()
         if device_index < len(devices):
             return devices[device_index]['name']
-    except Exception:
-        pass
+    except Exception as exc:  # noqa: BLE001 - consultar dispositivos nunca debe romper la app
+        logger.warning(f"No se pudo consultar el dispositivo {device_index}: {exc}")
     return None
 

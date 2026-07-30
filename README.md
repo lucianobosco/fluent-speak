@@ -8,28 +8,24 @@
 
 ### Características principales
 
-- **Activación con tecla F9**: La conversación se inicia y finaliza presionando la tecla F9
-- **Detección de silencio vocal**: Los mensajes se envían automáticamente tras detectar un periodo de silencio en tu voz
 - **Arquitectura hexagonal (ports & adapters)**: Fácil cambio de proveedores STT, TTS y LLM sin modificar el núcleo del dominio
+- **Detección de actividad de voz**: Adapter WebRTC VAD para detectar inicio y fin del habla
+- **Activación con tecla global**: prevista (F9 / Ctrl+Space), todavía sin implementar
 - **UI con Streamlit**: Interfaz web interactiva para monitorear y controlar la conversación
 - **Standalone + compatible con Cline**: Diseñado para funcionar como aplicación independiente pero preparado para integrarse con Cline durante el desarrollo
 
 ### Flujo de la conversación
 
 ```
-[F9 presionado] → [Grabación activa] → [Hablas al micrófono]
+[Iniciar conversación] → [Grabas en el navegador] → [Detienes la grabación]
                                             ↓
-                                    [VAD detecta habla]
-                                            ↓
-                                    [Silencio detectado]
-                                            ↓
-                    [STT transcribe] ← [F9 presionado de nuevo para detener]
+                                    [STT transcribe]
                                             ↓
                                     [LLM genera respuesta]
                                             ↓
                                     [TTS sintetiza voz]
                                             ↓
-                              [Audio reproducido → [F9 para terminar]]
+                              [Audio reproducido automáticamente]
 ```
 
 ## Instalación
@@ -66,40 +62,51 @@ pip install -e .
 
 ### Archivo de configuración
 
-Crea un archivo `config/settings.toml` en la raíz del proyecto:
+`config/settings.toml` es la fuente de verdad de los valores por defecto. Lo lee
+`kernel/settings.py`: si el fichero no existe se usan los defaults, las claves
+desconocidas se ignoran con un aviso, y una `api_key` vacía se completa desde
+`OPENAI_API_KEY` / `GROQ_API_KEY` según el proveedor.
 
 ```toml
 [llm]
-provider = "ollama"  # "openai", "ollama", "groq"
+provider = "ollama"       # "openai", "ollama", "groq"
 model = "llama3.1"
-api_key = ""         # Dejar vacío si el provider no lo requiere
+api_key = ""              # Vacío = se lee de OPENAI_API_KEY / GROQ_API_KEY
+host = "http://localhost:11434"   # Solo para ollama
 
 [stt]
-provider = "faster_whisper"  # "faster_whisper"
-model = "base"              # "tiny", "base", "small", "medium", "large"
+provider = "faster_whisper"
+model = "base"            # "tiny", "base", "small", "medium", "large-v3"
 language = "es"
+device = "auto"           # "auto", "cpu", "cuda"
+compute_type = "auto"
 
 [tts]
-provider = "edge_tts"       # "edge_tts", "coqui_tts"
+provider = "edge_tts"     # "edge_tts", "coqui_tts"
 voice = "es-ES-AlvaroNeural"
 
 [vad]
-provider = "webrtcvad"      # "webrtcvad"
-silence_threshold_ms = 1500  # ms de silencio antes de enviar mensaje
+provider = "webrtcvad"
+silence_threshold_ms = 1500   # ms de silencio antes de cerrar el turno
+sensitivity = 2               # 0 (leniente) a 3 (estricto)
 
 [keyboard]
-toggle_key = "f9"           # Tecla para iniciar/terminar conversación
+toggle_key = "f9"         # Reservado: la tecla global aún no está implementada
 ```
+
+Para ver la configuración resuelta: `fluent-speak config`.
 
 ## Uso
 
 ### Iniciar la aplicación
 
 ```bash
-# Desde CLI
-fluent-speak
+fluent-speak ui            # lanza la interfaz Streamlit
+fluent-speak config        # muestra la configuración efectiva
+fluent-speak devices       # lista los micrófonos disponibles
+fluent-speak models        # lista los modelos del proveedor LLM configurado
 
-# O directamente con Streamlit
+# Equivalente a `fluent-speak ui`:
 streamlit run src/fluent_speak/adapters/streamlit_components/app.py
 ```
 
@@ -107,17 +114,21 @@ streamlit run src/fluent_speak/adapters/streamlit_components/app.py
 
 | Acción | Control |
 |--------|---------|
-| Iniciar conversación | Presionar **F9** |
-| Detener conversación | Presionar **F9** nuevamente |
-| Ver historial | Panel lateral en Streamlit |
+| Iniciar conversación | Botón **Iniciar conversación** |
+| Grabar un mensaje | Grabador del navegador (`st.audio_input`) |
+| Detener conversación | Botón **Detener conversación** |
+| Configurar proveedores | Panel lateral en Streamlit |
+
+> La activación con tecla global (F9 / Ctrl+Space) todavía no está implementada; ver
+> [Limitaciones actuales](#limitaciones-actuales).
 
 ### Flujo de interacción
 
-1. Presiona **F9** para iniciar la grabación del micrófono
-2. Habla normalmente — el VAD detectará cuándo empiezas y terminas de hablar
-3. Tras detectar silencio, tu mensaje se envía automáticamente al LLM
-4. El LLM genera una respuesta que se sintetiza en voz
-5. Presiona **F9** nuevamente para detener la conversación
+1. Pulsa **Iniciar conversación**
+2. Graba tu mensaje desde el navegador y detén la grabación
+3. El audio se transcribe con STT y se envía al LLM
+4. El LLM genera una respuesta que se sintetiza en voz y se reproduce sola
+5. Pulsa **Detener conversación** para terminar
 
 ## Arquitectura del sistema
 
@@ -174,8 +185,8 @@ class OpenAILLM(LLMProvider):
         # Implementación con OpenAI API
         ...
 
-# En el composition root (kernel/app.py):
-llm_provider: LLMProvider = OpenAILLM(api_key="sk-...")
+# En el composition root (application/providers.py):
+llm_provider: LLMProvider = OpenAILLM(OpenAIConfig(api_key="sk-..."))
 ```
 
 ## Capas del proyecto
@@ -281,19 +292,49 @@ class LLMProvider(Protocol):
 Interfaz para motores STT (faster-whisper, etc.).
 
 ```python
+@dataclass
+class Transcript:
+    text: str
+    timings: list[dict] | None = None
+    language: str | None = None
+
+
 class SpeechToTextProvider(Protocol):
-    async def transcribe(self, audio_data: bytes) -> str:
-        """Transcribe audio PCM crudo (16kHz, mono) a texto."""
+    async def transcribe(
+        self,
+        audio_data: bytes,          # PCM crudo (16kHz, mono) o fichero ya codificado
+        sample_rate: int = 16000,
+        language: str | None = None,  # None = autodetectar
+        **kwargs,
+    ) -> Transcript:
+        ...
 ```
 
 **`TextToSpeechProvider`** (`tts_port.py`)
 Interfaz para motores TTS (Coqui-TTS, edge-tts, etc.).
 
 ```python
+@dataclass
+class SynthesisResult:
+    audio_data: bytes
+    format: str = "wav"        # edge-tts devuelve "mp3", Coqui "wav"
+    sample_rate: int = 24000
+    duration: float | None = None
+
+
 class TextToSpeechProvider(Protocol):
-    async def speak(self, text: str) -> bytes:
-        """Convierte texto a audio sintetizado (PCM, 16kHz, mono)."""
+    async def synthesize(
+        self,
+        text: str,
+        voice: str | None = None,   # None = voz por defecto del provider
+        speed: float = 1.0,
+        **kwargs,
+    ) -> SynthesisResult:
+        ...
 ```
+
+> Comprueba siempre `SynthesisResult.format` antes de reproducir: no todos los
+> proveedores devuelven WAV.
 
 **`VoiceActivityDetector`** (`vad_port.py`)
 Interfaz para detectores de actividad de voz (webrtcvad, etc.).
@@ -394,7 +435,9 @@ Todos los adapters implementan los ports definidos en `domain/port/`. A continua
 - **Modelo por defecto**: `base` (también soporta: tiny, base, small, medium, large)
 - **Requisitos**: `faster-whisper`, `torch`, `torchaudio` — modelo se descarga automáticamente la primera vez
 - **Métodos implementados**:
-  - `transcribe(audio_data)` → `str`: Convierte PCM raw a numpy array → Whisper inference → texto en idioma configurado
+  - `transcribe(audio_data, sample_rate, language)` → `Transcript`: acepta PCM crudo o
+    un fichero ya codificado (WAV/Ogg/FLAC/MP3), ejecuta la inferencia fuera del event
+    loop y devuelve texto + tiempos por segmento
 
 #### TTS Providers
 
@@ -403,7 +446,8 @@ Todos los adapters implementan los ports definidos en `domain/port/`. A continua
 - **Voz por defecto**: `es-ES-AlvaroNeural` (español de España)
 - **Requisitos**: `edge-tts` — servicio gratuito de Microsoft Edge
 - **Métodos implementados**:
-  - `synthesize(text, voice)` → `bytes`: Llama a edge-tts API → audio MP3 en memoria
+  - `synthesize(text, voice, speed)` → `SynthesisResult`: streaming de edge-tts a memoria,
+    devuelve **MP3** (`format="mp3"`)
   - `list_available_voices()` → `list[str]`: Consulta voces disponibles vía `edge_tts.list_voices()`
 
 **Coqui-TTS** (`infrastructure/tts/coqui_voice.py`)
@@ -411,8 +455,9 @@ Todos los adapters implementan los ports definidos en `domain/port/`. A continua
 - **Modelo por defecto**: configurable (TTS model + voice checkpoint)
 - **Requisitos**: `coqui-tts`, modelo TTS descargado previamente
 - **Métodos implementados**:
-  - `synthesize(text, model, voice_checkpoint)` → `bytes`: Coqui TTS inference → PCM audio bytes
-  - `list_available_voices()` → `list[str]`: List voices en el modelo cargado
+  - `synthesize(text, voice, speed)` → `SynthesisResult`: inferencia de Coqui → WAV en memoria.
+    Aquí `voice` es un **WAV de referencia** para clonar la voz, no un nombre de voz
+  - `list_available_voices()` → `list[str]`: WAVs de referencia configurados
 
 #### VAD Provider
 
@@ -421,22 +466,20 @@ Todos los adapters implementan los ports definidos en `domain/port/`. A continua
 - **Umbral por defecto**: `1.5` segundos de silencio
 - **Requisitos**: `webrtcvad`, `pyaudio` — sin descarga de modelos
 - **Métodos implementados**:
-  - `listen(on_speech_start, on_speech_end, silence_threshold)` → escucha micrófono con WebRTC VAD Level 0-3 + umbral de silencio configurable
-  - `list_available_microphones()` → lista dispositivos de entrada disponibles
+  - `listen(on_speech_start, on_speech_end, on_audio_chunk, silence_threshold_seconds)`:
+    captura el micrófono en un hilo aparte (no bloquea el event loop) y notifica
+    inicio/fin de habla. Los callbacks se ejecutan en ese hilo
+  - `list_available_microphones()` → lista de dispositivos de entrada (índice, nombre, sample rate)
+  - `stop()` → detiene la captura desde otro hilo; también sirve como context manager
 
-#### Audio Capture
-
-**pyaudio** (`infrastructure/audio/mic_capture.py`)
-- **Responsabilidad**: Captura audio del micrófono en formato PCM raw (16kHz, mono, 16-bit)
-- **Métodos implementados**:
-  - `capture()` → Iterator[bytes]: Streaming continuo de chunks de audio desde el micrófono
-  - `list_microphones()` → lista dicts con nombre e índice de cada dispositivo
+> `infrastructure/audio/` está reservado para la captura de micrófono independiente
+> del VAD; hoy la captura vive dentro del adapter WebRTC.
 
 ### `adapters/` — Interfaces de usuario
 
 | Directorio | Responsabilidad | Estado |
 |------------|----------------|--------|
-| `cli/` | CLI del proyecto (entry point: `fluent-speak`) | Estructura base |
+| `cli/` | CLI del proyecto (entry point: `fluent-speak`) | ✅ `ui`, `config`, `devices`, `models` |
 | `streamlit_components/` | UI conversacional con Streamlit | ✅ Implementado |
 
 #### Streamlit UI (`adapters/streamlit_components/app.py`)
@@ -452,30 +495,38 @@ Interfaz web interactiva para controlar la conversación completa:
 
 **Panel principal:**
 - Header con ID de conversación único
-- Historial de mensajes con iconos por rol (👤 user, 🤖 assistant, ⚙️ system)
+- Historial de mensajes (el system prompt queda oculto)
 - Estado actual: IDLE / RECORDING / PROCESSING / SPEAKING
-- Botón principal "Iniciar/Detener conversación (F9)"
+- Botón principal "Iniciar/Detener conversación"
+- Medidor de volumen del micrófono y grabador del navegador
 - Panel expandible con info del historial
 
 **Flujo de interacción en UI:**
 1. Configurar providers en panel lateral
-2. Click "Iniciar conversación" o presionar F9
-3. Hablar — VAD detecta inicio/fin de voz automáticamente
-4. Tras silencio → STT transcribe → LLM genera respuesta → TTS sintetiza
+2. Click "Iniciar conversación"
+3. Grabar el mensaje con el grabador del navegador y detenerlo
+4. STT transcribe → LLM genera respuesta → TTS sintetiza y se reproduce sola
 5. Botón cambia a "Detener conversación" para finalizar
 
-**Estado de la app (`AppState`):**
-- `conversation_id`: identificador único (hex 8 chars)
-- `messages`: lista de `Message` con role, content, timestamp
-- `status`: ConversationStatus enum
-- `is_listening`: booleano del estado de grabación
-- `audio_config`: dict con toda la configuración de providers
-
-> **Estado actual:** Todos los adapters están implementados y listos para usarse. Solo falta conectar el flujo completo de audio (micrófono → STT → LLM → TTS → speaker).
+**Estado de la app:**
+La UI no define modelos propios: guarda en `st.session_state` la `Conversation` del
+dominio y delega el turno completo en `application/voice_turn.py`. El panel lateral
+construye un `Settings` que se pasa al composition root.
 
 ### `application/` y `kernel/` — Composición e inyección de dependencias
 
-Estructura preparada para el composition root y DI container que conectará todos los componentes.
+**`kernel/settings.py`** — Carga `config/settings.toml` en dataclasses (`Settings`,
+`LLMSettings`, `STTSettings`, `TTSSettings`, `VADSettings`, `KeyboardSettings`) con
+defaults, alias legacy y relleno de API keys desde el entorno.
+
+**`application/providers.py`** — Composition root. `build_llm/build_stt/build_tts/build_vad`
+traducen la configuración a adapters concretos, y `Providers.from_settings()` devuelve
+el bundle LLM + STT + TTS. Es el **único** módulo que menciona clases concretas de
+`infrastructure/`.
+
+**`application/voice_turn.py`** — Caso de uso `run_voice_turn()`: transcribe el audio,
+recorta el historial, pide respuesta al LLM y la sintetiza. Cualquier interfaz (CLI,
+Streamlit, API) debe llamar aquí en vez de reimplementar la cadena.
 
 ## Estructura del proyecto
 
@@ -502,16 +553,19 @@ fluent-speak/
 │   │   ├── vad/                    # Implementaciones VAD
 │   │   └── audio/                  # Captura de micrófono
 │   ├── adapters/                   # Interfaces de usuario
-│   │   ├── cli/                    # CLI entry point
+│   │   ├── cli/commands.py         # CLI (typer)
 │   │   └── streamlit_components/   # UI con Streamlit
-│   ├── application/                # Composition root + DI
-│   ├── kernel/                     # Inyección de dependencias
+│   ├── application/                # Composición y casos de uso
+│   │   ├── providers.py            # Composition root
+│   │   └── voice_turn.py           # Caso de uso STT→LLM→TTS
+│   ├── kernel/
+│   │   └── settings.py             # Carga de config/settings.toml
 │   └── shared/                     # Utilidades transversales
 │       ├── audio_utils.py
 │       └── logger_config.py
 ├── tests/
-│   ├── unit/
-│   └── integration/
+│   ├── unit/                       # Dominio, settings, providers, helpers
+│   └── integration/                # Turno completo con dobles de los ports
 ├── pyproject.toml                  # Dependencias y configuración
 └── README.md
 ```
@@ -521,14 +575,20 @@ fluent-speak/
 ### Ejecutar tests
 
 ```bash
-pytest tests/ -v
+pytest tests/ -v                 # suite completa
+pytest tests/unit -v             # solo unitarios
+pytest tests/integration -v      # turno completo con dobles de los ports
 ```
+
+Los tests no necesitan torch, pyaudio, webrtcvad ni red: todos los adapters importan
+sus dependencias pesadas de forma perezosa. Al añadir un adapter, mantené esa regla
+o romperás la suite en máquinas sin esos paquetes.
 
 ### Linting con ruff
 
 ```bash
-ruff check src/fluent_speak/
-ruff format src/fluent_speak/
+ruff check src/ tests/
+ruff format src/ tests/
 ```
 
 ### Agregar un nuevo proveedor LLM
@@ -564,12 +624,13 @@ class NuevoLLM(LLMProvider):
         return ["modelo1", "modelo2"]
 ```
 
-2. Inyectar en el composition root (`application/` o `kernel/`):
+2. Registrarlo en `build_llm()` de `application/providers.py`:
 
 ```python
-from .infrastructure.llm.nuevo_provider import NuevoLLM
+if provider == "nuevo_llm":
+    from fluent_speak.infrastructure.llm.nuevo_provider import NuevoLLM
 
-llm_provider: LLMProvider = NuevoLLM(api_key="...")
+    return NuevoLLM(NuevoConfig(api_key=cfg.api_key, model=cfg.model))
 ```
 
 3. Actualizar `config/settings.toml`:
@@ -584,20 +645,23 @@ provider = "nuevo_llm"
 1. Crear `infrastructure/stt/nuevo_provider.py`:
 
 ```python
-from fluent_speak.domain.port.stt_port import SpeechToTextProvider
+from fluent_speak.domain.port.stt_port import SpeechToTextProvider, Transcript
 
 class NuevoSTT(SpeechToTextProvider):
-    async def transcribe(self, audio_data: bytes) -> str:
+    async def transcribe(
+        self, audio_data: bytes, sample_rate: int = 16000, language: str | None = None, **kwargs
+    ) -> Transcript:
         # Tu implementación aquí
         ...
 ```
 
-2. Inyectar en el composition root:
+2. Registrarlo en `build_stt()` de `application/providers.py`:
 
 ```python
-from .infrastructure.stt.nuevo_provider import NuevoSTT
+if cfg.provider == "nuevo_stt":
+    from fluent_speak.infrastructure.stt.nuevo_provider import NuevoSTT
 
-stt_provider: SpeechToTextProvider = NuevoSTT()
+    return NuevoSTT()
 ```
 
 3. Actualizar `config/settings.toml`:
@@ -612,20 +676,23 @@ provider = "nuevo_stt"
 1. Crear `infrastructure/tts/nuevo_provider.py`:
 
 ```python
-from fluent_speak.domain.port.tts_port import TextToSpeechProvider
+from fluent_speak.domain.port.tts_port import SynthesisResult, TextToSpeechProvider
 
 class NuevoTTS(TextToSpeechProvider):
-    async def speak(self, text: str) -> bytes:
+    async def synthesize(
+        self, text: str, voice: str | None = None, speed: float = 1.0, **kwargs
+    ) -> SynthesisResult:
         # Tu implementación aquí
         ...
 ```
 
-2. Inyectar en el composition root:
+2. Registrarlo en `build_tts()` de `application/providers.py`:
 
 ```python
-from .infrastructure.tts.nuevo_provider import NuevoTTS
+if provider == "nuevo_tts":
+    from fluent_speak.infrastructure.tts.nuevo_provider import NuevoTTS
 
-tts_provider: TextToSpeechProvider = NuevoTTS()
+    return NuevoTTS()
 ```
 
 3. Actualizar `config/settings.toml`:
@@ -646,7 +713,9 @@ pip install -e .
 streamlit run src/fluent_speak/adapters/streamlit_components/app.py
 ```
 
-La UI funciona completamente — puedes probar selects, sliders, estados y navegación.
+La UI arranca sin proveedores configurados: puedes probar selects, sliders, estados y
+navegación. Para completar un turno necesitas al menos un LLM alcanzable y el modelo
+de STT descargado.
 
 ### Con LLM local (Ollama recomendado)
 
@@ -672,11 +741,14 @@ En la UI: selecciona provider = "openai", ingresa tu `sk-...` API key.
 |------------|--------|-------|
 | LLM adapters | ✅ Implementados | OpenAI, Ollama, Groq |
 | STT adapter | ✅ Implementado | faster-whisper |
-| TTS adapters | ✅ Implementados | edge-tts, Coqui-TTS |
-| VAD adapter | ✅ Implementado | webrtcvad |
-| Streamlit UI | ✅ Estructura lista | Falta conectar audio real |
-| Micrófono/F9 | 🚧 Pendiente | Flujo end-to-end por implementar |
-| Tests | 🚧 Pendiente | Unit + integration |
+| TTS adapters | ✅ Implementados | edge-tts (MP3), Coqui-TTS (WAV) |
+| VAD adapter | ✅ Implementado | webrtcvad; sin entry point que lo dispare |
+| Configuración | ✅ Implementada | `kernel/settings.py` + `fluent-speak config` |
+| Composition root | ✅ Implementado | `application/providers.py` |
+| Streamlit UI | ✅ Flujo completo | Graba en el navegador, no desde el micrófono local |
+| CLI | ✅ Implementada | `ui`, `config`, `devices`, `models` |
+| Tests | ✅ Unit + integration | Sin red ni modelos; los adapters reales no se ejercitan |
+| Micrófono local + tecla global | 🚧 Pendiente | F9 / Ctrl+Space con `pynput` |
 
 ## Roadmap
 
@@ -692,9 +764,14 @@ En la UI: selecciona provider = "openai", ingresa tu `sk-...` API key.
 - [x] Adapter TTS - edge-tts
 - [x] Adapter TTS - Coqui-TTS
 - [x] Adapter VAD - webrtcvad
-- [ ] Captura de micrófono con detección F9
-- [ ] UI con Streamlit completa (flujo end-to-end)
-- [ ] Tests unitarios e integration tests
+- [x] Carga de configuración (`config/settings.toml`)
+- [x] Composition root e inyección de dependencias
+- [x] Caso de uso del turno de voz (STT → LLM → TTS)
+- [x] UI con Streamlit completa (flujo end-to-end vía navegador)
+- [x] CLI (`ui`, `config`, `devices`, `models`)
+- [x] Tests unitarios e integration tests
+- [ ] Captura de micrófono local con tecla global (F9 / Ctrl+Space)
+- [ ] Reproducción por altavoz fuera del navegador
 - [ ] Docker support
 
 ## Licencia

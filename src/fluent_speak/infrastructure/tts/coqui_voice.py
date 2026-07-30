@@ -4,20 +4,24 @@ from __future__ import annotations
 
 from typing import Any
 
-from fluent_speak.domain.port.tts_port import TextToSpeechProvider, SynthesisResult
 from loguru import logger
 
+from fluent_speak.domain.port.tts_port import SynthesisResult, TextToSpeechProvider
+from fluent_speak.shared.audio_utils import pcm_to_wav_bytes
 
 # ---------------------------------------------------------------------------
 # Configuration
 # ---------------------------------------------------------------------------
+
+# Modelo multilingüe con clonación de voz; sirve para español sin más ajustes
+DEFAULT_MODEL_NAME = "tts_models/multilingual/multi-dataset/xtts_v2"
 
 
 class CoquiTTSConfig:
     """Configuration for the Coqui-TTS adapter.
 
     Attributes:
-        model_name: TTS model identifier (e.g. "tts-models/deepglot-tts-multi_gpu-qanet-tacotron" or local path).
+        model_name: TTS model identifier (e.g. "tts_models/es/mai/tacotron2-DDC" o ruta local).
         config_path: Path to model config file (optional, auto-detected if None).
         speaker_wav: Reference audio for voice cloning (optional).
         language: Target language code (e.g. "es", "en").
@@ -84,18 +88,21 @@ class CoquiTTSSynthesizer(TextToSpeechProvider):
             """Execute TTS synthesis synchronously."""
             import numpy as np
 
-            # Coqui TTS returns (sample_rate, audio_array)
-            result = model.tts(text, speaker_wav=speaker_wav if speaker_wav else None)
+            tts_kwargs: dict[str, Any] = dict(kwargs)
+            tts_kwargs.pop("sample_rate", None)
+            if speaker_wav:
+                tts_kwargs["speaker_wav"] = speaker_wav
+            if getattr(model, "is_multi_lingual", False):
+                tts_kwargs.setdefault("language", self._config.language)
 
-            # Handle different return formats
-            if isinstance(result, tuple) and len(result) == 2:
-                audio_array, sample_rate = result
-            elif isinstance(result, np.ndarray):
-                audio_array = result
-                sample_rate = kwargs.get("sample_rate", 22050)
-            else:
-                audio_array = np.array(result)
-                sample_rate = kwargs.get("sample_rate", 22050)
+            # TTS.api.TTS.tts() devuelve la forma de onda como lista de floats
+            audio_array = np.asarray(model.tts(text=text, **tts_kwargs), dtype=np.float32)
+
+            # El sample rate real lo publica el synthesizer del modelo
+            sample_rate = kwargs.get(
+                "sample_rate",
+                getattr(getattr(model, "synthesizer", None), "output_sample_rate", 22050),
+            )
 
             # Apply speed adjustment if needed
             if speed != 1.0:
@@ -103,7 +110,7 @@ class CoquiTTSSynthesizer(TextToSpeechProvider):
 
             return audio_array, int(sample_rate)
 
-        loop = asyncio.get_event_loop()
+        loop = asyncio.get_running_loop()
         audio_array, sample_rate = await loop.run_in_executor(None, _synthesize)
 
         # Convert numpy array to WAV bytes
@@ -134,17 +141,21 @@ class CoquiTTSSynthesizer(TextToSpeechProvider):
         """Lazy-initialize the Coqui TTS model."""
         if self._model is None:
             try:
-                import tts  # type: ignore[import-untyped]
-
-                self._model = tts.load_model(
-                    self._config.model_name,
-                    config_path=self._config.config_path,
-                )
+                from TTS.api import TTS  # type: ignore[import-untyped]
             except ImportError:
                 raise RuntimeError(
                     "coqui-tts package is required for TTS adapter. "
                     "Install it with: pip install coqui-tts"
                 )
+
+            model_kwargs: dict[str, Any] = {
+                "model_name": self._config.model_name or DEFAULT_MODEL_NAME,
+                "progress_bar": False,
+            }
+            if self._config.config_path:
+                model_kwargs["config_path"] = self._config.config_path
+
+            self._model = TTS(**model_kwargs)
         return self._model
 
 
@@ -159,6 +170,7 @@ def _adjust_speed(audio: Any, speed: float) -> Any:  # type: ignore[unused-ignor
 
     if speed <= 0:
         speed = 0.01
+    audio = np.asarray(audio)
     # Simple approach: resample by adjusting indices
     num_samples = int(len(audio) / speed)
     indices = np.linspace(0, len(audio) - 1, num_samples)
@@ -166,16 +178,14 @@ def _adjust_speed(audio: Any, speed: float) -> Any:  # type: ignore[unused-ignor
 
 
 def _numpy_to_wav(audio: Any, sample_rate: int) -> bytes:  # type: ignore[unused-ignore]
-    """Convert numpy array to WAV bytes."""
-    import io
-    import struct
+    """Convert a float32/int16 numpy waveform to a valid mono WAV file."""
+    import numpy as np
+
+    audio = np.asarray(audio)
 
     # Normalize to 16-bit PCM
     if audio.dtype != np.int16:
+        audio = np.clip(audio, -1.0, 1.0)
         audio = (audio * 32767).astype(np.int16)
 
-    output = io.BytesIO()
-    output.write(b"RIFF")
-    # WAVE header is minimal; full implementation would add fmt chunk etc.
-    output.write(audio.tobytes())
-    return output.getvalue()
+    return pcm_to_wav_bytes(audio.tobytes(), sample_rate=sample_rate, num_channels=1)

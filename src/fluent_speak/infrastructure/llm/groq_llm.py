@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-import asyncio
-from typing import Any, AsyncIterator, Sequence
+from collections.abc import AsyncIterator, Sequence
+from typing import Any
+
+from loguru import logger
 
 from fluent_speak.domain.port.llm_port import LLMProvider, Message
-from loguru import logger
 
 # ---------------------------------------------------------------------------
 # Configuration
@@ -18,13 +19,13 @@ class GroqConfig:
 
     Attributes:
         api_key: Groq API key (also read from GROQ_API_KEY env var).
-        model: Model identifier (e.g. "llama3-70b-8192", "mixtral-8x7b-32768").
+        model: Model identifier (e.g. "llama-3.3-70b-versatile").
     """
 
     def __init__(
         self,
         api_key: str = "",
-        model: str = "llama3-70b-8192",
+        model: str = "llama-3.3-70b-versatile",
     ) -> None:
         self.api_key = api_key or _read_env("GROQ_API_KEY", "")
         self.model = model
@@ -73,15 +74,12 @@ class GroqLLM(LLMProvider):
 
         extra_params: dict[str, Any] = {k: v for k, v in kwargs.items()}
 
-        response = await asyncio.get_event_loop().run_in_executor(
-            None,
-            lambda: client.chat.completions.create(
-                model=model_name,
-                messages=api_messages,
-                temperature=temperature,
-                max_tokens=max_tokens,
-                **extra_params,
-            ),
+        response = await client.chat.completions.create(
+            model=model_name,
+            messages=api_messages,
+            temperature=temperature,
+            max_tokens=max_tokens,
+            **extra_params,
         )
 
         if not response.choices:
@@ -108,23 +106,20 @@ class GroqLLM(LLMProvider):
 
         extra_params: dict[str, Any] = {k: v for k, v in kwargs.items()}
 
-        response = await asyncio.get_event_loop().run_in_executor(
-            None,
-            lambda: client.chat.completions.create(
-                model=model_name,
-                messages=api_messages,
-                temperature=temperature,
-                max_tokens=max_tokens,
-                stream=True,
-                **extra_params,
-            ),
+        stream = await client.chat.completions.create(
+            model=model_name,
+            messages=api_messages,
+            temperature=temperature,
+            max_tokens=max_tokens,
+            stream=True,
+            **extra_params,
         )
 
         full_text_parts: list[str] = []
 
-        async for chunk in response:  # type: ignore[union-attr]
-            if chunk.choices and chunk.choices[0].delta.content:  # type: ignore[union-attr]
-                delta = chunk.choices[0].delta.content  # type: ignore[union-attr]
+        async for chunk in stream:
+            if chunk.choices and chunk.choices[0].delta.content:
+                delta = chunk.choices[0].delta.content
                 full_text_parts.append(delta)
                 yield delta
 
@@ -138,12 +133,17 @@ class GroqLLM(LLMProvider):
         url = "https://api.groq.com/openai/v1/models"
         headers = {"Authorization": f"Bearer {self._config.api_key}"}
 
-        async with httpx.AsyncClient() as client:
-            response = await client.get(url, headers=headers)
-            response.raise_for_status()
-            data = response.json()
-            models = data.get("data", [])
-            return [m.get("id", "") for m in models if isinstance(m, dict)]
+        try:
+            async with httpx.AsyncClient() as client:
+                response = await client.get(url, headers=headers)
+                response.raise_for_status()
+                data = response.json()
+        except Exception as exc:  # noqa: BLE001 - degradar a lista vacía si no hay API
+            logger.warning(f"Groq list_available_models failed: {exc}")
+            return []
+
+        models = data.get("data", [])
+        return sorted(m.get("id", "") for m in models if isinstance(m, dict))
 
     # -- internal helpers ----------------------------------------------------
 

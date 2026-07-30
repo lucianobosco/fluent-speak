@@ -1,13 +1,13 @@
-"""faster-whisper STT adapter - Implements the SpeechRecognitionProvider port."""
+"""faster-whisper STT adapter - Implements the SpeechToTextProvider port."""
 
 from __future__ import annotations
 
 import io
 from typing import Any
 
-from fluent_speak.domain.port.stt_port import SpeechToTextProvider, Transcript
 from loguru import logger
 
+from fluent_speak.domain.port.stt_port import SpeechToTextProvider, Transcript
 
 # ---------------------------------------------------------------------------
 # Configuration
@@ -19,7 +19,7 @@ class FasterWhisperConfig:
 
     Attributes:
         model_name: Model identifier (e.g. "tiny", "base", "small", "medium", "large-v3").
-        device: Computation device ("cuda" or "cpu").
+        device: Computation device ("auto", "cuda" or "cpu").
         compute_type: Compute type for GPU/CPU.
         num_workers: Number of worker threads for processing.
         language: Forced source language (None = auto-detect).
@@ -27,8 +27,8 @@ class FasterWhisperConfig:
 
     def __init__(
         self,
-        model_name: str = "medium",
-        device: str = "cuda",
+        model_name: str = "base",
+        device: str = "auto",
         compute_type: str = "auto",
         num_workers: int = 1,
         language: str | None = None,
@@ -46,10 +46,10 @@ class FasterWhisperConfig:
 
 
 class FasterWhisperSTT(SpeechToTextProvider):
-    """faster-whisper provider implementing SpeechRecognitionProvider port.
+    """faster-whisper provider implementing SpeechToTextProvider port.
 
-    Uses the whisper.cpp implementation in C for fast speech-to-text.
-    Supports both CPU and GPU inference with the Whisper model family.
+    Usa CTranslate2 para inferencia rápida del modelo Whisper.
+    Soporta CPU y GPU (device="auto" elige el disponible).
     """
 
     NAME = "faster-whisper"
@@ -58,7 +58,7 @@ class FasterWhisperSTT(SpeechToTextProvider):
         self._config = config or FasterWhisperConfig()
         self._model: Any = None
 
-    # -- public STTProvider methods -----------------------------------------
+    # -- public SpeechToTextProvider methods --------------------------------
 
     async def transcribe(
         self,
@@ -79,32 +79,27 @@ class FasterWhisperSTT(SpeechToTextProvider):
             Transcript with text and timing information.
         """
         model = self._get_model()
+        audio = _prepare_audio(audio_data, sample_rate)
 
-        # Process audio from bytes to a file-like object
-        audio_file = io.BytesIO(audio_data)
-        audio_file.seek(0)
-
-        # Run transcription (wrap in executor since it's CPU-bound)
+        # faster-whisper es CPU/GPU-bound y síncrono: lo movemos a un executor
         import asyncio
 
-        loop = asyncio.get_event_loop()
-        result = await loop.run_in_executor(
+        loop = asyncio.get_running_loop()
+        segments, info = await loop.run_in_executor(
             None,
             lambda: model.transcribe(
-                audio_file,
+                audio,
                 language=language or self._config.language,
-                device=self._config.device,
-                compute_type=self._config.compute_type,
                 **kwargs,
             ),
         )
 
-        # result is a TranscribedSegment with word_timestamps support
-        text: str = getattr(result, "text", "") or ""
-        segments = getattr(result, "segments", []) or []
+        # `segments` es un generador perezoso: consumirlo dispara la inferencia real,
+        # así que también lo hacemos fuera del event loop.
+        segment_list = await loop.run_in_executor(None, list, segments)
 
-        # Build timing information from segments
-        timings = _build_timings(segments)
+        text = "".join(getattr(seg, "text", "") for seg in segment_list)
+        timings = _build_timings(segment_list)
 
         logger.debug(
             f"Whisper transcribed {len(audio_data)} bytes -> "
@@ -114,7 +109,7 @@ class FasterWhisperSTT(SpeechToTextProvider):
         return Transcript(
             text=text.strip(),
             timings=timings,
-            language=getattr(result, "language", None) and getattr(result, "language").code,
+            language=getattr(info, "language", None),
         )
 
     # -- internal helpers ----------------------------------------------------
@@ -142,6 +137,28 @@ class FasterWhisperSTT(SpeechToTextProvider):
 # ---------------------------------------------------------------------------
 # Helper functions
 # ---------------------------------------------------------------------------
+
+
+def _prepare_audio(audio_data: bytes, sample_rate: int) -> Any:
+    """Adapta los bytes de entrada a algo que faster-whisper sepa leer.
+
+    Acepta tanto PCM crudo (el contrato del port) como un fichero de audio ya
+    codificado (p.ej. el WAV que devuelve `st.audio_input`), porque ambos llegan
+    aquí según el camino de entrada.
+    """
+    # Cabeceras de contenedores habituales -> lo decodifica faster-whisper vía av/ffmpeg
+    if audio_data[:4] in (b"RIFF", b"OggS", b"fLaC") or audio_data[:3] == b"ID3":
+        return io.BytesIO(audio_data)
+
+    # PCM crudo 16-bit signed LE -> float32 normalizado en [-1, 1]
+    import numpy as np
+
+    if sample_rate != 16000:
+        logger.warning(
+            f"Audio PCM a {sample_rate}Hz; Whisper espera 16kHz y no se remuestrea aquí"
+        )
+    pcm = np.frombuffer(audio_data, dtype=np.int16)
+    return pcm.astype(np.float32) / 32768.0
 
 
 def _build_timings(segments: list[Any]) -> list[dict[str, Any]]:  # type: ignore[unused-ignore]

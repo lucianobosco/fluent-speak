@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-import asyncio
-from typing import Any, AsyncIterator, Sequence
+from collections.abc import AsyncIterator, Sequence
+from typing import Any
+
+from loguru import logger
 
 from fluent_speak.domain.port.llm_port import LLMProvider, Message
-from loguru import logger
 
 # ---------------------------------------------------------------------------
 # Configuration dataclass
@@ -79,15 +80,12 @@ class OpenAILLM(LLMProvider):
 
         extra_params: dict[str, Any] = {k: v for k, v in kwargs.items()}
 
-        response = await asyncio.get_event_loop().run_in_executor(
-            None,
-            lambda: client.chat.completions.create(
-                model=model_name,
-                messages=api_messages,
-                temperature=temperature,
-                max_tokens=max_tokens,
-                **extra_params,
-            ),
+        response = await client.chat.completions.create(
+            model=model_name,
+            messages=api_messages,
+            temperature=temperature,
+            max_tokens=max_tokens,
+            **extra_params,
         )
 
         if not response.choices:
@@ -114,23 +112,20 @@ class OpenAILLM(LLMProvider):
 
         extra_params: dict[str, Any] = {k: v for k, v in kwargs.items()}
 
-        response = await asyncio.get_event_loop().run_in_executor(
-            None,
-            lambda: client.chat.completions.create(
-                model=model_name,
-                messages=api_messages,
-                temperature=temperature,
-                max_tokens=max_tokens,
-                stream=True,
-                **extra_params,
-            ),
+        stream = await client.chat.completions.create(
+            model=model_name,
+            messages=api_messages,
+            temperature=temperature,
+            max_tokens=max_tokens,
+            stream=True,
+            **extra_params,
         )
 
         full_text_parts: list[str] = []
 
-        async for chunk in response:  # type: ignore[union-attr]
-            if chunk.choices and chunk.choices[0].delta.content:  # type: ignore[union-attr]
-                delta = chunk.choices[0].delta.content  # type: ignore[union-attr]
+        async for chunk in stream:
+            if chunk.choices and chunk.choices[0].delta.content:
+                delta = chunk.choices[0].delta.content
                 full_text_parts.append(delta)
                 yield delta
 
@@ -139,16 +134,15 @@ class OpenAILLM(LLMProvider):
 
     async def list_available_models(self) -> list[str]:
         """List models available via the OpenAI API."""
-        # OpenAI model listing is synchronous; run in executor
-        loop = asyncio.get_event_loop()
-        response = await loop.run_in_executor(
-            None,
-            lambda: self._get_client().models.list(),
-        )
+        try:
+            response = await self._get_client().models.list()
+        except Exception as exc:  # noqa: BLE001 - degradar a lista vacía si no hay API
+            logger.warning(f"OpenAI list_available_models failed: {exc}")
+            return []
 
         # response.data is a list of Model objects
         models = getattr(response, "data", [])
-        return [m.id for m in models if hasattr(m, "id")]
+        return sorted(m.id for m in models if hasattr(m, "id"))
 
     # -- internal helpers ----------------------------------------------------
 

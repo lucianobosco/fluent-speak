@@ -4,20 +4,26 @@ Muestra el nivel de input del micrófono en tiempo real usando Web Audio API
 en el navegador. Es puramente visual — no necesita enviar datos a Python.
 
 Uso:
-    from streamlit_mic_vu import render_volume_meter
+    from fluent_speak.adapters.streamlit_components.volume_meter import render_volume_meter
     render_volume_meter("mic")
 """
 
 from __future__ import annotations
 
 import streamlit as st
+import streamlit.components.v1 as components
+
+# Alto del iframe del componente, en píxeles
+_COMPONENT_HEIGHT = 110
 
 
 def render_volume_meter(key: str, label: str = "🎤 Nivel del micrófono:") -> None:
     """Renderiza un medidor de volumen del micrófono en el navegador.
 
     El componente accede al micrófono via navigator.mediaDevices.getUserMedia
-    y muestra un VU meter animado con colores dinámicos.
+    y muestra un VU meter animado con colores dinámicos. Si el navegador bloquea
+    el micrófono dentro del iframe, el medidor muestra "Mic denegado" y el resto
+    de la app sigue funcionando.
 
     Args:
         key: Identificador único para este medidor (evita conflictos si hay múltiples).
@@ -25,8 +31,8 @@ def render_volume_meter(key: str, label: str = "🎤 Nivel del micrófono:") -> 
     """
     st.markdown(f"**{label}**", help="Muestra el volumen en tiempo real del micrófono.")
 
-    # Inyectar CSS + JS puro del lado del cliente
-    st.markdown(
+    # st.markdown descarta <script>, así que el componente va en un iframe propio
+    components.html(
         f"""
 <style>
 #vu-meter-box-{key} {{
@@ -79,7 +85,7 @@ def render_volume_meter(key: str, label: str = "🎤 Nivel del micrófono:") -> 
 
 <script>
 (function() {{
-    const k = {repr(key)};
+    const k = {key!r};
     let stream = null;
     let analyser = null;
     let rafId = null;
@@ -147,10 +153,10 @@ def render_volume_meter(key: str, label: str = "🎤 Nivel del micrófono:") -> 
         }}
     }}
 
-    // Iniciar al cargar (Streamlit inyecta el JS en el DOM)
+    // Iniciar al cargar (el iframe ejecuta el script directamente)
     startMic();
 }})();
 </script>
 """,
-        unsafe_allow_html=True,
+        height=_COMPONENT_HEIGHT,
     )

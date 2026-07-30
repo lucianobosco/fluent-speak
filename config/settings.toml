@@ -1,12 +1,15 @@
 [llm]
 provider = "ollama"       # "openai", "ollama", "groq"
 model = "llama3.1"
-api_key = ""              # Dejar vacío si el provider no lo requiere
+api_key = ""              # Vacío = se lee de OPENAI_API_KEY / GROQ_API_KEY
+host = "http://localhost:11434"   # Solo para ollama
 
 [stt]
 provider = "faster_whisper"
-model = "base"            # "tiny", "base", "small", "medium", "large"
+model = "base"            # "tiny", "base", "small", "medium", "large-v3"
 language = "es"
+device = "auto"           # "auto", "cpu", "cuda"
+compute_type = "auto"
 
 [tts]
 provider = "edge_tts"     # "edge_tts", "coqui_tts"
@@ -15,7 +18,7 @@ voice = "es-ES-AlvaroNeural"
 [vad]
 provider = "webrtcvad"
 silence_threshold_ms = 1500
-silence_level = 2         # 0 (leniente) a 3 (estricto)
+sensitivity = 2           # 0 (leniente) a 3 (estricto)
 
 [keyboard]
 toggle_key = "f9"

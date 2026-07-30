@@ -11,15 +11,11 @@ Flujo:
 El audio capturado se envía al STT adapter para transcripción.
 """
 
-import io
-import logging
 import threading
-import time
 from collections import deque
-from typing import Callable, Optional
+from collections.abc import Callable
+from typing import Any
 
-import numpy as np
-import webrtcvad
 try:
     import pyaudio
 except ImportError:
@@ -28,9 +24,9 @@ except ImportError:
     pyaudio = None
 
 from fluent_speak.domain.port.vad_port import VoiceActivityDetector
+from fluent_speak.shared.logger_config import get_logger
 
-
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class WebRTCVAD(VoiceActivityDetector):
@@ -62,26 +58,26 @@ class WebRTCVAD(VoiceActivityDetector):
     ) -> None:
         if sensitivity not in (0, 1, 2, 3):
             raise ValueError("sensitivity debe estar entre 0 y 3")
+        if chunk_duration_ms not in (10, 20, 30):
+            raise ValueError("chunk_duration_ms debe ser 10, 20 o 30 (limitación de WebRTC VAD)")
 
         self._sensitivity = sensitivity
         self._sample_rate = sample_rate
         self._chunk_duration_ms = chunk_duration_ms
-        self._vad = webrtcvad.Vad()
-        self._vad.set_mode(sensitivity)
+        self._vad: Any = None  # se crea perezosamente: webrtcvad es una extensión C
 
         # Control de estado
         self._is_listening: bool = False
-        self._audio_stream: Optional[pyaudio.PyAudio] = None  # type: ignore[misc]
-        self._audio_thread: Optional[threading.Thread] = None
+        self._audio_stream: Any | None = None
+        self._audio_thread: threading.Thread | None = None
 
         # Buffer de audio capturado durante el speech
         self._audio_buffer: deque[bytes] = deque()
         self._buffer_lock = threading.Lock()
 
-        # Calcular bytes por chunk (16kHz, 16-bit mono)
-        self._bytes_per_chunk = int(
-            self._sample_rate * self._chunk_duration_ms / 1000 * 2
-        )
+        # WebRTC VAD trabaja con frames de 10/20/30ms; pyaudio lee frames, no bytes
+        self._frames_per_chunk = int(self._sample_rate * self._chunk_duration_ms / 1000)
+        self._bytes_per_chunk = self._frames_per_chunk * 2  # 16-bit mono
 
     @property
     def is_listening(self) -> bool:
@@ -99,17 +95,30 @@ class WebRTCVAD(VoiceActivityDetector):
         with self._buffer_lock:
             self._audio_buffer.clear()
 
+    def _get_vad(self) -> Any:
+        """Inicializa el motor WebRTC VAD la primera vez que se usa."""
+        if self._vad is None:
+            try:
+                import webrtcvad
+            except ImportError:
+                raise RuntimeError(
+                    "webrtcvad no está instalado. Instálalo con: pip install webrtcvad"
+                )
+            self._vad = webrtcvad.Vad(self._sensitivity)
+        return self._vad
+
     async def listen(
         self,
         on_speech_start: Callable[[], None],
         on_speech_end: Callable[[], None],
-        on_audio_chunk: Optional[Callable[[bytes], None]] = None,
+        on_audio_chunk: Callable[[bytes], None] | None = None,
         silence_threshold_seconds: float = 1.5,
     ) -> None:
         """Escucha el micrófono y notifica eventos de voz.
 
-        Este método ES bloqueante hasta que se llama stop(). Para detenerlo,
-        llamar desde otro hilo: vad.stop() o usar Ctrl+C.
+        La captura corre en un hilo aparte para no bloquear el event loop, pero
+        la corrutina no retorna hasta que se llama a `stop()`. Los callbacks se
+        invocan **desde ese hilo**, así que deben ser rápidos y thread-safe.
 
         Args:
             on_speech_start: Callback cuando se detecta inicio de habla.
@@ -117,15 +126,37 @@ class WebRTCVAD(VoiceActivityDetector):
             on_audio_chunk: Callback opcional para procesar chunks de audio en tiempo real.
             silence_threshold_seconds: Segundos de silencio antes de disparar on_speech_end.
         """
+        import asyncio
+
+        await asyncio.to_thread(
+            self._capture_loop,
+            on_speech_start,
+            on_speech_end,
+            on_audio_chunk,
+            silence_threshold_seconds,
+        )
+
+    def _capture_loop(
+        self,
+        on_speech_start: Callable[[], None],
+        on_speech_end: Callable[[], None],
+        on_audio_chunk: Callable[[bytes], None] | None = None,
+        silence_threshold_seconds: float = 1.5,
+    ) -> None:
+        """Bucle de captura síncrono (ver `listen`)."""
         if pyaudio is None:
             raise RuntimeError(
                 "PyAudio no está instalado. Instálalo con: pip install PyAudio\n"
                 "En Linux: sudo apt-get install portaudio19-dev && pip install PyAudio"
             )
 
+        vad = self._get_vad()
         self._is_listening = True
-        self._silence_threshold_samples = int(silence_threshold_seconds * 1000 / self._chunk_duration_ms)
+        silence_threshold_chunks = int(
+            silence_threshold_seconds * 1000 / self._chunk_duration_ms
+        )
 
+        stream = None
         try:
             self._audio_stream = pyaudio.PyAudio()  # type: ignore[assignment]
 
@@ -139,7 +170,7 @@ class WebRTCVAD(VoiceActivityDetector):
                 channels=1,  # mono
                 rate=self._sample_rate,
                 input=True,
-                frames_per_buffer=self._chunk_duration_ms * self._sample_rate // 1000,
+                frames_per_buffer=self._frames_per_chunk,
                 input_device_index=int(default_device.get("index")),
             )
 
@@ -154,13 +185,18 @@ class WebRTCVAD(VoiceActivityDetector):
 
             while self._is_listening:
                 try:
-                    chunk = stream.read(self._bytes_per_chunk, exception_on_overflow=False)
+                    # pyaudio.read() cuenta frames, no bytes
+                    chunk = stream.read(self._frames_per_chunk, exception_on_overflow=False)
                 except OSError as e:
                     logger.error(f"Error leyendo audio: {e}")
                     break
 
+                if len(chunk) != self._bytes_per_chunk:
+                    # WebRTC VAD exige el frame exacto; un chunk corto es fin de stream
+                    continue
+
                 # Verificar si es voz con WebRTC VAD
-                is_voice = self._vad.is_speech(chunk, self._sample_rate)
+                is_voice = vad.is_speech(chunk, self._sample_rate)
 
                 if is_voice:
                     if not speech_detected:
@@ -175,17 +211,23 @@ class WebRTCVAD(VoiceActivityDetector):
                     # Guardar audio en buffer
                     with self._buffer_lock:
                         self._audio_buffer.append(chunk)
+                    if on_audio_chunk:
+                        on_audio_chunk(chunk)
 
                     silence_counter = 0
                 else:
                     # No es voz — es silencio o ruido de fondo
-                    if speech_detected and on_audio_chunk:
-                        # Enviar chunk al callback para procesamiento incremental
-                        on_audio_chunk(chunk)
+                    if speech_detected:
+                        # Las pausas entre palabras forman parte de la frase: se
+                        # guardan igual para no cortar el audio que irá al STT.
+                        with self._buffer_lock:
+                            self._audio_buffer.append(chunk)
+                        if on_audio_chunk:
+                            on_audio_chunk(chunk)
 
                     silence_counter += 1
 
-                    if silence_counter >= self._silence_threshold_samples:
+                    if speech_detected and silence_counter >= silence_threshold_chunks:
                         # ¡Silencio sostenido! Fin de habla
                         logger.info("🔇 Fin de habla detectado (silencio)")
                         on_speech_end()
@@ -193,15 +235,42 @@ class WebRTCVAD(VoiceActivityDetector):
                         speech_detected = False
                         silence_counter = 0
 
-            stream.close()
-
         except KeyboardInterrupt:
             logger.info("VAD detenido por el usuario (Ctrl+C)")
         finally:
             self._is_listening = False
+            if stream is not None:
+                stream.stop_stream()
+                stream.close()
             if self._audio_stream:
-                self._audio_stream.close()  # type: ignore[union-attr]
+                self._audio_stream.terminate()  # type: ignore[union-attr]
                 self._audio_stream = None
+
+    @staticmethod
+    def list_available_microphones() -> list[dict[str, Any]]:
+        """Lista los dispositivos de entrada disponibles (índice y nombre)."""
+        if pyaudio is None:
+            raise RuntimeError(
+                "PyAudio no está instalado. Instálalo con: pip install PyAudio\n"
+                "En Linux: sudo apt-get install portaudio19-dev && pip install PyAudio"
+            )
+
+        audio = pyaudio.PyAudio()
+        try:
+            devices: list[dict[str, Any]] = []
+            for index in range(audio.get_device_count()):
+                info = audio.get_device_info_by_index(index)
+                if int(info.get("maxInputChannels", 0)) > 0:
+                    devices.append(
+                        {
+                            "index": index,
+                            "name": info.get("name", ""),
+                            "sample_rate": int(info.get("defaultSampleRate", 0)),
+                        }
+                    )
+            return devices
+        finally:
+            audio.terminate()
 
     def stop(self) -> None:
         """Detiene el VAD de manera limpia."""

@@ -1,8 +1,9 @@
 """Configuración centralizada de logging con loguru."""
 from __future__ import annotations
 
-from loguru import logger
 import sys
+
+from loguru import logger
 
 
 def get_logger(name: str) -> type[logger]:

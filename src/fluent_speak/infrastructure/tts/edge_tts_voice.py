@@ -2,13 +2,11 @@
 
 from __future__ import annotations
 
-import io
-import subprocess
 from typing import Any
 
-from fluent_speak.domain.port.tts_port import TextToSpeechProvider, SynthesisResult
 from loguru import logger
 
+from fluent_speak.domain.port.tts_port import SynthesisResult, TextToSpeechProvider
 
 # ---------------------------------------------------------------------------
 # Configuration
@@ -75,48 +73,44 @@ class EdgeTTSSynthesizer(TextToSpeechProvider):
             **kwargs: Additional parameters passed to edge-tts.
 
         Returns:
-            SynthesisResult with audio bytes and metadata.
+            SynthesisResult con los bytes MP3 (edge-tts siempre devuelve MP3).
         """
-        import asyncio
-
-        voice_name = voice or self._config.voice
-
-        # Build edge-tts command arguments
-        rate_multiplier = 1.0 + (self._config.rate / 100.0)
-        rate_multiplier *= speed
-
-        cmd_kwargs: dict[str, str] = {
-            "--voice": voice_name,
-            "--rate": f"{int((rate_multiplier - 1.0) * 100):+d}%",
-        }
-
-        if self._config.pitch != 0:
-            cmd_kwargs["--pitch"] = f"{self._config.pitch}Hz"
-
-        # Generate audio using edge-tts
-        output_buffer = io.BytesIO()
-
         try:
             import edge_tts  # type: ignore[import-untyped]
-
-            communicate = edge_tts.Communicate(text, voice_name, rate=cmd_kwargs["--rate"])
-            await communicate.save(output_buffer)
-
         except ImportError:
             raise RuntimeError(
                 "edge-tts package is required for TTS adapter. "
                 "Install it with: pip install edge-tts"
             )
 
-        audio_bytes = output_buffer.getvalue()
+        voice_name = voice or self._config.voice
+
+        # edge-tts espera porcentajes relativos: rate del config + multiplicador de speed
+        rate_pct = int((1.0 + self._config.rate / 100.0) * speed * 100) - 100
+
+        communicate_kwargs: dict[str, str] = {"rate": f"{rate_pct:+d}%"}
+        if self._config.pitch != 0:
+            communicate_kwargs["pitch"] = f"{self._config.pitch:+d}Hz"
+        if self._config.volume != 1.0:
+            communicate_kwargs["volume"] = f"{int((self._config.volume - 1.0) * 100):+d}%"
+
+        # `save()` escribe en disco; `stream()` nos da los chunks para mantenerlo en memoria
+        communicate = edge_tts.Communicate(text, voice_name, **communicate_kwargs)
+
+        chunks: list[bytes] = []
+        async for chunk in communicate.stream():
+            if chunk.get("type") == "audio" and chunk.get("data"):
+                chunks.append(chunk["data"])
+
+        audio_bytes = b"".join(chunks)
 
         logger.debug(f"edge-tts synthesized {len(text)} chars -> {len(audio_bytes)} bytes")
 
         return SynthesisResult(
             audio_data=audio_bytes,
-            format="wav",  # Note: edge-tts outputs MP3; may need conversion
+            format="mp3",
             sample_rate=kwargs.get("sample_rate", 24000),
-            duration=_estimate_duration(text, len(audio_bytes)),
+            duration=_estimate_duration(len(audio_bytes)),
         )
 
     async def list_available_voices(self) -> list[str]:
@@ -134,12 +128,12 @@ class EdgeTTSSynthesizer(TextToSpeechProvider):
     # -- internal helpers ----------------------------------------------------
 
 
-def _estimate_duration(text: str, audio_size: int) -> float:
-    """Estimate audio duration based on text length and output size."""
-    # Rough estimation: ~100 bytes per character of speech
+# edge-tts entrega MP3 mono de 48 kbit/s -> 6000 bytes por segundo de audio
+_MP3_BYTES_PER_SECOND = 6000
+
+
+def _estimate_duration(audio_size: int) -> float:
+    """Estima la duración del audio a partir del tamaño del MP3 generado."""
     if audio_size == 0:
         return 0.0
-    estimated_chars = audio_size / 100.0
-    # Average speaking rate: ~150 words/min, ~5 chars per word
-    duration_seconds = (estimated_chars / 5.0) / (150.0 / 60.0)
-    return round(duration_seconds, 2)
+    return round(audio_size / _MP3_BYTES_PER_SECOND, 2)

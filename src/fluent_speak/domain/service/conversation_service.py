@@ -1,11 +1,9 @@
 """Conversation service — gestiona el ciclo de vida de una conversación."""
 from __future__ import annotations
 
-import uuid
-from dataclasses import dataclass, field
-from datetime import datetime
+from dataclasses import dataclass
 
-from fluent_speak.domain.model.conversation import Conversation, ConversationStatus, Message
+from fluent_speak.domain.model.conversation import Conversation, Message
 from fluent_speak.shared.logger_config import get_logger
 
 logger = get_logger(__name__)
@@ -47,15 +45,15 @@ class ConversationService:
 
         Omite system prompts internos (los deja solo al inicio).
         """
-        messages = []
+        messages: list[dict] = []
+        seen_system = False
         for msg in conversation.messages:
             if msg.role == "system":
-                # Solo incluye el system prompt al inicio, si no existe uno previo
-                has_system_before = any(m.role == "system" for m in messages)
-                if not has_system_before:
-                    messages.append(msg.to_dict())
-            else:
-                messages.append(msg.to_dict())
+                # Solo incluye el primer system prompt; los internos se descartan
+                if seen_system:
+                    continue
+                seen_system = True
+            messages.append(msg.to_dict())
         return messages
 
     def truncate_to_context_window(
