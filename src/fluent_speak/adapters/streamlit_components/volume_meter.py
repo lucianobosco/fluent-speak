@@ -1,0 +1,156 @@
+"""Componente de medidor de volumen (VU meter) para Streamlit.
+
+Muestra el nivel de input del micrófono en tiempo real usando Web Audio API
+en el navegador. Es puramente visual — no necesita enviar datos a Python.
+
+Uso:
+    from streamlit_mic_vu import render_volume_meter
+    render_volume_meter("mic")
+"""
+
+from __future__ import annotations
+
+import streamlit as st
+
+
+def render_volume_meter(key: str, label: str = "🎤 Nivel del micrófono:") -> None:
+    """Renderiza un medidor de volumen del micrófono en el navegador.
+
+    El componente accede al micrófono via navigator.mediaDevices.getUserMedia
+    y muestra un VU meter animado con colores dinámicos.
+
+    Args:
+        key: Identificador único para este medidor (evita conflictos si hay múltiples).
+        label: Texto del título mostrado arriba del medidor.
+    """
+    st.markdown(f"**{label}**", help="Muestra el volumen en tiempo real del micrófono.")
+
+    # Inyectar CSS + JS puro del lado del cliente
+    st.markdown(
+        f"""
+<style>
+#vu-meter-box-{key} {{
+    background: #1a1d2e;
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin: 8px 0;
+    border: 1px solid #2a2d3e;
+}}
+.vu-bar-track {{
+    width: 100%;
+    height: 24px;
+    background: #2a2d3e;
+    border-radius: 6px;
+    overflow: hidden;
+    position: relative;
+    margin-bottom: 8px;
+}}
+.vu-bar-fill {{
+    height: 100%;
+    width: 0%;
+    border-radius: 5px;
+    transition: background 0.15s ease;
+    background: linear-gradient(90deg, #00c853 0%, #69f0ae 40%, #ffd600 70%, #ff1744 100%);
+}}
+.vu-info {{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: #868593;
+    font-family: monospace;
+}}
+.vu-icon {{
+    font-size: 22px;
+    transition: transform 0.1s ease;
+}}
+</style>
+
+<div id="vu-meter-box-{key}">
+    <div class="vu-bar-track">
+        <div class="vu-bar-fill" id="vu-fill-{key}"></div>
+    </div>
+    <div class="vu-info">
+        <span class="vu-icon" id="vu-icon-{key}">🎤</span>
+        <span id="vu-text-{key}">Sin actividad</span>
+        <span id="vu-pct-{key}">0%</span>
+    </div>
+</div>
+
+<script>
+(function() {{
+    const k = {repr(key)};
+    let stream = null;
+    let analyser = null;
+    let rafId = null;
+    let level = 0;
+    let isStarted = false;
+
+    async function startMic() {{
+        if (isStarted) return;
+        try {{
+            stream = await navigator.mediaDevices.getUserMedia({{ audio: true, video: false }});
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const source = ctx.createMediaStreamSource(stream);
+            analyser = ctx.createAnalyser();
+            analyser.fftSize = 2048;
+            analyser.smoothingTimeConstant = 0.3;
+            source.connect(analyser);
+
+            const bufLen = analyser.frequencyBinCount;
+            const data = new Uint8Array(bufLen);
+            isStarted = true;
+
+            const fill    = document.getElementById('vu-fill-' + k);
+            const text    = document.getElementById('vu-text-' + k);
+            const pct     = document.getElementById('vu-pct-' + k);
+            const icon    = document.getElementById('vu-icon-' + k);
+
+            function tick() {{
+                if (!analyser) return;
+                analyser.getByteTimeDomainData(data);
+
+                let sum = 0;
+                for (let i = 0; i < bufLen; i++) {{
+                    const v = (data[i] - 128) / 128.0;
+                    sum += v * v;
+                }}
+                const rms = Math.sqrt(sum / bufLen);       // 0..~0.5
+                level = Math.min(100, Math.round(rms * 350));
+
+                if (fill) fill.style.width = level + '%';
+                if (pct)  pct.textContent = level + '%';
+
+                if (level < 5) {{
+                    if (text) text.textContent = 'Silencio';
+                    if (icon) icon.textContent = '🎤';
+                }} else if (level < 30) {{
+                    if (text) text.textContent = 'Bajo';
+                    if (icon) icon.textContent = '🔉';
+                }} else if (level < 70) {{
+                    if (text) text.textContent = 'Medio';
+                    if (icon) icon.textContent = '🔊';
+                }} else {{
+                    if (text) text.textContent = '¡Alto!';
+                    if (icon) icon.textContent = '🔴';
+                }}
+
+                rafId = requestAnimationFrame(tick);
+            }}
+            tick();
+        }} catch (err) {{
+            console.warn('Microphone access denied:', err);
+            const text = document.getElementById('vu-text-' + k);
+            const icon = document.getElementById('vu-icon-' + k);
+            if (text) text.textContent = 'Mic denegado';
+            if (icon) icon.textContent = '❌';
+        }}
+    }}
+
+    // Iniciar al cargar (Streamlit inyecta el JS en el DOM)
+    startMic();
+}})();
+</script>
+""",
+        unsafe_allow_html=True,
+    )

@@ -1,0 +1,56 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "fluent-speak"
+version = "0.1.0"
+description = "Programa con la voz — conversational programming assistant (STT→LLM→TTS)"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    # HTTP client (shared across adapters)
+    "httpx>=0.25",
+    # STT
+    "faster-whisper",
+    "torch",
+    "torchaudio",
+    # LLM
+    "ollama",
+    "openai>=1.0",
+    "groq",
+    # TTS
+    "coqui-tts",
+    "edge-tts",
+    # VAD + Audio
+    "numpy",
+    "webrtcvad",
+    "pyaudio",
+    "sounddevice",
+    "scipy",
+    "pydub",
+    # Interface
+    "streamlit",
+    "fastapi",
+    "uvicorn[standard]",
+    "pynput",
+    # CLI
+    "typer",
+    # Config + Utilities
+    "toml",
+    "loguru",
+    "pydantic>=2.0",
+    # Testing
+    "pytest",
+    "pytest-asyncio",
+]
+
+[project.scripts]
+fluent-speak = "fluent_speak.adapters.cli.commands:main"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
