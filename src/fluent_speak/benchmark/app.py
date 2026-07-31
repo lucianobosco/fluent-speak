@@ -14,6 +14,17 @@ import streamlit as st
 from fluent_speak.benchmark.runner import ComboResult, load, pick_winner
 
 RESULTADOS = Path("data/benchmark.json")
+# Los históricos sí se versionan: data/ está fuera de git porque ahí vive el
+# corpus, que pesa medio giga.
+HISTORICOS = Path("benchmarks")
+
+
+def ultimo_disponible() -> Path | None:
+    """El benchmark recién medido, o el más reciente de los guardados."""
+    if RESULTADOS.is_file():
+        return RESULTADOS
+    guardados = sorted(HISTORICOS.glob("*.json"))
+    return guardados[-1] if guardados else None
 
 
 def tabla(resultados: list[ComboResult]) -> pd.DataFrame:
@@ -40,11 +51,13 @@ def main() -> None:
     st.set_page_config(page_title="Benchmark del transcriptor", page_icon="📊", layout="wide")
     st.title("📊 Benchmark del transcriptor")
 
-    if not RESULTADOS.is_file():
-        st.info("Todavía no hay resultados. Ejecutá `fluent-speak bench` o `make bench`.")
+    origen = ultimo_disponible()
+    if origen is None:
+        st.info("Todavía no hay resultados. Ejecutá `make bench`.")
         return
 
-    resultados = load(RESULTADOS)
+    st.caption(f"Fuente: `{origen}`")
+    resultados = load(origen)
     validos = [r for r in resultados if not r.error]
 
     techo = st.sidebar.slider(

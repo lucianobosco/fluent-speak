@@ -4,13 +4,22 @@
 # rioplatense con su transcripción real (OpenSLR SLR61), en una RTX A5000.
 # Ver RESULTS.md para la tabla completa.
 #
-# Regla aplicada: descartar todo lo que supere el 10% de WER y, de lo que
-# quede, el más rápido. Gana small en GPU: 5,5% de error a 29x tiempo real.
+# La regla del benchmark (descartar por encima del 10% de WER y, de lo que
+# quede, el más rápido) elegía `small`. Se descarta esa elección a conciencia:
+# cuando todo va sobrado de velocidad, «el más rápido» deja de discriminar y
+# solo paga precisión. Para una frase de tres segundos, small tarda 0,10 s y
+# turbo 0,16 s; turbo comete menos de la mitad de errores.
+#
+#   small          5,5% de error   29x tiempo real    640 MB
+#   large-v3-turbo 2,0% de error   19x tiempo real   1056 MB
+#
+# int8_float16 y no float16: misma calidad exacta, la mitad de VRAM. Ese ahorro
+# cuenta cuando la tarjeta la comparta con el modelo que razone.
 
 [transcriber]
-model = "small"
-device = "cuda"           # "auto" si no hay tarjeta; "cpu" para forzar
-compute_type = "float16"  # en CPU usá "int8"
+model = "large-v3-turbo"
+device = "cuda"                # "auto" si no hay tarjeta; "cpu" para forzar
+compute_type = "int8_float16"  # en CPU usá "int8"
 language = "es"
 
 # Vocabulario del dominio. Sin esto "Python" se transcribe como "país".
@@ -24,10 +33,10 @@ no_speech_threshold = 0.6
 
 beam_size = 5
 
-# ── Alternativa recomendada si te importa más acertar que ir rápido ──
-# large-v3-turbo baja el error de 5,5% a 2,0% y sigue a 19x tiempo real: para
-# una frase de tres segundos son 0,16 s en vez de 0,10 s, imperceptible.
-# La regla no lo elige porque pide el más rápido, sin más.
+# ── Si algún día hace falta liberar la GPU entera ──────────────────
+# small en CPU da el mismo 5,5% de error sin tocar la tarjeta, a 3,8x tiempo
+# real: una frase de tres segundos pasa de 0,16 s a 0,8 s.
 #
-#   model = "large-v3-turbo"
-#   compute_type = "int8_float16"   # 1 GB de VRAM en vez de 2
+#   model = "small"
+#   device = "cpu"
+#   compute_type = "int8"

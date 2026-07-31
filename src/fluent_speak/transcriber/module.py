@@ -10,7 +10,12 @@ import asyncio
 import time
 from typing import Any
 
-from fluent_speak.transcriber.audio import RawAudio, is_encoded, to_mono_16k
+from fluent_speak.transcriber.audio import (
+    RawAudio,
+    duration_of_encoded,
+    is_encoded,
+    to_mono_16k,
+)
 from fluent_speak.transcriber.config import TranscriberConfig
 from fluent_speak.transcriber.diagnostics import Attempt, Diagnostics
 from fluent_speak.transcriber.engine import Engine, FasterWhisperEngine
@@ -99,8 +104,9 @@ class Transcriber:
 
         if isinstance(audio, bytes):
             if is_encoded(audio):
-                # No se conoce la duración sin decodificar; se rellena luego
-                return io.BytesIO(audio), 0.0
+                # Se pasa tal cual: faster-whisper lo decodifica con ffmpeg y
+                # se evita una conversión de más
+                return io.BytesIO(audio), duration_of_encoded(audio)
             audio = RawAudio(audio)
 
         pcm = to_mono_16k(audio)

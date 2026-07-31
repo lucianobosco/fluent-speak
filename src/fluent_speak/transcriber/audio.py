@@ -42,6 +42,25 @@ def is_encoded(data: bytes) -> bool:
     return data[0] == 0xFF and (data[1] & 0xE0) == 0xE0  # sincronismo MPEG
 
 
+def duration_of_encoded(data: bytes) -> float:
+    """Segundos de un fichero de audio, sin decodificarlo entero.
+
+    Solo con WAV, que trae la duración en la cabecera. Para el resto se devuelve
+    cero: averiguarlo obligaría a decodificar, y quien llama solo lo usa para
+    informar de la velocidad.
+    """
+    import io
+    import wave
+
+    if data[:4] != b"RIFF":
+        return 0.0
+    try:
+        with wave.open(io.BytesIO(data)) as w:
+            return w.getnframes() / w.getframerate()
+    except (OSError, wave.Error, ZeroDivisionError):
+        return 0.0
+
+
 def to_mono_16k(audio: RawAudio) -> bytes:
     """Convierte a PCM mono de 16 kHz.
 

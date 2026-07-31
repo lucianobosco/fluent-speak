@@ -19,14 +19,16 @@ audio, en una RTX A5000 de 16 GB. Reproducible con `make bench`.
 | `tiny` | cuda | float16 | **19.0%** | 33.5x | 3.1s | 298 MB |
 | `tiny` | cpu | int8 | **19.3%** | 14.8x | 0.4s | — |
 
-## El ganador según la regla
+## Lo elegido
 
-**`small` en GPU con float16**: 5,5% de error a 29x tiempo real. Es el más rápido
-de los ocho que bajan del 10% de WER; cuatro quedaron fuera por error alto.
+**`large-v3-turbo` en GPU con int8_float16**: 2,0% de error a 19x tiempo real y
+1 GB de VRAM. Está en `config/transcriber.toml`.
 
-Está escrito en `config/transcriber.toml`.
+No es lo que dictaba la regla. La regla —descartar por encima del 10% de WER y,
+de lo que quede, el más rápido— elegía `small`, y se descartó a conciencia por
+lo que sigue.
 
-## Lo que la regla no ve
+## Por qué la regla no bastaba
 
 Al elegir «el más rápido de los que aciertan lo suficiente», el criterio de
 velocidad deja de discriminar en cuanto todo va sobrado. Para una frase de tres
@@ -41,9 +43,9 @@ Seis centésimas de diferencia, imperceptibles en una conversación. A cambio,
 `large-v3-turbo` comete **menos de la mitad de errores**. Con `int8_float16`
 además ocupa 1 GB de VRAM en vez de 2, y sigue a 19x.
 
-Si te importa más acertar que ir rápido, cambiá esas dos líneas; están comentadas
-en el fichero de configuración. Con un techo del 3% en vez del 10%
-(`make winner MAX_WER=0.03`) la regla lo elige sola.
+Cuando todo va sobrado de velocidad, «el más rápido» deja de discriminar y solo
+paga precisión. Con un techo del 3% en vez del 10% (`make winner MAX_WER=0.03`)
+la regla llega sola a la misma conclusión.
 
 ## Otras cosas que se ven en la tabla
 

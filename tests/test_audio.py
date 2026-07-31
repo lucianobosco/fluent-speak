@@ -102,3 +102,30 @@ def test_level_is_logarithmic_not_linear():
 
     # Diez veces más amplitud son +20 dB, un tercio de la barra, no diez veces
     assert 25 < alto - bajo < 40
+
+
+# ─── Duración de ficheros codificados ────────────────────────────────
+
+
+def test_wav_duration_comes_from_the_header():
+    """Sin esto el diagnóstico informaba 0 s de audio y la velocidad salía mal."""
+    import io
+    import wave
+
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(16000)
+        w.writeframes(np.zeros(24000, dtype=np.int16).tobytes())
+
+    from fluent_speak.transcriber.audio import duration_of_encoded
+
+    assert duration_of_encoded(buf.getvalue()) == pytest.approx(1.5)
+
+
+def test_other_formats_report_zero_instead_of_guessing():
+    from fluent_speak.transcriber.audio import duration_of_encoded
+
+    assert duration_of_encoded(b"\xff\xf3d\xc4" + b"\x00" * 100) == 0.0
+    assert duration_of_encoded(b"") == 0.0
