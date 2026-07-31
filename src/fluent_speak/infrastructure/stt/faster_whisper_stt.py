@@ -139,6 +139,18 @@ class FasterWhisperSTT(SpeechToTextProvider):
 # ---------------------------------------------------------------------------
 
 
+def _is_encoded_audio(data: bytes) -> bool:
+    """Detecta si los bytes son un fichero de audio en vez de PCM crudo."""
+    if data[:4] in (b"RIFF", b"OggS", b"fLaC", b"\x1aE\xdf\xa3"):  # wav, ogg, flac, webm
+        return True
+    if data[:3] == b"ID3":  # mp3 con etiqueta
+        return True
+    # mp3 sin etiqueta: sincronismo de trama MPEG (11 bits a 1). edge-tts devuelve
+    # exactamente esto, y sin la comprobación se interpretaba como PCM y se
+    # transcribía ruido.
+    return len(data) >= 2 and data[0] == 0xFF and (data[1] & 0xE0) == 0xE0
+
+
 def _prepare_audio(audio_data: bytes, sample_rate: int) -> Any:
     """Adapta los bytes de entrada a algo que faster-whisper sepa leer.
 
@@ -146,8 +158,8 @@ def _prepare_audio(audio_data: bytes, sample_rate: int) -> Any:
     codificado (p.ej. el WAV que devuelve `st.audio_input`), porque ambos llegan
     aquí según el camino de entrada.
     """
-    # Cabeceras de contenedores habituales -> lo decodifica faster-whisper vía av/ffmpeg
-    if audio_data[:4] in (b"RIFF", b"OggS", b"fLaC") or audio_data[:3] == b"ID3":
+    # Ficheros codificados los decodifica faster-whisper vía av/ffmpeg
+    if _is_encoded_audio(audio_data):
         return io.BytesIO(audio_data)
 
     # PCM crudo 16-bit signed LE -> float32 normalizado en [-1, 1]

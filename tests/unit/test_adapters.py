@@ -9,7 +9,11 @@ import pytest
 from fluent_speak.adapters.streamlit_components.app import _index_of
 from fluent_speak.domain.model.conversation import Message
 from fluent_speak.infrastructure.llm.ollama_llm import _build_ollama_prompt
-from fluent_speak.infrastructure.stt.faster_whisper_stt import _build_timings, _prepare_audio
+from fluent_speak.infrastructure.stt.faster_whisper_stt import (
+    _build_timings,
+    _is_encoded_audio,
+    _prepare_audio,
+)
 from fluent_speak.infrastructure.tts.coqui_voice import (
     CLONING_MODEL_NAME,
     DEFAULT_MODEL_NAME,
@@ -46,6 +50,24 @@ def test_prepare_audio_passes_encoded_files_untouched():
 
     assert isinstance(prepared, io.BytesIO)
     assert prepared.getvalue() == wav
+
+
+def test_mp3_without_id3_is_detected_as_encoded():
+    # edge-tts devuelve MP3 crudo con sincronismo de trama, sin etiqueta ID3.
+    # Sin esta detección se interpretaba como PCM y Whisper transcribía ruido.
+    assert _is_encoded_audio(b"\xff\xf3d\xc4\x00")
+    assert _is_encoded_audio(b"\xff\xfb\x90\x00")
+    assert isinstance(_prepare_audio(b"\xff\xf3d" + b"\x00" * 100, 16000), io.BytesIO)
+
+
+@pytest.mark.parametrize("header", [b"RIFF", b"OggS", b"fLaC", b"ID3\x03", b"\x1aE\xdf\xa3"])
+def test_known_container_headers_are_detected(header):
+    assert _is_encoded_audio(header + b"\x00" * 20)
+
+
+def test_raw_pcm_is_not_mistaken_for_a_file():
+    assert not _is_encoded_audio(b"\x00\x01" * 50)
+    assert not _is_encoded_audio(b"")
 
 
 def test_prepare_audio_converts_raw_pcm_to_normalized_floats():
