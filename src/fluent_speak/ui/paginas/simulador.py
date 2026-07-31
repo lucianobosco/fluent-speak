@@ -46,16 +46,6 @@ def _profile_picker(name: str, column, default_: str, written: str) -> str:
     return f"Te llamás {name}. {PROFILES[chosen]}"
 
 
-# The listing shows the numbers `finish()` stored when the conversation closed.
-# One still going has none of them, hence the dash instead of a misleading zero.
-def _secs(value) -> str:
-    return f"{value:.1f}s" if value else "—"
-
-
-def _pct(value, digits: int = 1) -> str:
-    return f"{value:.{digits}%}" if value is not None else "—"
-
-
 def _drift(values) -> str:
     """Whether the second half is understood worse than the first."""
     if not values or len(values) < 4:
@@ -108,14 +98,11 @@ st.markdown(
          noise: there is nothing to link to. */
       .st-key-panel-nueva h5 a, .st-key-panel-lista h5 a,
       .st-key-panel-chat h5 a { display: none; }
-      .st-key-pie-nueva {
+      .st-key-pie-nueva, .st-key-pie-lista {
         border-top: 1px solid #ffffff1f;
         padding-top: 1rem;
         margin-top: 1rem;
       }
-      /* The table's header row is its footer's counterpart: a rule under the
-         column names is what makes the rows below read as rows. */
-      .st-key-cab-lista { border-bottom: 1px solid #ffffff1f; padding-bottom: .2rem; }
 
       /* The gap belongs to the panel above: it is the one pushing the list away,
          not the list pulling back from it. */
@@ -144,10 +131,103 @@ st.markdown(
         font-size: .68rem; text-transform: uppercase; letter-spacing: .04em;
         opacity: .45; margin-bottom: .25rem;
       }
-      /* The per-turn expander is a detail, not a section: it gets no more room
-         than the bubble it hangs off. */
-      .fs-row + div [data-testid="stExpander"] { margin: -.1rem 0 .35rem; }
-      [data-testid="stExpander"] summary p { font-size: .74rem; opacity: .55; }
+      /* The bubble itself is a container, so the "?" can sit inside it on the
+         metadata line. `margin-left: auto` is what sends B's to the right. */
+      [class*="st-key-bub-"] {
+        max-width: 78%;
+        width: fit-content;
+        padding: .45rem .7rem .35rem;
+        border-radius: .85rem;
+        background: #23272f;
+        margin: .12rem 0;
+      }
+      [class*="st-key-bub-a-"] { border-top-left-radius: .2rem; }
+      [class*="st-key-bub-b-"] {
+        background: #1e3a32; border-top-right-radius: .2rem; margin-left: auto;
+      }
+      [class*="st-key-bub-"] .fs-said { font-size: .89rem; line-height: 1.38; }
+
+      /* The chat panel's header: title on the left, state of the conversation
+         on the right, one rule under both. */
+      .fs-chat-head {
+        display: flex; align-items: baseline; justify-content: space-between;
+        gap: 1rem; border-bottom: 1px solid #ffffff1f;
+        padding-bottom: .6rem; margin-bottom: 1rem;
+      }
+      /* Room under the rule: with the state up in the header, the line sat right
+         on top of the player and read as if it belonged to it. */
+      .fs-chat-head h5 { border: none; margin: 0; padding: 0; }
+      .fs-chat-status { font-size: .78rem; opacity: .75; text-align: right; }
+      .fs-chat-head { margin-bottom: 1.4rem; }
+
+      /* Inside the "?" popup: what the other one heard needs air before the
+         chart, and none of the bubble's footer rules reach it —a popover is
+         drawn outside the bubble, at the end of the document. */
+      [data-testid="stPopoverBody"] .fs-heard {
+        border: none; margin: 0 0 .9rem; padding: 0;
+        font-size: .8rem; opacity: .8; line-height: 1.4;
+      }
+
+      /* Which turn is sounding and the player on one line, and the player itself
+         cut down: by default it is as tall as a paragraph. */
+      .st-key-reproductor { margin-bottom: .5rem; }
+      .st-key-reproductor [data-testid="stHorizontalBlock"] { align-items: center; gap: .6rem; }
+      .st-key-reproductor [data-testid="stMarkdownContainer"] { margin-bottom: 0; }
+      .st-key-reproductor .fs-heard { font-size: .72rem; opacity: .55; }
+      .st-key-reproductor audio { height: 2rem; width: 100%; }
+      .st-key-reproductor [data-testid="stAudio"] { margin: 0; }
+      /* The footer on one line: the two icons hugging the left, the metadata
+         right beside them, everything centred on the same axis. Streamlit sizes
+         its columns by ratio, so the icon ones are pinned to their content —
+         otherwise the "?" floats in the middle of a column of its own. */
+      [class*="st-key-bub-"] [data-testid="stHorizontalBlock"] {
+        gap: .3rem; align-items: center; flex-wrap: nowrap;
+        justify-content: flex-end;
+        margin-top: .3rem; border-top: 1px solid #ffffff14; padding-top: .3rem;
+      }
+      /* Every column shrinks to its content and the row pushes the lot to the
+         right edge: the two icons and the times as one block, not an icon
+         stranded on one side and the numbers on the other. */
+      /* Each column is a flex box that centres whatever is inside it. Streamlit
+         wraps the content of a column in a block of its own, and that block is
+         what ignored the row's centring and left the text below the icons. */
+      [class*="st-key-bub-"] [data-testid="stColumn"] {
+        width: auto; flex: 0 0 auto; min-width: 0;
+        display: flex; align-items: center;
+      }
+      [class*="st-key-bub-"] [data-testid="stColumn"] > div {
+        display: flex; align-items: center; width: 100%;
+      }
+      /* Play and how long the turn took on the left; the "?" and the breakdown
+         at the other end. The `auto` margin on the second column is what opens
+         the gap between the two groups. */
+      [class*="st-key-bub-"] [data-testid="stColumn"]:nth-child(2) { margin-right: auto; }
+      [class*="st-key-bub-"] [data-testid="stColumn"] > div { gap: 0; }
+      [class*="st-key-bub-"] button {
+        min-height: 0; height: 1.15rem; width: 1.15rem; padding: 0; display: flex;
+        align-items: center; justify-content: center;
+        border: none; background: transparent; opacity: .45;
+      }
+      [class*="st-key-bub-"] button:hover { opacity: .95; background: transparent; }
+      [class*="st-key-bub-"] button span { font-size: 1rem; line-height: 1; }
+      /* The popover hangs a chevron off its trigger. On an icon the size of a
+         letter it doubles the width and says nothing. It sits one level above
+         the icon itself, which is how it can be hidden without hiding both. */
+      [class*="st-key-bub-"] button > div > div > span > span[data-testid="stIconMaterial"] {
+        display: none;
+      }
+      /* The metadata is a block of text next to two icons: without this it sits
+         on the baseline of its own paragraph box, well below them. */
+      /* THE reason the footer text sat below the icons: Streamlit gives every
+         markdown container a `margin-bottom: -16px` to pull whatever follows it
+         upwards. Against a 13px line that leaves the column with zero height, so
+         there is nothing for the flex to centre and the text hangs below. */
+      [class*="st-key-bub-"] [data-testid="stHorizontalBlock"]
+        [data-testid="stMarkdownContainer"] { margin-bottom: 0; }
+      [class*="st-key-bub-"] .fs-heard {
+        border: none; margin: 0; padding: 0; line-height: 1.15;
+      }
+      [class*="st-key-bub-"] .fs-times { text-align: right; }
       .fs-a { justify-content: flex-start; }
       .fs-b { justify-content: flex-end; }
       .fs-bubble {
@@ -161,10 +241,10 @@ st.markdown(
       .fs-a .fs-bubble { border-top-left-radius: .2rem; }
       .fs-b .fs-bubble { background: #1e3a32; border-top-right-radius: .2rem; }
       .fs-meta { font-size: .7rem; opacity: .5; margin-bottom: .1rem; }
-      .fs-heard {
-        font-size: .7rem; opacity: .5; margin-top: .35rem;
-        border-top: 1px solid #ffffff14; padding-top: .25rem;
-      }
+      /* No rule of its own: this class started life as the foot of an HTML
+         bubble and its border followed it into the player row, where it drew a
+         line over the top of the audio that belonged to nothing. */
+      .fs-heard { font-size: .7rem; opacity: .5; }
       .fs-heard s { opacity: .7; }
 
       .st-key-panel-lista [data-testid="stCaptionContainer"] { text-align: center; }
@@ -219,7 +299,6 @@ LISTA, CHAT = st.columns([1.25, 2], gap="medium")
 # reads as three blocks and not as a framed column beside a bare one. Its body is
 # filled further down, by the fragment that repaints itself.
 PANEL_CHAT = CHAT.container(border=True, key="panel-chat")
-PANEL_CHAT.markdown("##### Chat")
 CUERPO_CHAT = PANEL_CHAT.container()
 
 # No heading over the column: each panel carries its own, so the two of them read
@@ -238,51 +317,66 @@ with LISTADO, st.container(border=True, key="panel-lista"):
     # starting one *is* the new conversation. Iniciar clears the opening and the
     # turns already on screen, which is all that button ever did.
     #
-    # A table: the prompt it started from and what came out of it. The numbers
-    # are the ones `finish()` left in the state when the conversation closed, so
-    # one still running shows dashes until it does. The prompt is the clickable
-    # part — one row, one conversation.
+    # A real `st.dataframe`, like the benchmark pages: it comes with sorting by
+    # any column, which the hand-built rows could never have. The cost is that a
+    # row is *selected* rather than clicked as a link, and the bin per row turns
+    # into one button acting on the selection — which is also how you delete
+    # several at once.
     if not saved:
         st.caption("Ninguna todavía.")
     else:
-        COLS = [6, 1.4, 1.6, 1.2, 1.4, 1.4, 1.4, 1]
-        head = st.container(key="cab-lista")
-        for col, name in zip(
-            head.columns(COLS, vertical_alignment="bottom"),
-            ("Prompt", "Iter.", "Típico", "Peor", "Se pierde", "Se repiten", "Deriva", ""),
-            strict=True,
+        filas = [
+            {
+                "Prompt": (x.get("opening") or "sin apertura").strip().replace("\n", " ")[:60],
+                "Iter.": x.get("turnos_dados", 0),
+                # `is None` and not a plain falsy check: a conversation that
+                # lost nothing has a WER of 0.0, and that is a result, not a
+                # missing value. Only one still running has no number at all.
+                "Típico": x.get("median_turn_s"),
+                "Peor": x.get("worst_turn_s"),
+                "Se pierde": None if x.get("mean_wer") is None else x["mean_wer"] * 100,
+                "Se repiten": None if x.get("repetition") is None else x["repetition"] * 100,
+                "Deriva": _drift(x.get("drift")),
+            }
+            for x in saved
+        ]
+        segundos = st.column_config.NumberColumn(format="%.1fs", width="small")
+        evento = st.dataframe(
+            pd.DataFrame(filas),
+            hide_index=True,
+            width="stretch",
+            on_select="rerun",
+            selection_mode="multi-row",
+            key="tabla-convs",
+            column_config={
+                "Prompt": st.column_config.TextColumn(width="medium"),
+                "Iter.": st.column_config.NumberColumn(width="small"),
+                "Típico": segundos,
+                "Peor": segundos,
+                "Se pierde": st.column_config.NumberColumn(format="%.1f%%", width="small"),
+                "Se repiten": st.column_config.NumberColumn(format="%.0f%%", width="small"),
+            },
+        )
+
+        elegidas = [saved[i]["id"] for i in evento.selection.rows]
+        # One row selected means "show me that one". More than one is a selection
+        # to delete, and switching the thread underneath would be surprising.
+        if len(elegidas) == 1 and elegidas[0] != chosen:
+            st.session_state["conv"] = elegidas[0]
+            _forget_viewed()
+            st.rerun()
+
+        pie = st.container(key="pie-lista")
+        if pie.button(
+            f"Eliminar ({len(elegidas)})" if elegidas else "Eliminar",
+            width="stretch",
+            disabled=not elegidas,
         ):
-            col.caption(name)
-
-        for conv in saved:
-            ident = conv["id"]
-            cells = st.columns(COLS, vertical_alignment="center")
-            what, many, typ, worst, lost, again, drift_col, bin_col = cells
-
-            label = (conv.get("opening") or "sin apertura").strip().replace("\n", " ")[:34]
-            if what.button(
-                f"**{label}**" if ident == chosen else label,
-                key=f"go-{ident}",
-                width="stretch",
-                type="tertiary",
-                help=ident,
-            ):
-                st.session_state["conv"] = ident
-                _forget_viewed()
-                st.rerun()
-
-            many.caption(str(conv.get("turnos_dados", 0)))
-            typ.caption(_secs(conv.get("median_turn_s")))
-            worst.caption(_secs(conv.get("worst_turn_s")))
-            lost.caption(_pct(conv.get("mean_wer")))
-            again.caption(_pct(conv.get("repetition"), 0))
-            drift_col.caption(_drift(conv.get("drift")))
-
-            if bin_col.button("🗑", key=f"borrar-{ident}", help="Eliminar esta"):
+            for ident in elegidas:
                 c.delete(ident)
-                st.session_state.pop("conv", None)
-                _forget_viewed()
-                st.rerun()
+            st.session_state.pop("conv", None)
+            _forget_viewed()
+            st.rerun()
 
 # ── Requesting a conversation ───────────────────────────────────────
 
@@ -322,7 +416,7 @@ with PANEL, st.container(border=True, key="panel-nueva"):
         listen.selectbox(
             "Reproducir automáticamente",
             ("Sí", "No"),
-            index=0,
+            index=1,
             help="Reproduce lo que dicen uno detrás de otro, sin que tengas que darle "
             "al play. Lo que vaya llegando se encola solo.",
         )
@@ -491,7 +585,8 @@ def _paint() -> None:
             audios.pop(number, None)
 
     if state.get("state") == "queued":
-        st.info("Encargada. Esperando a que el simulador la levante…", icon="⏳")
+        _chat_head("⏳ <b>Encargada</b>")
+        st.info("Esperando a que el simulador la levante…", icon="⏳")
         if not c.pending():
             st.caption("Ya la tomó alguien.")
         else:
@@ -501,6 +596,7 @@ def _paint() -> None:
         return
 
     if not seen:
+        _chat_head("")
         st.info("Todavía no hablaron. Tirales una frase y mirá qué hacen.")
         return
 
@@ -518,24 +614,28 @@ def _paint() -> None:
     else:
         mark = f"✓ <b>Terminada</b> · {len(seen)} turnos"
 
+    # The state and the numbers go in the panel's own header, on the same line as
+    # "Chat". They are the heading of what is below, and drawn here —inside the
+    # fragment— they keep up with the conversation instead of freezing until the
+    # next full rerun.
     if summary.turns:
         drift_label = "📈 va empeorando" if summary.drifting else "estable"
-        st.markdown(
-            f"<div style='font-size:0.82rem;opacity:.75;margin:-.4rem 0 .4rem'>{mark}"
+        detalle = (
             f" &nbsp;·&nbsp; turno típico <b>{summary.median_turn_s:.1f}s</b>"
             f" &nbsp;·&nbsp; peor <b>{summary.worst_turn_s:.1f}s</b>"
             f" &nbsp;·&nbsp; se pierde al oír <b>{summary.mean_wer:.1%}</b>"
             f" &nbsp;·&nbsp; se repiten <b>{summary.repetition:.0%}</b>"
-            f" &nbsp;·&nbsp; {drift_label}</div>",
-            unsafe_allow_html=True,
+            f" &nbsp;·&nbsp; {drift_label}"
         )
-        if summary.drifting:
-            st.caption(
-                "⚠️ La segunda mitad se entiende peor que la primera: un malentendido "
-                "temprano se está arrastrando al resto de la charla."
-            )
     else:
-        st.caption(mark, unsafe_allow_html=True)
+        detalle = ""
+    _chat_head(mark + detalle)
+
+    if summary.turns and summary.drifting:
+        st.caption(
+            "⚠️ La segunda mitad se entiende peor que la primera: un malentendido "
+            "temprano se está arrastrando al resto de la charla."
+        )
 
     # The player is always there. With automatic playback it chains the turns on
     # its own; without it, it stays on the last one and waits for you to press
@@ -547,7 +647,7 @@ def _paint() -> None:
         # reading the conversation without it you cannot tell where it came from
         if opening_text := state.get("opening"):
             st.markdown(
-                '<div class="fs-open"><div class="fs-open-tag">Tu frase de apertura</div>'
+                '<div class="fs-open"><div class="fs-open-tag">Frase de apertura</div>'
                 f"{html.escape(opening_text)}</div>",
                 unsafe_allow_html=True,
             )
@@ -583,15 +683,34 @@ def _chained_player(seen: list, audios: dict, auto: bool = True) -> None:
     if not tracks:
         return
 
+    # A bubble asked for its turn: the player jumps there instead of following on.
+    # It works with automatic playback off too — pressing play on a bubble is an
+    # explicit request, and it plays.
+    pedido = st.session_state.pop("_pista_turno", None)
+    if pedido:
+        for i, t in enumerate(tracks):
+            if t.number == pedido:
+                st.session_state["_pista"] = i
+                break
+
+    pausado = st.session_state.get("_pausado", False)
+
     if not auto:
-        # No chaining: it sits on the last turn and waits to be pressed
-        last = tracks[-1]
-        blob, audio_format = audios[last.number]
-        st.caption(f"⏸ último turno {last.number} · {last.actor}")
-        st.audio(blob, format=f"audio/{audio_format}")
+        # No chaining: it stays where it was left, or on the last turn
+        index = min(st.session_state.get("_pista", len(tracks) - 1), len(tracks) - 1)
+        current = tracks[index]
+        # Rebuilding the element without autoplay is what stops it: there is no
+        # way to reach into the browser's player from here
+        _player_row(
+            f"turno {current.number} · {current.actor}",
+            audios[current.number],
+            autoplay=bool(pedido) and not pausado,
+        )
+        st.session_state["_sonando"] = None if pausado else current.number
         return
 
     index = st.session_state.get("_pista", 0)
+    index = min(index, len(tracks) - 1)
     desde = st.session_state.get("_pista_desde")
     if desde is None:
         st.session_state["_pista_desde"] = desde = time.monotonic()
@@ -607,16 +726,42 @@ def _chained_player(seen: list, audios: dict, auto: bool = True) -> None:
     st.session_state["_pista_desde"] = desde
 
     current = tracks[index]
-    blob, audio_format = audios[current.number]
     remaining = len(tracks) - index - 1
-    st.caption(
-        f"▶ sonando el turno {current.number} · {current.actor}"
-        + (f"  ·  {remaining} en cola" if remaining else "  ·  al día")
-    )
     # The same bytes in the same place: Streamlit reuses the element and the
     # audio keeps playing across refreshes. It is only rebuilt when the turn
     # changes.
-    st.audio(blob, format=f"audio/{audio_format}", autoplay=True)
+    _player_row(
+        f"turno {current.number} · {current.actor}"
+        + (f" · {remaining} en cola" if remaining else " · al día"),
+        audios[current.number],
+        autoplay=not pausado,
+    )
+    st.session_state["_sonando"] = None if pausado else current.number
+
+
+def _player_row(label: str, audio: tuple, autoplay: bool) -> None:
+    """Which turn is sounding and the player, side by side.
+
+    One above the other they took two rows at the top of the thread for what is
+    one line of information.
+    """
+    blob, audio_format = audio
+    fila = st.container(key="reproductor")
+    texto, player = fila.columns([1, 2.4], vertical_alignment="center")
+    texto.markdown(f'<div class="fs-heard">▶ {html.escape(label)}</div>', unsafe_allow_html=True)
+    player.audio(blob, format=f"audio/{audio_format}", autoplay=autoplay)
+
+
+def _chat_head(status: str) -> None:
+    """The panel's title with the state of the conversation on the same line.
+
+    Drawn from inside the fragment, not by the main script, so the numbers keep
+    up with the turns instead of freezing until the next full rerun.
+    """
+    st.markdown(
+        f'<div class="fs-chat-head"><h5>Chat</h5><div class="fs-chat-status">{status}</div></div>',
+        unsafe_allow_html=True,
+    )
 
 
 def _diff_html(said: str, heard: str) -> str:
@@ -629,11 +774,15 @@ def _diff_html(said: str, heard: str) -> str:
 def _turn_bubble(turn, audio, state, mudo: bool = False) -> None:
     """One turn as a chat bubble, the two speakers on opposite sides.
 
-    Written as HTML rather than with `st.chat_message`: that one always lands on
-    the left with its avatar and a good chunk of padding, and twenty of them made
-    the thread enormous. What used to be a per-turn bar chart of think/speak/hear
-    is gone — the same numbers are in the line above the thread and in the table,
-    and folded into every turn they were what made it unreadable.
+    The bubble is a real `st.container` and not a block of HTML, because the "?"
+    that opens the breakdown is a Streamlit widget and a widget cannot live
+    inside markup written by hand. The container is what lets the icon sit on the
+    metadata line, inside the bubble; the CSS keyed on `bub-a-` / `bub-b-` is what
+    turns it into a bubble and sends it to its side.
+
+    `st.chat_message` is not used for the same reason it never was: it always
+    lands on the left, with an avatar and a good deal of padding, and twenty of
+    those made the thread enormous.
     """
     is_first = turn.actor == state.get("a", "Ana")
     side = "a" if is_first else "b"
@@ -642,39 +791,65 @@ def _turn_bubble(turn, audio, state, mudo: bool = False) -> None:
         st.warning(f"{turn.actor} no contestó nada. La conversación se corta acá.")
         return
 
-    st.markdown(
-        f'<div class="fs-row fs-{side}">'
-        f'<div class="fs-bubble">'
-        f'<div class="fs-meta">{html.escape(turn.actor)} · {turn.number} · '
-        f"{turn.total_s:.1f}s</div>"
-        f"<div>{html.escape(turn.said)}</div>"
-        f"</div></div>",
-        unsafe_allow_html=True,
-    )
-
-    # Whether it arrived whole travels with the timings, folded away: it is the
-    # detail of the turn, and out in the open it doubled the height of every one
     other = "Beto" if is_first else "Ana"
-    with st.expander("Cuánto tardó cada parte"):
-        st.bar_chart(
-            pd.DataFrame({"segundos": [turn.think_s, turn.speak_s, turn.listen_s]}),
-            y="segundos",
-            horizontal=True,
+    if turn.wer > 0:
+        heard = (
+            f"{other} oyó: {_diff_html(turn.said, turn.understood)} · se perdió el {turn.wer:.1%}"
         )
-        if turn.wer > 0:
-            st.markdown(
-                f'<div class="fs-heard">{other} oyó: '
-                f"{_diff_html(turn.said, turn.understood)} · "
-                f"se perdió el {turn.wer:.1%}</div>",
-                unsafe_allow_html=True,
-            )
-        else:
-            st.caption(f"{other} lo oyó entero, sin perder nada.")
+    else:
+        heard = f"{other} lo oyó entero, sin perder nada."
 
-    # With automatic playback the audio is handled by the player above the
-    # thread; twenty players redrawing themselves every second add nothing
-    if audio and not mudo:
-        st.audio(audio[0], format=f"audio/{audio[1]}")
+    with st.container(key=f"bub-{side}-{turn.number}"):
+        st.markdown(
+            f'<div class="fs-meta">{html.escape(turn.actor)} · #{turn.number}</div>'
+            f'<div class="fs-said">{html.escape(turn.said)}</div>',
+            unsafe_allow_html=True,
+        )
+        # play · cuánto tardó en total ····· ? · el desglose
+        play, total, icono, texto = st.columns([1, 3, 1, 20], vertical_alignment="center")
+        total.markdown(f'<div class="fs-heard">{turn.total_s:.1f}s</div>', unsafe_allow_html=True)
+        # One player for the whole thread, up top, and a play button per bubble
+        # that points it at this turn. Twenty real players would be twenty audio
+        # blobs redrawing themselves every second, and none of them would know
+        # which turn is sounding.
+        # No `help` on it: Streamlit's tooltip stays up after the click, sitting
+        # over the next bubble until you move the mouse away
+        sonando = st.session_state.get("_sonando") == turn.number
+        if audio and play.button(
+            "",
+            icon=":material/pause:" if sonando else ":material/play_arrow:",
+            key=f"play-{turn.number}",
+        ):
+            if sonando:
+                st.session_state["_pausado"] = True
+            else:
+                st.session_state["_pista_turno"] = turn.number
+                st.session_state["_pausado"] = False
+                st.session_state.pop("_pista_desde", None)
+            st.rerun(scope="app")
+        with icono.popover("", icon=":material/help:", help="Cómo le llegó al otro"):
+            st.markdown(f'<div class="fs-heard">{heard}</div>', unsafe_allow_html=True)
+            # In the order the turn actually happens: it hears the other one,
+            # thinks, and then speaks
+            st.bar_chart(
+                pd.DataFrame(
+                    {"segundos": [turn.listen_s, turn.think_s, turn.speak_s]},
+                    index=["escuchar", "pensar", "hablar"],
+                ),
+                horizontal=True,
+            )
+            st.caption(f"Le llegó: _{turn.heard}_")
+        # Only the times stay on the line, pushed to the far edge: what the other
+        # one understood is a paragraph, and a paragraph does not belong in a
+        # footer of one line.
+        texto.markdown(
+            f'<div class="fs-heard fs-times">escuchar {turn.listen_s:.1f}s · pensar '
+            f"{turn.think_s:.1f}s · hablar {turn.speak_s:.1f}s</div>",
+            unsafe_allow_html=True,
+        )
+
+    # No player of its own: the play button in the footer points the one above
+    # the thread at this turn, which is the whole reason it is there
 
 
 # The auto-refresh turns itself off when there is nothing left to wait for:
