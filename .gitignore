@@ -29,3 +29,6 @@ Thumbs.db
 #.env
 *.log
 .env
+
+# Muestras de audio del benchmark (se descargan, no se versionan)
+data/

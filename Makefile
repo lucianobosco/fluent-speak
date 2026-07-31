@@ -1,136 +1,66 @@
-# fluent-speak — atajos para levantar el proyecto sin recordar comandos.
-#
-#   make            lista lo que se puede hacer
-#   make ui         instala si hace falta y abre la interfaz
-#   make up         lo mismo pero todo en contenedores
+# fluent-speak — todo corre en Docker.
 
-VENV    := .venv
-PY      := $(VENV)/bin/python
-PIP     := $(VENV)/bin/pip
-BIN     := $(VENV)/bin
-# `mic` queda fuera del default a propósito: pyaudio se compila y necesita las
-# cabeceras de portaudio, así que `make setup` fallaría en una máquina limpia.
-# Para el micrófono local está `make setup-mic`.
-EXTRAS  ?= cloud,dev
-MODEL   ?= llama3.1
+EXTRAS  ?= gpu,dev
 PORT    ?= 8501
-
-# El binario hace de testigo: si no está, hay que instalar
-STAMP := $(BIN)/fluent-speak
+SAMPLES ?= 20
+MAX_WER ?= 0.10
 
 .DEFAULT_GOAL := help
-.PHONY: help setup setup-mic check-mic ui listen config devices models test lint fmt \
-        up down logs shell pull mic build fix-perms clean reset
+.PHONY: help data build up down logs bench winner test lint fmt shell clean
 
 help: ## Muestra esta ayuda
-	@echo "fluent-speak — make <objetivo>"
-	@echo
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) \
-		| awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-12s\033[0m %s\n", $$1, $$2}'
-	@echo
-	@echo "Variables: EXTRAS=$(EXTRAS)  MODEL=$(MODEL)  PORT=$(PORT)"
+		| awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-10s\033[0m %s\n", $$1, $$2}'
 
-# ─── En el host ──────────────────────────────────────────────────────
-
-$(STAMP):
-	@echo "==> Creando entorno virtual e instalando [$(EXTRAS)]"
-	@python3 -m venv $(VENV)
-	@$(PIP) install --quiet --upgrade pip
-	@$(PIP) install --quiet -e ".[$(EXTRAS)]"
-	@echo "==> Listo"
-
-setup: $(STAMP) ## Crea el entorno virtual e instala el proyecto
-
-setup-mic: ## Añade el soporte de micrófono local (compila pyaudio)
-	@if ! dpkg -s portaudio19-dev >/dev/null 2>&1; then \
-		echo "==> Falta portaudio19-dev, necesario para compilar pyaudio."; \
-		echo "    Instalalo y volvé a intentar:"; \
-		echo; \
-		echo "      sudo apt-get install -y portaudio19-dev"; \
-		echo; \
-		exit 1; \
-	fi
-	@$(MAKE) --no-print-directory setup EXTRAS=$(EXTRAS),mic
-
-# Los comandos de micrófono fallan con un error de importación poco claro si
-# falta el extra; mejor decirlo antes.
-check-mic: $(STAMP)
-	@$(PY) -c "import pyaudio" 2>/dev/null || { \
-		echo "==> Este comando necesita el extra 'mic'. Ejecutá:"; \
-		echo; \
-		echo "      make setup-mic"; \
-		echo; \
-		exit 1; \
-	}
-
-ui: $(STAMP) ## Abre la interfaz web (configurá los modelos desde ahí)
-	@$(BIN)/fluent-speak ui --port $(PORT)
-
-listen: check-mic ## Conversación por voz desde la terminal (necesita micrófono)
-	@$(BIN)/fluent-speak listen
-
-config: $(STAMP) ## Muestra la configuración efectiva
-	@$(BIN)/fluent-speak config
-
-devices: check-mic ## Lista los micrófonos disponibles
-	@$(BIN)/fluent-speak devices
-
-models: $(STAMP) ## Lista los modelos del proveedor LLM configurado
-	@$(BIN)/fluent-speak models
-
-# ─── Desarrollo ──────────────────────────────────────────────────────
-
-test: $(STAMP) ## Ejecuta la suite de tests
-	@$(BIN)/pytest tests/ -q
-
-lint: $(STAMP) ## Comprueba estilo y formato (lo mismo que el CI)
-	@$(BIN)/ruff check src/ tests/
-	@$(BIN)/ruff format --check src/ tests/
-
-fmt: $(STAMP) ## Formatea y arregla lo que ruff sepa arreglar
-	@$(BIN)/ruff check --fix src/ tests/
-	@$(BIN)/ruff format src/ tests/
-
-# ─── En contenedores ─────────────────────────────────────────────────
-
-.env: ## Ids del usuario para que el contenedor acceda al audio del host
+.env:
 	@printf 'UID=%s\nGID=%s\n' "$$(id -u)" "$$(id -g)" > .env
 
-up: .env ## Levanta app + ollama en Docker
+data: ## Descarga las muestras de audio con su transcripción (OpenSLR, ~530 MB)
+	@mkdir -p data
+	@test -f data/line_index_male.tsv || \
+		curl -sS -o data/line_index_male.tsv https://www.openslr.org/resources/61/line_index_male.tsv
+	@test -d data/es_ar_male || { \
+		echo "==> Descargando audio (~530 MB)"; \
+		curl -sS -o data/es_ar_male.zip https://www.openslr.org/resources/61/es_ar_male.zip; \
+		mkdir -p data/es_ar_male && cd data/es_ar_male && unzip -qo ../es_ar_male.zip; }
+	@echo "==> $$(ls data/es_ar_male/*.wav | wc -l) muestras listas"
+
+build: .env ## Construye la imagen
+	@docker compose build
+
+bench: .env data ## Mide todas las combinaciones (SAMPLES=20 MAX_WER=0.10)
+	@docker compose --profile bench run --rm bench --samples $(SAMPLES) --max-wer $(MAX_WER)
+
+winner: .env ## Aplica la regla de decisión a lo ya medido
+	@docker compose --profile bench run --rm --entrypoint fluent-speak bench winner --max-wer $(MAX_WER)
+
+up: .env ## Abre el benchmark en el navegador
 	@docker compose up -d
-	@echo "==> Interfaz en http://localhost:$(PORT)"
-	@echo "==> Si es la primera vez: make pull"
+	@echo "==> http://localhost:$(PORT)"
 
-fix-perms: ## Repara los permisos del volumen de modelos (tras cambiar de UID)
-	@docker run --rm -v fluent-speak_models:/models alpine \
-		chown -R $$(id -u):$$(id -g) /models
-	@echo "==> Permisos del volumen de modelos corregidos"
-
-down: ## Para los contenedores (los modelos se conservan)
+down: ## Para los contenedores
 	@docker compose down
 
-logs: ## Sigue los logs de la app
+logs: ## Sigue los logs
 	@docker compose logs -f app
 
-shell: ## Abre una shell dentro del contenedor de la app
-	@docker compose exec app sh
+shell: ## Una shell dentro del contenedor
+	@docker compose run --rm --entrypoint sh app
 
-pull: ## Descarga el modelo del LLM dentro de ollama (MODEL=llama3.1)
-	@docker compose exec ollama ollama pull $(MODEL)
+# Los tests no van en la imagen: se monta el proyecto para no reconstruir
+# la imagen en cada cambio de un test.
+EN_PROYECTO = docker compose run --rm -v "$(PWD):/app" -e RUFF_CACHE_DIR=/tmp/ruff
 
-mic: ## Conversación por voz dentro del contenedor (solo Linux)
-	@docker compose --profile mic run --rm mic
+test: ## Tests dentro del contenedor
+	@$(EN_PROYECTO) --entrypoint python app -m pytest tests/ -q
 
-build: ## Reconstruye la imagen (EXTRAS=cloud,mic)
-	@docker build --build-arg EXTRAS=$(EXTRAS) -t fluent-speak:latest .
+lint: ## Estilo y formato
+	@$(EN_PROYECTO) --entrypoint ruff app check src/ tests/
+	@$(EN_PROYECTO) --entrypoint ruff app format --check src/ tests/
 
-# ─── Limpieza ────────────────────────────────────────────────────────
+fmt: ## Formatea
+	@$(EN_PROYECTO) --entrypoint ruff app format src/ tests/
 
-clean: ## Borra cachés de Python y de las herramientas
-	@find . -type d -name __pycache__ -prune -exec rm -rf {} +
+clean: ## Borra cachés locales
+	@find . -type d -name __pycache__ -prune -exec rm -rf {} + 2>/dev/null || true
 	@rm -rf .pytest_cache .ruff_cache
-	@echo "==> Cachés borradas"
-
-reset: clean ## Además borra el entorno virtual
-	@rm -rf $(VENV)
-	@echo "==> Entorno virtual borrado (make setup para recrearlo)"

@@ -19,6 +19,7 @@ dependencies = [
     "streamlit",        # UI
     "typer",            # CLI
     "loguru",           # logging
+    "pandas",           # tabla del benchmark
 ]
 
 [project.optional-dependencies]
@@ -48,7 +49,7 @@ dev = ["pytest", "pytest-asyncio", "ruff"]
 all = ["fluent-speak[cloud,tts-local,mic,gpu,speaker,dev]"]
 
 [project.scripts]
-fluent-speak = "fluent_speak.adapters.cli.commands:main"
+fluent-speak = "fluent_speak.cli:main"
 
 [tool.ruff]
 line-length = 100
@@ -68,7 +69,7 @@ select = [
     "BLE",  # except Exception a pelo
 ]
 # Los prompts de la CLI usan › a propósito
-allowed-confusables = ["›"]
+allowed-confusables = ["›", "×", "·"]
 
 [tool.ruff.lint.per-file-ignores]
 # Los tests tocan helpers privados a propósito y usan asserts por todas partes

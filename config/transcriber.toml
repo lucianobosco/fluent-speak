@@ -1,0 +1,33 @@
+# Configuración por defecto del transcriptor.
+#
+# Elegida midiendo, no a ojo: `make bench` sobre 20 frases de español
+# rioplatense con su transcripción real (OpenSLR SLR61), en una RTX A5000.
+# Ver RESULTS.md para la tabla completa.
+#
+# Regla aplicada: descartar todo lo que supere el 10% de WER y, de lo que
+# quede, el más rápido. Gana small en GPU: 5,5% de error a 29x tiempo real.
+
+[transcriber]
+model = "small"
+device = "cuda"           # "auto" si no hay tarjeta; "cpu" para forzar
+compute_type = "float16"  # en CPU usá "int8"
+language = "es"
+
+# Vocabulario del dominio. Sin esto "Python" se transcribe como "país".
+initial_prompt = "Charla técnica en español rioplatense con voseo (fijate, mirá, decime, andá, tenés, podés, querés, sabés, contame). Términos: Python, JavaScript, Docker, Kubernetes, Jira, ticket, backlog, sprint, pull request, deploy, bucket, BigQuery, logs, commit, merge, endpoint, staging, Sentry, Grafana."
+
+# Las tres defensas contra las alucinaciones. Whisper sobre ruido no devuelve
+# vacío: suelta muletillas que tiene sobreaprendidas ("Gracias.", "Y ya está.").
+vad_filter = true
+condition_on_previous_text = false
+no_speech_threshold = 0.6
+
+beam_size = 5
+
+# ── Alternativa recomendada si te importa más acertar que ir rápido ──
+# large-v3-turbo baja el error de 5,5% a 2,0% y sigue a 19x tiempo real: para
+# una frase de tres segundos son 0,16 s en vez de 0,10 s, imperceptible.
+# La regla no lo elige porque pide el más rápido, sin más.
+#
+#   model = "large-v3-turbo"
+#   compute_type = "int8_float16"   # 1 GB de VRAM en vez de 2

@@ -1,127 +1,46 @@
-# fluent-speak — pila local completa.
+# Transcriptor y banco de pruebas.
 #
-#   docker compose up -d              app + ollama
-#   docker compose --profile mic run --rm mic     conversación por micrófono (solo Linux)
-#
-# La primera vez hay que bajar el modelo del LLM:
-#   docker compose exec ollama ollama pull llama3.1
-#
-# Los modelos viven en volúmenes nombrados, no en las imágenes: la primera
-# ejecución los descarga y las siguientes arrancan en segundos.
+#   make bench     mide todas las combinaciones (una a una)
+#   make up        abre el benchmark en http://localhost:8501
+
+x-comun: &comun
+  build:
+    context: .
+    args:
+      EXTRAS: "gpu,dev"
+      UID: "${UID:-1000}"
+      GID: "${GID:-1000}"
+  image: fluent-speak:latest
+  environment:
+    HF_HOME: /models/huggingface
+  volumes:
+    # Muestras y resultados, para poder mirarlos desde fuera
+    - ./data:/app/data
+    # Caché de modelos: sin esto se redescargan en cada arranque
+    - models:/models
+  # GPU: requiere driver NVIDIA y nvidia-container-toolkit en el host.
+  # Quitá este bloque para medir solo en CPU.
+  deploy:
+    resources:
+      reservations:
+        devices:
+          - driver: nvidia
+            count: all
+            capabilities: [gpu]
 
 services:
+  # Vista del benchmark. No mide: solo lee lo que dejó `bench`.
   app:
-    build:
-      context: .
-      args:
-        # `mic` para la escucha continua, `gpu` para que Whisper use la tarjeta
-        EXTRAS: "cloud,mic,gpu,speaker,tts-local"
-        # Para poder leer el socket y la cookie de PulseAudio del host
-        UID: "${UID:-1000}"
-        GID: "${GID:-1000}"
-    image: fluent-speak:latest
+    <<: *comun
     ports:
       - "8501:8501"
-    environment:
-      FLUENT_SPEAK_SETTINGS: /app/config/settings.toml
-      # Dentro de la red de compose, ollama no está en localhost
-      OLLAMA_HOST: http://ollama:11434
-      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
-      GROQ_API_KEY: ${GROQ_API_KEY:-}
-      PULSE_SERVER: unix:/run/pulse/native
-      PULSE_COOKIE: /run/pulse/cookie
-    # Audio del host: la escucha continua captura el micrófono de la máquina
-    # donde corre el proceso, y la respuesta suena por sus altavoces.
-    # En macOS y Windows esto no funciona: Docker Desktop no pasa audio.
-    devices:
-      - /dev/snd:/dev/snd
-    group_add:
-      - audio
-    volumes:
-      # Configuración editable sin reconstruir la imagen
-      - ./config:/app/config
-      # Caché de modelos de STT/TTS
-      - models:/models
-      - ${XDG_RUNTIME_DIR}/pulse/native:/run/pulse/native
-      - ${HOME}/.config/pulse/cookie:/run/pulse/cookie:ro
-    depends_on:
-      ollama:
-        condition: service_healthy
     restart: unless-stopped
-    # GPU: requiere driver NVIDIA y nvidia-container-toolkit en el host.
-    # Sin ellos, `docker compose up` falla; quitá este bloque para ir por CPU.
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              count: all
-              capabilities: [gpu]
 
-  ollama:
-    image: ollama/ollama:latest
-    volumes:
-      - ollama:/root/.ollama
-    # Descomentá para exponerlo también al host (útil para depurar)
-    # ports:
-    #   - "11434:11434"
-    healthcheck:
-      test: ["CMD-SHELL", "ollama list >/dev/null 2>&1 || exit 1"]
-      interval: 10s
-      timeout: 5s
-      retries: 12
-      start_period: 20s
-    restart: unless-stopped
-    # GPU: requiere driver NVIDIA y nvidia-container-toolkit en el host.
-    # Sin ellos, `docker compose up` falla; quitá este bloque para ir por CPU.
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              count: all
-              capabilities: [gpu]
-
-  # ── Micrófono local (solo Linux) ───────────────────────────────────
-  # Servicio aparte porque necesita una imagen con el extra `mic` y acceso
-  # al audio del host. Se ejecuta a demanda, no en background:
-  #   docker compose --profile mic run --rm mic
-  mic:
-    profiles: ["mic"]
-    build:
-      context: .
-      args:
-        EXTRAS: "mic"
-        UID: "${UID:-1000}"
-        GID: "${GID:-1000}"
-    image: fluent-speak:mic
-    command: ["listen"]
-    stdin_open: true
-    tty: true
-    environment:
-      FLUENT_SPEAK_SETTINGS: /app/config/settings.toml
-      OLLAMA_HOST: http://ollama:11434
-      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
-      GROQ_API_KEY: ${GROQ_API_KEY:-}
-      # PulseAudio/PipeWire del host, vía socket
-      PULSE_SERVER: unix:/run/pulse/native
-      PULSE_COOKIE: /run/pulse/cookie
-    devices:
-      # ALSA directo, por si no hay PulseAudio
-      - /dev/snd:/dev/snd
-    group_add:
-      - audio
-    volumes:
-      - ./config:/app/config
-      - models:/models
-      # El socket de PulseAudio/PipeWire del usuario que lanza el compose
-      - ${XDG_RUNTIME_DIR}/pulse/native:/run/pulse/native
-      - ${HOME}/.config/pulse/cookie:/run/pulse/cookie:ro
-      - ${HOME}/.config/pulse/cookie:/run/pulse/cookie:ro
-    depends_on:
-      ollama:
-        condition: service_healthy
+  # El barrido. A demanda, no en segundo plano: tarda y usa la GPU entera.
+  bench:
+    <<: *comun
+    profiles: ["bench"]
+    entrypoint: ["fluent-speak", "bench"]
 
 volumes:
   models:
-  ollama:
