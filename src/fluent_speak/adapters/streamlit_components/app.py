@@ -88,6 +88,23 @@ def reset_conversation() -> Conversation:
     return st.session_state.conversation
 
 
+# ─── Micrófonos ──────────────────────────────────────────────────────
+
+
+@st.cache_data(show_spinner=False, ttl=60)
+def _microfonos() -> list[tuple[int | None, str]]:
+    """Micrófonos disponibles, como (índice, nombre). El primero es el del sistema."""
+    opciones: list[tuple[int | None, str]] = [(None, "Predeterminado del sistema")]
+    try:
+        from fluent_speak.infrastructure.vad.webrtc_vad import WebRTCVAD
+
+        for mic in WebRTCVAD.list_available_microphones():
+            opciones.append((mic["index"], f"[{mic['index']}] {mic['name']}"))
+    except Exception as exc:  # noqa: BLE001 - sin extra `mic` o sin acceso al audio
+        logger.warning(f"No se pudieron listar micrófonos: {exc}")
+    return opciones
+
+
 # ─── Nivel de entrada ────────────────────────────────────────────────
 
 
@@ -202,10 +219,28 @@ def render_sidebar(defaults: Settings) -> Settings:
 
         # ── Micrófono: lo que se toca mientras se habla, así que va primero
         st.subheader("🎚️ Micrófono")
+
+        micros = _microfonos()
+        indices = [i for i, _ in micros]
+        nombres = dict(micros)
+        elegido = st.selectbox(
+            "Dispositivo",
+            options=indices,
+            index=indices.index(defaults.vad.device_index)
+            if defaults.vad.device_index in indices
+            else 0,
+            format_func=lambda i: nombres[i],
+            help="Cambiarlo requiere volver a empezar la conversación.",
+            key="mic_device",
+        )
+        if len(micros) == 1:
+            st.caption(":orange[No se detectaron micrófonos en el servidor.]")
+
         render_input_level()
 
         vad = replace(
             defaults.vad,
+            device_index=elegido,
             input_gain=st.slider(
                 "Volumen de entrada",
                 min_value=0.5,

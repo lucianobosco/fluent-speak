@@ -43,6 +43,7 @@ class WebRTCVAD(VoiceActivityDetector):
         sample_rate: Tasa de muestreo del audio (Hz). Default: 16000
         chunk_duration_ms: Duración del chunk en ms. Default: 30ms
         input_gain: Multiplicador de volumen del micrófono. Default: 1.0 (sin tocar)
+        device_index: Índice del micrófono. None = el predeterminado del sistema
 
     Usage:
         vad = WebRTCVAD(sensitivity=2)
@@ -58,6 +59,7 @@ class WebRTCVAD(VoiceActivityDetector):
         sample_rate: int = 16000,
         chunk_duration_ms: int = 30,
         input_gain: float = 1.0,
+        device_index: int | None = None,
     ) -> None:
         if sensitivity not in (0, 1, 2, 3):
             raise ValueError("sensitivity debe estar entre 0 y 3")
@@ -68,6 +70,7 @@ class WebRTCVAD(VoiceActivityDetector):
         self._sample_rate = sample_rate
         self._chunk_duration_ms = chunk_duration_ms
         self._input_gain = input_gain
+        self._device_index = device_index
         self._input_level = 0  # 0-100, el último nivel medido
         self._vad: Any = None  # se crea perezosamente: webrtcvad es una extensión C
 
@@ -171,9 +174,14 @@ class WebRTCVAD(VoiceActivityDetector):
         try:
             self._audio_stream = pyaudio.PyAudio()  # type: ignore[assignment]
 
-            # Obtener dispositivo de entrada por defecto
-            default_device = self._audio_stream.get_default_input_device_info()  # type: ignore[union-attr]
-            logger.info(f"VAD usando micrófono: {default_device.get('name')}")
+            # Dispositivo elegido, o el predeterminado del sistema si no se indicó
+            if self._device_index is None:
+                device = self._audio_stream.get_default_input_device_info()  # type: ignore[union-attr]
+            else:
+                device = self._audio_stream.get_device_info_by_index(  # type: ignore[union-attr]
+                    self._device_index
+                )
+            logger.info(f"VAD usando micrófono: [{device.get('index')}] {device.get('name')}")
 
             # Abrir stream de audio
             stream = self._audio_stream.open(  # type: ignore[union-attr]
@@ -182,7 +190,7 @@ class WebRTCVAD(VoiceActivityDetector):
                 rate=self._sample_rate,
                 input=True,
                 frames_per_buffer=self._frames_per_chunk,
-                input_device_index=int(default_device.get("index")),
+                input_device_index=int(device.get("index")),
             )
 
             logger.info(

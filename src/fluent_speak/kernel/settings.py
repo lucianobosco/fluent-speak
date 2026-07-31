@@ -85,6 +85,7 @@ class VADSettings:
     silence_threshold_ms: int = 1500
     sensitivity: int = 2  # 0 (leniente) a 3 (estricto)
     input_gain: float = 1.0  # multiplicador de volumen del micrófono
+    device_index: int | None = None  # micrófono a usar; None = el del sistema
 
 
 @dataclass

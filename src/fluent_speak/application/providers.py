@@ -104,7 +104,11 @@ def build_vad(settings: Settings) -> VoiceActivityDetector:
     if cfg.provider.lower() in ("webrtcvad", "webrtc"):
         from fluent_speak.infrastructure.vad.webrtc_vad import WebRTCVAD
 
-        return WebRTCVAD(sensitivity=cfg.sensitivity, input_gain=cfg.input_gain)
+        return WebRTCVAD(
+            sensitivity=cfg.sensitivity,
+            input_gain=cfg.input_gain,
+            device_index=cfg.device_index,
+        )
 
     raise ValueError(f"Proveedor VAD no soportado: {cfg.provider}")
 

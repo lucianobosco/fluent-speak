@@ -20,7 +20,7 @@ STAMP := $(BIN)/fluent-speak
 
 .DEFAULT_GOAL := help
 .PHONY: help setup setup-mic check-mic ui listen config devices models test lint fmt \
-        up down logs shell pull mic build clean reset
+        up down logs shell pull mic build fix-perms clean reset
 
 help: ## Muestra esta ayuda
 	@echo "fluent-speak — make <objetivo>"
@@ -100,6 +100,11 @@ up: .env ## Levanta app + ollama en Docker
 	@docker compose up -d
 	@echo "==> Interfaz en http://localhost:$(PORT)"
 	@echo "==> Si es la primera vez: make pull"
+
+fix-perms: ## Repara los permisos del volumen de modelos (tras cambiar de UID)
+	@docker run --rm -v fluent-speak_models:/models alpine \
+		chown -R $$(id -u):$$(id -g) /models
+	@echo "==> Permisos del volumen de modelos corregidos"
 
 down: ## Para los contenedores (los modelos se conservan)
 	@docker compose down
