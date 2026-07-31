@@ -1,18 +1,18 @@
-"""Benchmark for box 4.
+"""Benchmark for module 4.
 
 What makes a conversation flow is not the quality of the reply — there is no
 metric for that — but three things that can actually be measured:
 
-1. **When speaking can start.** Not the first token: box 3 needs a whole
+1. **When speaking can start.** Not the first token: module 3 needs a whole
    sentence. That is the number that rules.
 2. **Whether the reply can be pronounced.** A bulleted list or a code block is
    useless read out loud, however good its content is.
-3. **Whether it survives the round trip.** The reply is synthesized with box 3
-   and transcribed back with box 2: a model that answers with identifiers in
+3. **Whether it survives the round trip.** The reply is synthesized with module 3
+   and transcribed back with module 2: a model that answers with identifiers in
    code scores a terrible WER even when the text itself is fine.
 
-The input is not clean text: it is sentences pushed through box 3 and
-transcribed with box 2, carrying whatever errors that leaves behind. That is
+The input is not clean text: it is sentences pushed through module 3 and
+transcribed with module 2, carrying whatever errors that leaves behind. That is
 what the model will really be handed.
 """
 
@@ -87,7 +87,7 @@ def dirty_inputs(
     phrases: list[str] | None = None,
     cache: Path | None = DIRTY_INPUTS_CACHE,
 ) -> list[dict]:
-    """Build the dirty input: sentence → box 3 → box 2 → whatever comes out.
+    """Build the dirty input: sentence → module 3 → module 2 → whatever comes out.
 
     It is stored on disk because it does not depend on the model being measured,
     and because comparing models over different inputs would compare nothing.
@@ -148,7 +148,7 @@ def run_brain(
             disciplined += int(pasa)
             primeras.append(reply.first_sentence_s)
 
-            # Speakability: the reply goes out through box 3 and comes back through box 2
+            # Speakability: the reply goes out through module 3 and comes back through module 2
             returned = ""
             wer = 0.0
             if reply.text.strip():
@@ -283,7 +283,7 @@ def load(path: str | Path) -> list[BrainResult]:
 
 
 def default_ears_and_mouth() -> tuple[Transcriber, Voice]:
-    """Boxes 2 and 3 with their chosen configuration, acting as ear and mouth."""
+    """Modules 2 and 3 with their chosen configuration, acting as ear and mouth."""
     return (
         Transcriber(TranscriberConfig.load("config/transcriber.toml")),
         Voice(VoiceConfig.load("config/voice.toml")),

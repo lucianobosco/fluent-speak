@@ -1,11 +1,11 @@
 # fluent-speak
 
 Asistente de programación por voz, en construcción. Ver [PLAN.md](PLAN.md) para
-el diseño en cajas y el estado de cada una.
+el diseño en módulos y el estado de cada uno.
 
-Montadas tres: la **caja 2, el transcriptor** (audio a texto), la **caja 3, la
-voz** (texto a audio) y la **caja 4, el cerebro** (texto a texto, con memoria).
-Ninguna toca hardware y ninguna sabe que las otras existen. Falta la caja 1, el
+Montadas tres: el **módulo 2, el transcriptor** (audio a texto), el **módulo 3, la
+voz** (texto a audio) y el **módulo 4, el cerebro** (texto a texto, con memoria).
+Ninguno toca hardware y ninguno sabe que los otros existen. Falta el módulo 1, el
 grabador.
 
 ## Empezar
@@ -24,7 +24,7 @@ make up           # abre los benchmarks en http://localhost:8501
 Para GPU hacen falta el driver de NVIDIA y `nvidia-container-toolkit`. Sin ellos,
 quitá el bloque `deploy.resources` de `docker-compose.yml` y se mide solo en CPU.
 
-## La caja 2 por dentro
+## El módulo 2 por dentro
 
 ```
 transcriber/
@@ -33,7 +33,7 @@ transcriber/
   engine.py        faster-whisper detrás de un protocolo, para poder doblarlo
   models.py        Transcription y Segment
   diagnostics.py   tiempos, contadores y últimos intentos
-  module.py        Transcriber: la caja
+  module.py        Transcriber: el módulo
 ```
 
 ```python
@@ -89,7 +89,7 @@ make winner MAX_WER=0.05      # rehace la elección sin volver a medir
 Los resultados quedan en `data/benchmark.json`, con la transcripción de cada
 muestra para poder ver *en qué* se equivocó cada modelo, no solo cuánto.
 
-## La caja 3 por dentro
+## El módulo 3 por dentro
 
 ```
 voice/
@@ -97,7 +97,7 @@ voice/
   engines.py       Piper, edge-tts y XTTS tras el mismo protocolo
   models.py        Speech, con el primer audio aparte del total
   diagnostics.py   contadores y esperas medias
-  module.py        Voice: la caja
+  module.py        Voice: el módulo
 ```
 
 ```python
@@ -119,13 +119,13 @@ entrega en trozos y se puede reproducir mientras sintetiza.
 ### Cómo se mide una voz
 
 La calidad no tiene métrica objetiva, pero la inteligibilidad sí: se sintetiza
-una frase conocida, se transcribe de vuelta con la caja 2 y se compara con el
+una frase conocida, se transcribe de vuelta con el módulo 2 y se compara con el
 original. Si el transcriptor no la entiende, una persona tampoco.
 
 Lo que eso no dice es si suena natural. Para eso el benchmark deja una muestra
 de cada motor y se escuchan en la interfaz.
 
-## La caja 4 por dentro
+## El módulo 4 por dentro
 
 ```
 brain/
@@ -134,7 +134,7 @@ brain/
   models.py        Message y Reply, con la primera frase aparte del total
   text.py          cortar en frases y comprobar que se pueda pronunciar
   diagnostics.py   contadores, mediana y peor caso
-  module.py        Brain: la caja
+  module.py        Brain: el módulo
 ```
 
 ```python
@@ -153,7 +153,7 @@ Es la única con estado: se acuerda de lo que se dijo antes. El historial es
 suyo, lo que permite tener dos cerebros distintos conversando sobre el mismo
 motor.
 
-Entrega **frases enteras**, no tokens sueltos, porque es lo que la caja 3
+Entrega **frases enteras**, no tokens sueltos, porque es lo que el módulo 3
 necesita para empezar a sintetizar. Por eso el número que importa es
 `first_sentence_s` y no el primer token: un modelo que suelta palabras durante
 dos segundos todavía no dijo nada que se pueda pronunciar.
@@ -166,11 +166,11 @@ dos segundos todavía no dijo nada que se pueda pronunciar.
 - **Si la respuesta se puede pronunciar**: sin markdown, viñetas, bloques de
   código ni emojis, en castellano y en tres frases. Una respuesta correcta con
   viñetas es inservible dicha en voz alta.
-- **Si sobrevive al viaje de vuelta**: se sintetiza con la caja 3, se transcribe
-  con la caja 2 y se compara. Caza al que contesta con identificadores en código.
+- **Si sobrevive al viaje de vuelta**: se sintetiza con el módulo 3, se transcribe
+  con el módulo 2 y se compara. Caza al que contesta con identificadores en código.
 
-La entrada del banco no es texto limpio: son frases dichas por la caja 3 y
-transcritas por la caja 2, con los errores que eso deja. Es lo que va a recibir.
+La entrada del banco no es texto limpio: son frases dichas por el módulo 3 y
+transcritas por el módulo 2, con los errores que eso deja. Es lo que va a recibir.
 
 El motor vive en un contenedor aparte (`ollama`) y se queda cargado entre
 llamadas: cargar un modelo de 8B cuesta segundos, y pagarlos en cada turno haría
@@ -178,7 +178,7 @@ la conversación inservible.
 
 ## El simulador: dos agentes hablando solos
 
-Dos cerebros (caja 4) conversando **a través de las cajas 2 y 3**: lo que uno dice
+Dos cerebros (módulo 4) conversando **a través de los módulos 2 y 3**: lo que uno dice
 se sintetiza en audio, se vuelve a transcribir, y lo que el otro recibe es la
 transcripción — no el texto original. Por eso el error del transcriptor se acumula
 a lo largo de la charla, y por eso cada turno muestra *lo que el otro oyó* cuando

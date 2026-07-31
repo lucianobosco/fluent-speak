@@ -1,4 +1,4 @@
-"""Box 3: takes text, returns audio.
+"""Module 3: takes text, returns audio.
 
 No hardware —it does not play anything back, it only generates— and no state
 beyond the diagnostic counters. Playing the audio is the caller's business.

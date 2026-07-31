@@ -1,4 +1,4 @@
-"""Box 4 configuration. Its own, so the box can be used on its own too."""
+"""Module 4 configuration. Its own, so the module can be used on its own too."""
 
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ class BrainConfig:
 
     Attributes:
         engine: "ollama" (local, over HTTP). Ready to take a cloud backend
-            without touching the box.
+            without touching the module.
         model: Name of the model inside the engine. The default came out of the
             sweep; see RESULTS.md.
         host: Where the engine listens. The OLLAMA_HOST variable wins over this,
@@ -69,7 +69,7 @@ class BrainConfig:
     system_prompt: str = field(default=DEFAULT_SYSTEM_PROMPT)
 
     def __post_init__(self) -> None:
-        # env > file > default, same as in the other boxes
+        # env > file > default, same as in the other modules
         self.host = os.getenv("OLLAMA_HOST") or self.host
 
     def to_dict(self) -> dict:

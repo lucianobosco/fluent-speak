@@ -1,4 +1,4 @@
-"""Box 4: text in, text out, with memory.
+"""Module 4: text in, text out, with memory.
 
 from fluent_speak.brain import Brain, BrainConfig
 

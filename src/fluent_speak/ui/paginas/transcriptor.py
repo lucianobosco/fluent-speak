@@ -1,4 +1,4 @@
-"""Box 2: from audio to text."""
+"""The transcription module: from audio to text."""
 
 import pandas as pd
 import streamlit as st
@@ -10,12 +10,14 @@ from fluent_speak.ui.comun import (
     criterion,
     installed_transcriber,
     load_results,
+    page_style,
     pick_measurement,
     remembered,
     verdict,
 )
 
-st.title("El transcriptor · de audio a texto")
+page_style()
+st.title("Transcripción · de audio a texto")
 st.caption(
     "Doce combinaciones de modelo, dispositivo y precisión, medidas contra frases de "
     "rioplatense grabadas por personas, con su texto exacto al lado."

@@ -1,4 +1,4 @@
-"""Box 3: from text to audio."""
+"""Module 3: from text to audio."""
 
 from pathlib import Path
 
@@ -12,12 +12,14 @@ from fluent_speak.ui.comun import (
     criterion,
     installed_voice,
     load_results,
+    page_style,
     pick_measurement,
     remembered,
     verdict,
 )
 
-st.title("La voz · de texto a audio")
+page_style()
+st.title("Síntesis de voz · de texto a audio")
 st.caption(
     "Trece voces: todas las publicadas en es-AR, es-UY y es-ES por los dos motores que "
     "las tienen. Nada clonado."

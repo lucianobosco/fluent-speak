@@ -1,4 +1,4 @@
-"""Box 2: it takes audio and gives back text.
+"""Module 2: it takes audio and gives back text.
 
 No hardware and no conversation state. The only thing it keeps are diagnostic
 counters, which do not change what it returns.

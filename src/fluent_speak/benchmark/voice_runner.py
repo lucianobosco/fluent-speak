@@ -1,7 +1,7 @@
-"""Benchmark for box 3.
+"""Benchmark for module 3.
 
 The quality of a voice cannot be measured on its own, but its **intelligibility**
-can: a known text is synthesized, transcribed back with box 2, and the WER is
+can: a known text is synthesized, transcribed back with module 2, and the WER is
 measured against the original. If the transcriber cannot understand the voice, a
 person is not going to understand it well either.
 
@@ -119,7 +119,7 @@ def run_voice(
 
     Args:
         config: Engine and voice to measure.
-        transcriber: Box 2, already built, acting as the ear.
+        transcriber: Module 2, already built, acting as the ear.
         phrases: What to say. The ones in this module by default.
         samples_dir: Where to drop an audio sample so it can be listened to.
     """
@@ -241,5 +241,5 @@ def load(path: str | Path) -> list[VoiceResult]:
 
 
 def default_transcriber() -> Transcriber:
-    """Box 2 with the chosen configuration, acting as the benchmark's ear."""
+    """Module 2 with the chosen configuration, acting as the benchmark's ear."""
     return Transcriber(TranscriberConfig.load("config/transcriber.toml"))

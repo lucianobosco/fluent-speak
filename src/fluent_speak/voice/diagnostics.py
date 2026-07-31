@@ -1,4 +1,4 @@
-"""Diagnostics for box 3: what it synthesised, how long it took and what failed."""
+"""Diagnostics for module 3: what it synthesised, how long it took and what failed."""
 
 from __future__ import annotations
 

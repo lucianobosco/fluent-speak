@@ -1,4 +1,4 @@
-"""Box 2: audio to text.
+"""Module 2: audio to text.
 
 from fluent_speak.transcriber import Transcriber, TranscriberConfig
 

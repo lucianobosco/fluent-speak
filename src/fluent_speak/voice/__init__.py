@@ -1,4 +1,4 @@
-"""Box 3: text to audio.
+"""Module 3: text to audio.
 
 from fluent_speak.voice import Voice, VoiceConfig
 

@@ -1,4 +1,4 @@
-"""Box 4: the one that reasons."""
+"""Module 4: the one that reasons."""
 
 import pandas as pd
 import streamlit as st
@@ -10,12 +10,14 @@ from fluent_speak.ui.comun import (
     criterion,
     installed_brain,
     load_results,
+    page_style,
     pick_measurement,
     remembered,
     verdict,
 )
 
-st.title("El cerebro · el que razona")
+page_style()
+st.title("Razonamiento · de texto a texto")
 st.caption(
     "Diecisiete modelos, dieciséis turnos cada uno. Y no se les habla en texto limpio: "
     "se les dice cada frase con la voz y se transcribe de vuelta, con los errores que "

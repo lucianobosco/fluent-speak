@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-`fluent-speak` — a voice-driven programming assistant, Python 3.11+, built as **four independent boxes** rather than as layers. See `PLAN.md` for the design and `RESULTS.md` for the measurements behind every model choice.
+`fluent-speak` — a voice-driven programming assistant, Python 3.11+, built as **four independent modules** rather than as layers. See `PLAN.md` for the design and `RESULTS.md` for the measurements behind every model choice.
 
 An earlier version of this repo was a hexagonal / ports-and-adapters application (`domain/`, `application/`, `infrastructure/`, `adapters/`, `kernel/`, `shared/`). **That tree was removed.** If you find those directories on disk they are empty leftovers with stale `__pycache__`; git has none of them. Do not restore that structure or write code against it.
 
@@ -22,9 +22,9 @@ make up                    # everything + the UI on http://localhost:8501
 make down / logs / shell
 
 make data                  # OpenSLR SLR61 samples with transcripts (~530 MB)
-make bench                 # box 2, every transcriber combination
-make bench-voice           # box 3, every voice engine
-make modelos && make bench-brain   # box 4, pulls the Ollama models first
+make bench                 # module 2, every transcriber combination
+make bench-voice           # module 3, every voice engine
+make modelos && make bench-brain   # module 4, pulls the Ollama models first
 make save                  # version the last benchmark into benchmarks/
 make winner                # apply the decision rule to what is already measured
 
@@ -40,36 +40,36 @@ ruff check src/ tests/ && ruff format src/ tests/
 
 ## Architecture
 
-Four boxes. None of them knows the others exist; each has its own config, its own diagnostics and its own tests.
+Four modules. None of them knows the others exist; each has its own config, its own diagnostics and its own tests.
 
 ```
-transcriber/   box 2 — audio in, text out, no state, no hardware
-voice/         box 3 — text in, audio out
-brain/         box 4 — text in, text out, with memory
-                        (box 1, the recorder, is not built yet)
+transcriber/   module 2 — audio in, text out, no state, no hardware
+voice/         module 3 — text in, audio out
+brain/         module 4 — text in, text out, with memory
+                        (module 1, the recorder, is not built yet)
 
-benchmark/     measures the three built boxes and picks a winner by rule
-simulator.py   two brains talking to each other THROUGH boxes 2 and 3
+benchmark/     measures the three built modules and picks a winner by rule
+simulator.py   two brains talking to each other THROUGH modules 2 and 3
 channel.py     Redis: the UI requests, the simulator runs, turns stream back
 cli.py         typer entry point (bench, bench-voice, bench-brain,
                simulate, simulate-serve, winner, ui)
-ui/            Streamlit: portada + one page per box + the simulator
+ui/            Streamlit: portada + one page per module + the simulator
 config/        transcriber.toml, voice.toml, brain.toml
 ```
 
-Every box has the same shape, and a new one should copy it:
+Every module has the same shape, and a new one should copy it:
 
 - `Engine(Protocol)` — the third-party thing behind a protocol, so tests run with a double.
 - `build(config)` — the only place a concrete engine class is named.
 - `XxxConfig` with `from_dict` / `load(path)`, unknown keys logged and ignored, env vars winning over the file.
-- `Xxx` — the box itself, taking `engine` by constructor injection.
+- `Xxx` — the module itself, taking `engine` by constructor injection.
 - `diagnostics.py` — counters and the last N attempts, bounded, in memory.
 
 Third-party imports happen **inside** methods or a lazy `_get_*()`, never at module scope. The whole suite runs with no torch, no GPU, no models and no network, and that is what keeps it fast; an adapter that imports its SDK at import time breaks it for everyone.
 
 ### The simulator
 
-`simulate()` alternates two `Brain`s. What travels between them is **what the other one understood** (`turn.understood`), not what was said: the reply is synthesised by box 3 and transcribed back by box 2, so transcription error accumulates along the conversation. That line — `heard = turn.understood` — is the whole point of the exercise. Do not "fix" it to pass `said`.
+`simulate()` alternates two `Brain`s. What travels between them is **what the other one understood** (`turn.understood`), not what was said: the reply is synthesised by module 3 and transcribed back by module 2, so transcription error accumulates along the conversation. That line — `heard = turn.understood` — is the whole point of the exercise. Do not "fix" it to pass `said`.
 
 The UI never runs a conversation. It pushes a job onto Redis (`Channel.request`) and the `simulate-serve` worker in the `simulador` container picks it up with a blocking `blpop`. Turns are published one by one as they happen, so the page can show them live.
 
@@ -99,7 +99,7 @@ These four were all real bugs. They look like details and they are not:
 ### Benchmarks
 
 - **Do not prime the transcriber with the phrases being measured.** Passing the test vocabulary as `initial_prompt` inflates every voice and compresses the differences between them. `RESULTS.md` reports both the primed and unprimed numbers for exactly this reason.
-- Box 4's latency metric is **time to first complete sentence**, not first token: box 3 cannot start speaking until there is a full stop.
+- Module 4's latency metric is **time to first complete sentence**, not first token: module 3 cannot start speaking until there is a full stop.
 - VRAM has to be read from `/api/ps` **filtered by model name** (normalising `:latest`), with models unloaded between measurements. Summing everything loaded attributes the whole GPU to whichever model is being measured.
 - Ollama's `"think": false` does **not** disable reasoning — it stops separating it, and the monologue lands in the reply. Omitting the field routes it to `message.thinking` instead.
 - piper ignores `speed` unless it is passed as `SynthesisConfig(length_scale=1/speed)`.
@@ -110,8 +110,8 @@ These four were all real bugs. They look like details and they are not:
 
 ## Known state
 
-- **Box 1, the recorder, does not exist.** Everything downstream is fed from files or from the simulator.
-- **The chosen models**: `large-v3-turbo` (box 2), `edge` + `es-AR-TomasNeural` (box 3), `llama3.1:8b` (box 4). Each won on measurements recorded in `RESULTS.md` and `benchmarks/`.
+- **Module 1, the recorder, does not exist.** Everything downstream is fed from files or from the simulator.
+- **The chosen models**: `large-v3-turbo` (module 2), `edge` + `es-AR-TomasNeural` (module 3), `llama3.1:8b` (module 4). Each won on measurements recorded in `RESULTS.md` and `benchmarks/`.
 - **The simulator's profiles do not do their job yet.** *El que quiere cerrar* closes subtopics instead of forcing the decision, and with a single idea on the table "descarten sin piedad" pushes the other one to invent proposals to reject. Both observed across two runs.
 - **Transcripts are written when the conversation ends, not as it goes.** A finished conversation only lives in Redis under a 24 h TTL, so anything not archived before then is gone.
-- **Proper nouns are box 2's blind spot**: "Stripe" became "Constraip", "Contraip" and "Contraib" across four turns, and both agents carried on discussing the invented provider. WER stays low because it is one word among many — which is exactly why WER alone does not tell you the conversation broke.
+- **Proper nouns are module 2's blind spot**: "Stripe" became "Constraip", "Contraip" and "Contraib" across four turns, and both agents carried on discussing the invented provider. WER stays low because it is one word among many — which is exactly why WER alone does not tell you the conversation broke.

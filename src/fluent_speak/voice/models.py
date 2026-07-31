@@ -1,4 +1,4 @@
-"""What box 3 returns."""
+"""What module 3 returns."""
 
 from __future__ import annotations
 

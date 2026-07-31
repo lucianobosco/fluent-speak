@@ -1,4 +1,4 @@
-"""Box 4: it takes text and gives back text.
+"""Module 4: it takes text and gives back text.
 
 It is the only one of the three with state: it remembers what was said before.
 That history belongs to it and is not shared, which is what makes it possible to
@@ -73,7 +73,7 @@ class Brain:
         """Releases whole sentences as it writes them, so speaking can start early.
 
         This is the form that matters in a conversation: the first sentence
-        comes out long before the last one, and box 3 can get going with it.
+        comes out long before the last one, and module 3 can get going with it.
         """
         if not text.strip():
             return

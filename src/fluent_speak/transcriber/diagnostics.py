@@ -1,6 +1,6 @@
 """Transcriber diagnostics: what it did, how long it took and what it dropped.
 
-Without this the box is opaque: there is no telling whether it is slow because
+Without this the module is opaque: there is no telling whether it is slow because
 the model is loading, because the audio is long, or because garbage is coming
 in. It lives inside the module so that whoever uses it does not have to set up
 their own bookkeeping.

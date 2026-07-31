@@ -1,12 +1,12 @@
-"""Two actors talking to each other through boxes 2, 3 and 4.
+"""Two actors talking to each other through modules 2, 3 and 4.
 
-Box 1 is not needed here, and neither is a microphone: the audio one actor
+Module 1 is not needed here, and neither is a microphone: the audio one actor
 produces goes straight into the other one's ear. That makes the whole thing
 reproducible and runnable inside Docker, and turns it into the test bench for
 the complete loop.
 
 What is measured here is not the quality of the conversation, but two things no
-single box can see on its own:
+single module can see on its own:
 
 - **How long a full turn takes**, listening plus thinking plus speaking. It is
   the number that decides whether the conversation feels alive.
@@ -33,7 +33,7 @@ from fluent_speak.channel import Channel
 from fluent_speak.transcriber import Transcriber
 from fluent_speak.voice import Voice, VoiceConfig
 
-# The framing for the actors. It is different from the box 4 prompt, which is
+# The framing for the actors. It is different from the module 4 prompt, which is
 # written for an assistant: here there is no assistant and no request, there are
 # two people chatting about a topic somebody from outside proposed to them.
 #
@@ -223,7 +223,7 @@ async def simulate(
     Args:
         a: Who starts.
         b: Who answers.
-        ear: Box 2, shared. It acts as the ear for both of them: it is the same
+        ear: Module 2, shared. It acts as the ear for both of them: it is the same
             transcriber that would be listening in real life.
         opening: What the first one is told in order to get going.
         turns: How many turns in total, counting both actors. Zero or less means
@@ -400,7 +400,7 @@ def _repetition(dichos: list[str], window: int = 6) -> float:
 
 
 def default_ear() -> Transcriber:
-    """Box 2 with its chosen configuration, shared by both actors."""
+    """Module 2 with its chosen configuration, shared by both actors."""
     from fluent_speak.transcriber import TranscriberConfig
 
     return Transcriber(TranscriberConfig.load("config/transcriber.toml"))

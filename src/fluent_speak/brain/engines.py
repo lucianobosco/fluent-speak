@@ -3,9 +3,9 @@
 Today there is only one, Ollama over HTTP. The protocol exists anyway because it
 is what lets the tests stub it out —they run with no GPU and no network— and
 because adding a cloud backend later means writing another class, not touching
-the box.
+the module.
 
-They all deliver the reply in chunks. That is not a luxury: box 3 can start
+They all deliver the reply in chunks. That is not a luxury: module 3 can start
 speaking as soon as there is one complete sentence, so waiting for the whole
 reply would double the latency you actually notice.
 """

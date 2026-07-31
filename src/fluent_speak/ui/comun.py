@@ -117,10 +117,40 @@ def installed_brain() -> Installed:
     return Installed(c.model, f"{c.engine}, recuerda {c.history_turns} turnos")
 
 
+def page_style() -> None:
+    """The look every measurement page shares.
+
+    It lives here and not copied into each one so that the three benchmarks and
+    the simulator read as the same application: same title size, same rules under
+    the headings, same restraint with the space at the top.
+    """
+    st.markdown(
+        """
+        <style>
+          [data-testid="stMainBlockContainer"] h1 {
+            font-size: 1.9rem; margin-bottom: .2rem;
+          }
+          [data-testid="stMainBlockContainer"] h1 a,
+          [data-testid="stMainBlockContainer"] h2 a,
+          [data-testid="stMainBlockContainer"] h3 a { display: none; }
+          /* Section headings with a rule under them, like the simulator's panels */
+          [data-testid="stMainBlockContainer"] h3 {
+            font-size: 1.05rem; margin: 2rem 0 .2rem;
+            border-bottom: 1px solid #ffffff1f; padding-bottom: .5rem;
+          }
+          /* The threshold expanders are secondary: they should not shout louder
+             than the verdict they sit next to */
+          [data-testid="stExpander"] summary p { font-size: .82rem; opacity: .75; }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
 def verdict(regla: str | None, reason: str, puesto: Installed, porque: str = "") -> None:
     """Always show both things: what the rule picks and what is installed.
 
-    Keeping them apart is deliberate. In two of the three boxes the rule was
+    Keeping them apart is deliberate. In two of the three modules the rule was
     knowingly disobeyed, and hiding that behind a green trophy would make the
     screen say the opposite of what the project argues.
     """

@@ -1,4 +1,4 @@
-"""Transcriber configuration. Its own, so the box can be used standalone."""
+"""Transcriber configuration. Its own, so the module can be used standalone."""
 
 from __future__ import annotations
 

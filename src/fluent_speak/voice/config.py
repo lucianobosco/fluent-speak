@@ -1,4 +1,4 @@
-"""Configuration for box 3. Its own, so the box can be used on its own too."""
+"""Configuration for module 3. Its own, so the module can be used on its own too."""
 
 from __future__ import annotations
 

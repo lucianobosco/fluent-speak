@@ -188,7 +188,7 @@ st.markdown(
          requested height; capping only the inner one left the panel stretched
          to 2000px around a thread of 589. */
       [data-testid="stLayoutWrapper"]:has(> .st-key-hilo) {
-        max-height: calc(100vh - 17rem);
+        max-height: calc(100vh - 20rem);
         min-height: 22rem;
       }
 

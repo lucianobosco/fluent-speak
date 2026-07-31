@@ -1,4 +1,4 @@
-"""What goes into and what comes out of box 4."""
+"""What goes into and what comes out of module 4."""
 
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ class Reply:
         text: The whole reply.
         first_token_s: How long the first chunk took to arrive.
         first_sentence_s: How long it took until there was one **complete
-            sentence**. This is the number that matters: box 3 can start
+            sentence**. This is the number that matters: module 3 can start
             speaking as soon as there is a full stop, so the first token is
             worth nothing on its own.
         elapsed_s: Total time until the whole reply is in.

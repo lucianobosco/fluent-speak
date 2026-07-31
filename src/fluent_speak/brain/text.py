@@ -1,7 +1,7 @@
 """Cutting into sentences and checking that what was said can be pronounced.
 
-This lives in box 4 and not in the benchmark harness because both things are
-part of the contract with box 3: it is handed whole sentences, and they have to
+This lives in module 4 and not in the benchmark harness because both things are
+part of the contract with module 3: it is handed whole sentences, and they have to
 be sentences a voice engine knows how to read out loud.
 """
 

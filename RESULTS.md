@@ -71,7 +71,7 @@ de 0,1 s a 0,8 s.
 Medido el 2026-07-31. **Todas** las voces publicadas en los tres locales de
 acento cercano —es-AR, es-UY y es-ES— con los dos motores que las tienen. Nada
 clonado. Ocho frases: cinco con vocabulario técnico y tres preguntas.
-Sintetizadas y transcritas de vuelta con la caja 2 (`large-v3-turbo`) para medir
+Sintetizadas y transcritas de vuelta con el módulo 2 (`large-v3-turbo`) para medir
 inteligibilidad. Reproducible con `make bench-voice`.
 
 | Motor | Voz | WER de vuelta | Inglés | Se le pierde | Primer audio | Veces tiempo real |
@@ -160,7 +160,7 @@ que es tiempo de red y no una propiedad de la voz.
 ## El WER de vuelta, y qué no mide
 
 La calidad de una voz no tiene métrica objetiva, pero la inteligibilidad sí: se
-sintetiza una frase conocida, se transcribe con la caja 2 y se compara. Si el
+sintetiza una frase conocida, se transcribe con el módulo 2 y se compara. Si el
 transcriptor no la entiende, una persona tampoco va a entenderla bien.
 
 Lo que **no** mide es si suena natural, ni si levanta la entonación al preguntar.
@@ -209,8 +209,8 @@ Medido el 2026-07-31 sobre una RTX A5000 Laptop de 16 GB, con Ollama.
 **Diecisiete modelos**, dieciséis turnos cada uno. Reproducible con
 `make bench-brain`.
 
-La entrada no es texto limpio: las dieciséis frases se dijeron con la caja 3 y
-se transcribieron con la caja 2, y al modelo le llega lo que salió de ahí. Es lo
+La entrada no es texto limpio: las dieciséis frases se dijeron con el módulo 3 y
+se transcribieron con el módulo 2, y al modelo le llega lo que salió de ahí. Es lo
 que va a recibir de verdad.
 
 | Modelo | Primera frase | Peor caso | Disciplina | WER decible | Tokens/s | VRAM |
@@ -240,7 +240,7 @@ nada por debajo de 13 GB. Ninguno entra en 16 GB con el transcriptor al lado.
 ## Qué mide cada columna
 
 **Primera frase**: cuándo se puede empezar a hablar. No el primer token — la
-caja 3 necesita una frase entera para sintetizar, así que un modelo que suelta
+módulo 3 necesita una frase entera para sintetizar, así que un modelo que suelta
 palabras sueltas durante dos segundos no ha empezado a contestar. Mediana, para
 que un turno lento aislado no tiña el número, y peor caso al lado.
 
@@ -249,8 +249,8 @@ cual. Se cae por markdown, viñetas, bloques de código, emojis, irse al inglés
 pasarse de tres frases. Una respuesta correcta con viñetas es inservible dicha
 en voz alta.
 
-**WER decible**: la respuesta sintetizada con la caja 3 y transcrita de vuelta
-con la caja 2. Caza al modelo que contesta con identificadores en código o URLs,
+**WER decible**: la respuesta sintetizada con el módulo 3 y transcrita de vuelta
+con el módulo 2. Caza al modelo que contesta con identificadores en código o URLs,
 que se leen fatal aunque el contenido esté bien.
 
 ## Lo elegido
@@ -307,7 +307,7 @@ castellano. Ninguno de los dos aporta nada aquí.
 
 Aya empata con gemma3:4b en todo (0,75 s, 88%, 0,3%) y ocupa el doble de VRAM.
 OpenEuroLLM-Spanish tarda 5,05 s en tener la primera frase y da 4 tokens por
-segundo, lo cual lo descarta solo. Tiene sentido: el problema de esta caja no es
+segundo, lo cual lo descarta solo. Tiene sentido: el problema de este módulo no es
 saber castellano —todos lo saben— sino contestar corto, rápido y sin markdown.
 
 ## Lo que se descartó por formato
