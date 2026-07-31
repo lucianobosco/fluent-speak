@@ -18,7 +18,11 @@ import streamlit as st
 
 from fluent_speak.adapters.streamlit_components.volume_meter import render_volume_meter
 from fluent_speak.application.providers import Providers
-from fluent_speak.application.voice_turn import DEFAULT_SYSTEM_PROMPT, run_voice_turn
+from fluent_speak.application.voice_turn import (
+    DEFAULT_SYSTEM_PROMPT,
+    VoiceTurn,
+    run_voice_turn,
+)
 from fluent_speak.domain.model.conversation import Conversation, ConversationStatus
 from fluent_speak.domain.service.conversation_service import ConversationService
 from fluent_speak.kernel.settings import Settings, load_settings
@@ -34,6 +38,14 @@ STATUS_ICONS = {
 }
 
 _service = ConversationService()
+
+
+def _message_key(message) -> str:
+    """Clave estable de un mensaje, para colgarle su audio.
+
+    El índice en la lista no sirve: truncar el historial los desplaza.
+    """
+    return message.timestamp.isoformat()
 
 
 def _index_of(options: list[str], value: str, fallback: int = 0) -> int:
@@ -54,7 +66,8 @@ def get_conversation() -> Conversation:
 def reset_conversation() -> None:
     """Descarta la conversación actual y empieza una nueva."""
     st.session_state.conversation = _service.create_conversation(DEFAULT_SYSTEM_PROMPT)
-    st.session_state.pop("last_audio", None)
+    st.session_state.pop("audio_por_mensaje", None)
+    st.session_state.pop("ultimo_audio_key", None)
     st.session_state.pop("last_audio_digest", None)
 
 
@@ -150,77 +163,75 @@ def render_sidebar(defaults: Settings) -> Settings:
         return Settings(llm=llm, stt=stt, tts=tts, vad=vad, keyboard=defaults.keyboard)
 
 
-# ─── Panel principal: Historial de conversación ──────────────────────
+# ─── Barra de controles (arriba, compacta) ──────────────────────────
+
+
+def render_controls(conversation: Conversation) -> bytes | None:
+    """Barra estrecha con el grabador, el nivel de entrada y el estado.
+
+    Todo cabe en una fila para que el protagonista sea la conversación.
+
+    Returns:
+        Los bytes del audio grabado cuando hay uno nuevo, None en caso contrario.
+    """
+    audio_bytes: bytes | None = None
+
+    with st.container(border=True):
+        grabador, medidor, estado = st.columns([4, 3, 2], vertical_alignment="center")
+
+        with grabador:
+            recording = st.audio_input(
+                "Grabación de voz",
+                label_visibility="collapsed",
+                help="Pulsá el micrófono, hablá y pulsá parar. Se envía al parar.",
+            )
+            if recording is not None:
+                audio_bytes = recording.getvalue()
+
+        with medidor:
+            render_volume_meter("mic")
+
+        with estado:
+            st.caption(f"{STATUS_ICONS[conversation.status]} {conversation.status.value}")
+            if st.button("Nueva", help="Empezar una conversación nueva"):
+                reset_conversation()
+                st.rerun()
+
+    return audio_bytes
+
+
+# ─── Panel principal: la conversación ────────────────────────────────
 
 
 def render_conversation(conversation: Conversation) -> None:
-    """Renderiza el historial de conversación en el panel principal."""
-    st.header(f"💬 Conversación — {conversation.id}")
+    """Renderiza la conversación como contenido principal.
 
+    Cada respuesta del asistente lleva su propio reproductor; la más reciente
+    se reproduce sola.
+    """
     visible = [m for m in conversation.messages if m.role != "system"]
     if not visible:
-        st.info("Presiona el botón de grabación para iniciar la conversación.")
+        st.info(
+            "Grabá tu primer mensaje con el micrófono de arriba. "
+            "El mensaje se envía cuando parás la grabación."
+        )
         return
+
+    audios = st.session_state.get("audio_por_mensaje", {})
+    ultimo = st.session_state.get("ultimo_audio_key")
 
     for msg in visible:
         with st.chat_message(msg.role):
             st.markdown(msg.content)
 
-
-# ─── Panel de control de grabación ──────────────────────────────────
-
-
-def render_recording_control(conversation: Conversation) -> bytes | None:
-    """Renderiza el control de grabación.
-
-    Returns:
-        Los bytes del audio grabado cuando hay uno nuevo, None en caso contrario.
-    """
-    _, col2, _ = st.columns([1, 2, 1])
-
-    audio_bytes: bytes | None = None
-    icon = STATUS_ICONS[conversation.status]
-
-    with col2:
-        st.markdown(
-            f"""
-            <div style='text-align: center; margin-top: 20px;'>
-                <h3>{icon} Estado: {conversation.status.value.upper()}</h3>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-
-        if not conversation.is_active:
-            if st.button("🎙️ Iniciar conversación", type="primary", use_container_width=True):
-                conversation.start()
-                st.rerun()
-        else:
-            if st.button("⏹️ Detener conversación", type="secondary", use_container_width=True):
-                conversation.stop()
-                st.rerun()
-
-        if conversation.is_active:
-            st.info(
-                "Grabá tu mensaje con el botón de abajo: pulsá el micrófono, hablá y "
-                "pulsá parar. **El mensaje se envía al parar la grabación.**"
-            )
-
-            recording = st.audio_input("🔴 Grabación de voz — pulsá para grabar")
-            if recording is not None:
-                audio_bytes = recording.getvalue()
-
-            # Solo indica el nivel de entrada: corre en el navegador y no captura
-            # nada para la app. Va debajo del grabador para no confundirlo con él.
-            render_volume_meter("mic", label="Nivel del micrófono (solo indicador)")
-
-    with st.expander("📊 Info"):
-        st.write(f"**Mensajes:** {conversation.message_count}")
-        last_user = conversation.last_user_message
-        if last_user:
-            st.write(f"**Último mensaje tuyo:** {last_user.content[:80]}")
-
-    return audio_bytes
+            audio = audios.get(_message_key(msg))
+            if audio is not None:
+                audio_format, audio_data = audio
+                st.audio(
+                    audio_data,
+                    format=f"audio/{audio_format}",
+                    autoplay=_message_key(msg) == ultimo,
+                )
 
 
 # ─── Pipeline STT → LLM → TTS ───────────────────────────────────────
@@ -230,14 +241,9 @@ async def run_turn(
     settings: Settings,
     conversation: Conversation,
     audio_bytes: bytes,
-) -> tuple[str, bytes] | None:
-    """Ejecuta un turno completo de conversación.
-
-    Returns:
-        (formato_audio, bytes_audio) de la respuesta sintetizada, o None si no hubo
-        texto que procesar.
-    """
-    turn = await run_voice_turn(
+) -> VoiceTurn | None:
+    """Ejecuta un turno completo de conversación."""
+    return await run_voice_turn(
         Providers.from_settings(settings),
         conversation,
         audio_bytes,
@@ -246,9 +252,6 @@ async def run_turn(
         model=settings.llm.model,
         voice=settings.tts.voice,
     )
-    if turn is None:
-        return None
-    return turn.synthesis.format, turn.synthesis.audio_data
 
 
 def process_audio(settings: Settings, conversation: Conversation, audio_bytes: bytes) -> None:
@@ -275,9 +278,14 @@ def process_audio(settings: Settings, conversation: Conversation, audio_bytes: b
         st.warning("⚠️ No se detectó texto en el audio grabado")
         return
 
-    audio_format, audio_data = result
-    if audio_data:
-        st.session_state.last_audio = (audio_format, audio_data)
+    # Colgar el audio del mensaje que acaba de añadirse, para su reproductor
+    if result.synthesis.audio_data and conversation.messages:
+        key = _message_key(conversation.messages[-1])
+        st.session_state.setdefault("audio_por_mensaje", {})[key] = (
+            result.synthesis.format,
+            result.synthesis.audio_data,
+        )
+        st.session_state.ultimo_audio_key = key
     st.rerun()
 
 
@@ -301,14 +309,8 @@ def main() -> None:
     settings = render_sidebar(st.session_state.defaults)
     conversation = get_conversation()
 
+    audio_bytes = render_controls(conversation)
     render_conversation(conversation)
-    audio_bytes = render_recording_control(conversation)
-
-    # Reproducir la última respuesta antes de procesar la siguiente
-    last_audio = st.session_state.get("last_audio")
-    if last_audio:
-        audio_format, audio_data = last_audio
-        st.audio(audio_data, format=f"audio/{audio_format}", autoplay=True)
 
     if audio_bytes:
         process_audio(settings, conversation, audio_bytes)
