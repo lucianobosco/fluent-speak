@@ -123,7 +123,7 @@ def test_starting_keeps_what_the_job_was_requested_with():
     c = _with()
     c.request({"opening": "hola", "turns": 0, "nudge": 10, "frase_final": "IDEA ELEGIDA"})
     ident = c.current()
-    c.start({"id": ident, "a": "Elena", "b": "Tomás", "turns": 0, "opening": "hola"})
+    c.start({"id": ident, "a": "Agente 1", "b": "Agente 2", "turns": 0, "opening": "hola"})
     state = c.state(ident)
     assert state["state"] == "running"
     assert state["nudge"] == 10 and state["frase_final"] == "IDEA ELEGIDA"

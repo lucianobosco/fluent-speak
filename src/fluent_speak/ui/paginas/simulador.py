@@ -21,12 +21,12 @@ CUSTOM_PROFILE = "Escribir el mío"
 # different temperaments converge anyway after a while; two incompatible goals
 # are what keep a long conversation going.
 PERSONA_A = (
-    "Te llamás Elena. Querés que nada salga a producción sin estar probado, y "
+    "Te llamás Agente 1. Querés que nada salga a producción sin estar probado, y "
     "cada vez que alguien propone ir rápido pedís una garantía concreta. "
     "No te conformás con un 'confiá en mí'."
 )
 PERSONA_B = (
-    "Te llamás Tomás. Querés cerrar esto hoy y te parece que probar de más es "
+    "Te llamás Agente 2. Querés cerrar esto hoy y te parece que probar de más es "
     "perder tiempo. Cada vez que te piden una garantía, ofrecés el atajo más "
     "corto que se te ocurra."
 )
@@ -476,11 +476,11 @@ with PANEL, st.container(border=True, key="panel-nueva"):
             icon="💡",
         )
         # One below the other: in a narrow column, two side by side are unreadable
-        persona_a = _profile_picker("Elena", st, "El que inventa ejemplos", PERSONA_A)
-        voz_a = st.text_input("Voz de Elena", "es-AR-ElenaNeural")
+        persona_a = _profile_picker("Agente 1", st, "El que inventa ejemplos", PERSONA_A)
+        voz_a = st.text_input("Voz de Agente 1", "es-AR-ElenaNeural")
         st.divider()
-        persona_b = _profile_picker("Tomás", st, "El que quiere cerrar", PERSONA_B)
-        voz_b = st.text_input("Voz de Tomás", "es-AR-TomasNeural")
+        persona_b = _profile_picker("Agente 2", st, "El que quiere cerrar", PERSONA_B)
+        voz_b = st.text_input("Voz de Agente 2", "es-AR-TomasNeural")
         st.divider()
         nudge = st.number_input(
             "Empujón cada N turnos",
@@ -834,14 +834,14 @@ def _turn_bubble(turn, audio, state, mudo: bool = False) -> None:
     lands on the left, with an avatar and a good deal of padding, and twenty of
     those made the thread enormous.
     """
-    is_first = turn.actor == state.get("a", "Elena")
+    is_first = turn.actor == state.get("a", "Agente 1")
     side = "a" if is_first else "b"
 
     if not turn.said.strip():
         st.warning(f"{turn.actor} no contestó nada. La conversación se corta acá.")
         return
 
-    other = "Tomás" if is_first else "Elena"
+    other = "Agente 2" if is_first else "Agente 1"
     if turn.wer > 0:
         heard = (
             f"{other} oyó: {_diff_html(turn.said, turn.understood)} · se perdió el {turn.wer:.1%}"
