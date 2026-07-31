@@ -6,6 +6,8 @@ publishing the turns. Here they are only read.
 """
 
 import base64
+import html
+import re
 
 import pandas as pd
 import streamlit as st
@@ -128,6 +130,43 @@ st.markdown(
          centring; aligning only the button leaves the text in the middle. */
       [class*="st-key-go-"] button > div,
       [class*="st-key-go-"] button > div > span { justify-content: flex-start; }
+      /* The thread, WhatsApp-style: each speaker on their own side, tight
+         bubbles, and the metadata small enough not to compete with what was
+         said. */
+      .fs-row { display: flex; margin: .12rem 0; }
+      /* Turn zero: neither of the two said it, so it is neither left nor right */
+      .fs-open {
+        margin: 0 auto .8rem; max-width: 88%; text-align: center;
+        background: #ffffff0d; border: 1px solid #ffffff1a; border-radius: .6rem;
+        padding: .5rem .8rem; font-size: .85rem; line-height: 1.35; white-space: pre-wrap;
+      }
+      .fs-open-tag {
+        font-size: .68rem; text-transform: uppercase; letter-spacing: .04em;
+        opacity: .45; margin-bottom: .25rem;
+      }
+      /* The per-turn expander is a detail, not a section: it gets no more room
+         than the bubble it hangs off. */
+      .fs-row + div [data-testid="stExpander"] { margin: -.1rem 0 .35rem; }
+      [data-testid="stExpander"] summary p { font-size: .74rem; opacity: .55; }
+      .fs-a { justify-content: flex-start; }
+      .fs-b { justify-content: flex-end; }
+      .fs-bubble {
+        max-width: 78%;
+        padding: .45rem .7rem .4rem;
+        border-radius: .85rem;
+        background: #23272f;
+        font-size: .89rem;
+        line-height: 1.38;
+      }
+      .fs-a .fs-bubble { border-top-left-radius: .2rem; }
+      .fs-b .fs-bubble { background: #1e3a32; border-top-right-radius: .2rem; }
+      .fs-meta { font-size: .7rem; opacity: .5; margin-bottom: .1rem; }
+      .fs-heard {
+        font-size: .7rem; opacity: .5; margin-top: .35rem;
+        border-top: 1px solid #ffffff14; padding-top: .25rem;
+      }
+      .fs-heard s { opacity: .7; }
+
       .st-key-panel-lista [data-testid="stCaptionContainer"] { text-align: center; }
       .st-key-panel-lista [data-testid="stColumn"]:first-child
         [data-testid="stCaptionContainer"] { text-align: left; }
@@ -498,15 +537,20 @@ def _paint() -> None:
     else:
         st.caption(mark, unsafe_allow_html=True)
 
-    if opening_text := state.get("opening"):
-        st.chat_message("user", avatar="🧑").write(opening_text)
-
     # The player is always there. With automatic playback it chains the turns on
     # its own; without it, it stays on the last one and waits for you to press
     # play — but the control does not disappear, which was confusing.
     _chained_player(seen, audios, auto=continuous)
 
     with st.container(height=680, border=True):
+        # The opening goes inside the thread, at the top: it is turn zero, and
+        # reading the conversation without it you cannot tell where it came from
+        if opening_text := state.get("opening"):
+            st.markdown(
+                '<div class="fs-open"><div class="fs-open-tag">Tu frase de apertura</div>'
+                f"{html.escape(opening_text)}</div>",
+                unsafe_allow_html=True,
+            )
         for turn in seen:
             _turn_bubble(turn, audios.get(turn.number), state, mudo=continuous)
 
@@ -575,41 +619,62 @@ def _chained_player(seen: list, audios: dict, auto: bool = True) -> None:
     st.audio(blob, format=f"audio/{audio_format}", autoplay=True)
 
 
+def _diff_html(said: str, heard: str) -> str:
+    """`word_diff` speaks markdown; inside a bubble of raw HTML it has to be HTML."""
+    safe = html.escape(word_diff(said, heard))
+    safe = re.sub(r"~~(.+?)~~", r"<s>\1</s>", safe)
+    return re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", safe)
+
+
 def _turn_bubble(turn, audio, state, mudo: bool = False) -> None:
+    """One turn as a chat bubble, the two speakers on opposite sides.
+
+    Written as HTML rather than with `st.chat_message`: that one always lands on
+    the left with its avatar and a good chunk of padding, and twenty of them made
+    the thread enormous. What used to be a per-turn bar chart of think/speak/hear
+    is gone — the same numbers are in the line above the thread and in the table,
+    and folded into every turn they were what made it unreadable.
+    """
     is_first = turn.actor == state.get("a", "Ana")
-    with st.chat_message("assistant", avatar="🅰️" if is_first else "🅱️"):
-        cabecera, tiempo = st.columns([4, 1])
-        cabecera.markdown(f"**{turn.actor}** · turno {turn.number}")
-        tiempo.caption(f"{turn.total_s:.1f}s")
+    side = "a" if is_first else "b"
 
-        if not turn.said.strip():
-            st.warning("No contestó nada. La conversación se corta acá.")
-            return
+    if not turn.said.strip():
+        st.warning(f"{turn.actor} no contestó nada. La conversación se corta acá.")
+        return
 
-        st.write(turn.said)
-        # With "escuchar seguido" the audio is handled by the player above;
-        # twenty players redrawing themselves every two seconds add nothing
-        if audio and not mudo:
-            st.audio(audio[0], format=f"audio/{audio[1]}")
+    st.markdown(
+        f'<div class="fs-row fs-{side}">'
+        f'<div class="fs-bubble">'
+        f'<div class="fs-meta">{html.escape(turn.actor)} · {turn.number} · '
+        f"{turn.total_s:.1f}s</div>"
+        f"<div>{html.escape(turn.said)}</div>"
+        f"</div></div>",
+        unsafe_allow_html=True,
+    )
 
-        other = "Beto" if is_first else "Ana"
+    # Whether it arrived whole travels with the timings, folded away: it is the
+    # detail of the turn, and out in the open it doubled the height of every one
+    other = "Beto" if is_first else "Ana"
+    with st.expander("Cuánto tardó cada parte"):
+        st.bar_chart(
+            pd.DataFrame({"segundos": [turn.think_s, turn.speak_s, turn.listen_s]}),
+            y="segundos",
+            horizontal=True,
+        )
         if turn.wer > 0:
-            st.caption(f"{other} oyó: {word_diff(turn.said, turn.understood)}")
-            st.caption(f"se perdió el {turn.wer:.1%}")
+            st.markdown(
+                f'<div class="fs-heard">{other} oyó: '
+                f"{_diff_html(turn.said, turn.understood)} · "
+                f"se perdió el {turn.wer:.1%}</div>",
+                unsafe_allow_html=True,
+            )
         else:
             st.caption(f"{other} lo oyó entero, sin perder nada.")
 
-        with st.expander("Cuánto tardó cada parte"):
-            st.bar_chart(
-                pd.DataFrame(
-                    {
-                        "segundos": [turn.think_s, turn.speak_s, turn.listen_s],
-                    },
-                    index=["pensar", "hablar", "escuchar"],
-                ),
-                horizontal=True,
-            )
-            st.caption(f"Le llegó: _{turn.heard}_")
+    # With automatic playback the audio is handled by the player above the
+    # thread; twenty players redrawing themselves every second add nothing
+    if audio and not mudo:
+        st.audio(audio[0], format=f"audio/{audio[1]}")
 
 
 # The auto-refresh turns itself off when there is nothing left to wait for:
