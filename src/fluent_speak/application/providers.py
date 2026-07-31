@@ -61,6 +61,7 @@ def build_stt(settings: Settings) -> SpeechToTextProvider:
                 device=cfg.device,
                 compute_type=cfg.compute_type,
                 language=cfg.language,
+                initial_prompt=cfg.initial_prompt,
             )
         )
 
@@ -111,6 +112,26 @@ def build_vad(settings: Settings) -> VoiceActivityDetector:
         )
 
     raise ValueError(f"Proveedor VAD no soportado: {cfg.provider}")
+
+
+def build_speaker_verifier(settings: Settings):
+    """Crea el verificador de locutor, o None si está desactivado."""
+    cfg = settings.speaker
+    if not cfg.enabled:
+        return None
+
+    from fluent_speak.infrastructure.speaker.resnet_speaker import (
+        ResNetSpeakerConfig,
+        ResNetSpeakerVerifier,
+    )
+
+    return ResNetSpeakerVerifier(
+        ResNetSpeakerConfig(
+            model_path=cfg.model_path,
+            reference_path=cfg.reference_path,
+            threshold=cfg.threshold,
+        )
+    )
 
 
 @dataclass

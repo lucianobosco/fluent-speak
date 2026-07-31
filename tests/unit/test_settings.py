@@ -105,5 +105,5 @@ def test_settings_path_falls_back_to_the_working_directory(tmp_path, monkeypatch
 def test_to_dict_round_trips_sections():
     data = Settings().to_dict()
 
-    assert set(data) == {"llm", "stt", "tts", "vad", "keyboard"}
+    assert set(data) == {"llm", "stt", "tts", "vad", "speaker", "keyboard"}
     assert data["keyboard"]["toggle_key"] == "f9"

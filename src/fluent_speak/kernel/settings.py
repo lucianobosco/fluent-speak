@@ -71,6 +71,7 @@ class STTSettings:
     language: str | None = "es"
     device: str = "auto"
     compute_type: str = "auto"
+    initial_prompt: str = ""  # vocabulario del dominio, orienta la transcripción
 
 
 @dataclass
@@ -89,6 +90,20 @@ class VADSettings:
 
 
 @dataclass
+class SpeakerSettings:
+    """Verificación de locutor: solo atender a la voz del dueño.
+
+    Sin esto, el ruido que el VAD toma por voz llega al STT y Whisper alucina
+    muletillas ("Gracias.", "Y ya está.") que se cuelan en la conversación.
+    """
+
+    enabled: bool = True
+    model_path: str = "/models/speaker/spk_resnet34.onnx"
+    reference_path: str = "/models/speaker/voz_referencia.npy"
+    threshold: float = 0.50
+
+
+@dataclass
 class KeyboardSettings:
     toggle_key: str = "f9"
 
@@ -101,6 +116,7 @@ class Settings:
     stt: STTSettings = field(default_factory=STTSettings)
     tts: TTSSettings = field(default_factory=TTSSettings)
     vad: VADSettings = field(default_factory=VADSettings)
+    speaker: SpeakerSettings = field(default_factory=SpeakerSettings)
     keyboard: KeyboardSettings = field(default_factory=KeyboardSettings)
 
     def to_dict(self) -> dict:
@@ -137,6 +153,7 @@ def load_settings(path: str | Path | None = None) -> Settings:
         stt=_build(STTSettings, raw.get("stt", {})),
         tts=_build(TTSSettings, raw.get("tts", {})),
         vad=_build(VADSettings, vad_raw),
+        speaker=_build(SpeakerSettings, raw.get("speaker", {})),
         keyboard=_build(KeyboardSettings, raw.get("keyboard", {})),
     )
 

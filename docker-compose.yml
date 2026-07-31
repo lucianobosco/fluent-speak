@@ -15,7 +15,7 @@ services:
       context: .
       args:
         # `mic` para la escucha continua, `gpu` para que Whisper use la tarjeta
-        EXTRAS: "cloud,mic,gpu"
+        EXTRAS: "cloud,mic,gpu,speaker"
         # Para poder leer el socket y la cookie de PulseAudio del host
         UID: "${UID:-1000}"
         GID: "${GID:-1000}"

@@ -6,10 +6,12 @@ host = "http://localhost:11434"   # Solo para ollama
 
 [stt]
 provider = "faster_whisper"
-model = "large-v3"        # "tiny", "base", "small", "medium", "large-v3"
+model = "large-v3-turbo"  # tiny, base, small, medium, large-v3, large-v3-turbo
 language = "es"
 device = "cuda"           # "auto", "cpu", "cuda". Con GPU, large-v3 es viable
 compute_type = "float16"  # float16 en GPU; en CPU usá int8
+# Vocabulario del dominio: sin esto "Python" acaba transcrito como "país"
+initial_prompt = "Charla técnica en español rioplatense con voseo (fijate, mirá, decime, andá, tenés, podés, querés, sabés, contame). Términos: Python, JavaScript, Docker, Kubernetes, Jira, SEEN, Library, ticket, backlog, sprint, pull request, deploy, bucket, BigQuery, logs, commit, merge, endpoint, staging, Sentry, Grafana."
 
 [tts]
 provider = "edge_tts"     # "edge_tts", "coqui_tts"
@@ -17,11 +19,19 @@ voice = "es-ES-AlvaroNeural"
 
 [vad]
 provider = "webrtcvad"
-silence_threshold_ms = 1500
+silence_threshold_ms = 1000   # ms de silencio antes de cerrar el turno (tu valor calibrado)
 sensitivity = 2           # 0 (leniente) a 3 (estricto)
 input_gain = 1.0          # Volumen del micrófono: 2.0 lo duplica, 0.5 lo baja
 # device_index = 4        # Micrófono a usar. Sin definir = el del sistema.
 #                         # `fluent-speak devices` lista los índices.
+
+[speaker]
+# Solo reacciona a tu voz. Sin esto, el ruido que el VAD toma por voz llega a
+# Whisper, que sobre ruido no calla: alucina muletillas ("Gracias.", "Y ya está.")
+enabled = true
+model_path = "/models/speaker/spk_resnet34.onnx"
+reference_path = "/models/speaker/voz_referencia.npy"
+threshold = 0.50         # Coseno mínimo. Más alto = más estricto
 
 [keyboard]
 toggle_key = "f9"

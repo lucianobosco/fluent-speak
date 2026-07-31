@@ -22,7 +22,7 @@ import threading
 from dataclasses import dataclass, field
 
 from fluent_speak.application.listen_session import run_listen_session
-from fluent_speak.application.providers import Providers, build_vad
+from fluent_speak.application.providers import Providers, build_speaker_verifier, build_vad
 from fluent_speak.application.voice_turn import VoiceTurn
 from fluent_speak.domain.model.conversation import Conversation
 from fluent_speak.domain.service.conversation_service import ConversationService
@@ -151,6 +151,7 @@ class MicSession:
 
         providers = providers or Providers.from_settings(settings)
         self._vad = vad or build_vad(settings)
+        verificador = build_speaker_verifier(settings)
 
         async def on_turn(turn: VoiceTurn) -> None:
             # La respuesta suena en los altavoces del servidor mientras el VAD
@@ -177,6 +178,7 @@ class MicSession:
             service=service,
             on_turn=on_turn,
             on_error=on_error,
+            speaker_verifier=verificador,
             language=settings.stt.language,
             model=settings.llm.model,
             voice=settings.tts.voice,

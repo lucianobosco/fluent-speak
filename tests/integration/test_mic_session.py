@@ -14,7 +14,7 @@ import pytest
 from fluent_speak.application.mic_session import MicSession, get_session
 from fluent_speak.domain.service.conversation_service import ConversationService
 from fluent_speak.kernel.settings import Settings
-from tests.fakes import FakeProviders
+from tests.fakes import FakeLLM, FakeProviders, FakeSTT, FakeTTS
 from tests.integration.test_listen_session import AUDIO, FakeVAD
 
 
@@ -131,3 +131,33 @@ def test_the_snapshot_is_a_copy(service):
 
 def test_the_process_shares_a_single_session():
     assert get_session() is get_session()
+
+
+async def test_a_turn_in_flight_survives_the_session_ending(service):
+    """Si el VAD termina con un turno a medias, no se puede perder.
+
+    Era un fallo real: `asyncio.run` cerraba el bucle al retornar `listen` y se
+    llevaba por delante los turnos en curso, sin error ni rastro.
+    """
+    import asyncio as aio
+
+    class LentoLLM(FakeLLM):
+        async def generate(self, messages, model=None, **kwargs):
+            await aio.sleep(0.3)  # el VAD ya habrá terminado
+            return self.response
+
+    providers = FakeProviders(stt=FakeSTT(), llm=LentoLLM(), tts=FakeTTS())
+    conversation = service.create_conversation("sys")
+    session = MicSession()
+
+    session.start(
+        Settings(),
+        conversation,
+        service,
+        play_response=False,
+        providers=providers,
+        vad=FakeVAD([AUDIO]),
+    )
+
+    assert _esperar(lambda: not session.running, timeout=10)
+    assert [m.role for m in conversation.messages] == ["system", "user", "assistant"]

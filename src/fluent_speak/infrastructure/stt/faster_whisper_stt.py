@@ -23,6 +23,7 @@ class FasterWhisperConfig:
         compute_type: Compute type for GPU/CPU.
         num_workers: Number of worker threads for processing.
         language: Forced source language (None = auto-detect).
+        initial_prompt: Vocabulario del dominio para orientar la transcripción.
     """
 
     def __init__(
@@ -32,12 +33,14 @@ class FasterWhisperConfig:
         compute_type: str = "auto",
         num_workers: int = 1,
         language: str | None = None,
+        initial_prompt: str = "",
     ) -> None:
         self.model_name = model_name
         self.device = device
         self.compute_type = compute_type
         self.num_workers = num_workers
         self.language = language
+        self.initial_prompt = initial_prompt
 
 
 # ---------------------------------------------------------------------------
@@ -84,13 +87,28 @@ class FasterWhisperSTT(SpeechToTextProvider):
         # faster-whisper es CPU/GPU-bound y síncrono: lo movemos a un executor
         import asyncio
 
+        # Whisper sobre ruido no devuelve vacío: alucina muletillas que tiene
+        # sobreaprendidas. Estos tres ajustes son la defensa estándar.
+        opciones: dict[str, Any] = {
+            # VAD interno (Silero): recorta lo que no sea voz antes de transcribir
+            "vad_filter": True,
+            # Sin esto, una alucinación se realimenta en las siguientes
+            "condition_on_previous_text": False,
+            # Descarta segmentos que el propio modelo cree que no son habla
+            "no_speech_threshold": 0.6,
+        }
+        if self._config.initial_prompt:
+            # Vocabulario del dominio: evita que "Python" acabe siendo "país"
+            opciones["initial_prompt"] = self._config.initial_prompt
+        opciones.update(kwargs)
+
         loop = asyncio.get_running_loop()
         segments, info = await loop.run_in_executor(
             None,
             lambda: model.transcribe(
                 audio,
                 language=language or self._config.language,
-                **kwargs,
+                **opciones,
             ),
         )
 

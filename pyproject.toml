@@ -36,13 +36,16 @@ tts-local = ["coqui-tts[codec]", "transformers<5"]
 # en tiempo de ejecución y no los declara nadie, así que van aquí.
 # Requiere driver NVIDIA en el host y el runtime nvidia en Docker.
 gpu = ["nvidia-cublas-cu12", "nvidia-cudnn-cu12"]
+# Verificación de locutor: solo atender a la voz del dueño. onnxruntime ya lo
+# arrastra faster-whisper, pero se declara porque este extra depende de él.
+speaker = ["onnxruntime", "kaldi-native-fbank"]
 # Captura de micrófono local y tecla global.
 # webrtcvad-wheels en vez de webrtcvad: el paquete original importa pkg_resources,
 # que setuptools 81+ ya no expone, así que `import webrtcvad` falla en Python 3.12.
 # El fork expone el mismo módulo y además trae ruedas precompiladas.
 mic = ["pyaudio", "webrtcvad-wheels", "sounddevice", "pynput"]
 dev = ["pytest", "pytest-asyncio", "ruff"]
-all = ["fluent-speak[cloud,tts-local,mic,gpu,dev]"]
+all = ["fluent-speak[cloud,tts-local,mic,gpu,speaker,dev]"]
 
 [project.scripts]
 fluent-speak = "fluent_speak.adapters.cli.commands:main"

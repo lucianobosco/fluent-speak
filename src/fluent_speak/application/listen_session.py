@@ -32,6 +32,7 @@ async def run_listen_session(
     service: ConversationService | None = None,
     on_turn: Callable[[VoiceTurn], Awaitable[None]] | None = None,
     on_error: Callable[[Exception], None] | None = None,
+    speaker_verifier=None,
     language: str | None = None,
     model: str | None = None,
     voice: str | None = None,
@@ -47,6 +48,7 @@ async def run_listen_session(
         service: Servicio de dominio (por defecto uno nuevo).
         on_turn: Corrutina a la que se le pasa cada turno completado.
         on_error: Callback síncrono para los turnos que fallan; si es None, se loguea.
+        speaker_verifier: Descarta el audio que no sea del dueño. None = no filtrar.
         silence_threshold_seconds: Silencio que cierra el turno.
         min_audio_bytes: Por debajo de esto se descarta el audio (toses, golpes).
     """
@@ -57,8 +59,19 @@ async def run_listen_session(
     # turnos y, sobre todo, que el TTS se escuche a sí mismo por el micrófono.
     busy = threading.Event()
 
+    # Los turnos se lanzan desde el hilo del VAD y viven en este bucle. Hay que
+    # quedarse con ellos: si `listen` retorna mientras uno está a medias, cerrar
+    # el bucle lo mataría sin dejar rastro.
+    en_curso: list = []
+
     async def handle_turn(audio: bytes) -> None:
         try:
+            if speaker_verifier is not None:
+                match = await speaker_verifier.verify(audio)
+                if not match.accepted:
+                    logger.info(f"Descartado: no parece tu voz (parecido {match.similarity:.2f})")
+                    return
+
             turn = await run_voice_turn(
                 providers,
                 conversation,
@@ -92,10 +105,29 @@ async def run_listen_session(
             return
 
         busy.set()
-        asyncio.run_coroutine_threadsafe(handle_turn(audio), loop)
+        en_curso.append(asyncio.run_coroutine_threadsafe(handle_turn(audio), loop))
 
-    await vad.listen(
-        on_speech_start=lambda: None,
-        on_speech_end=on_speech_end,
-        silence_threshold_seconds=silence_threshold_seconds,
-    )
+    try:
+        await vad.listen(
+            on_speech_start=lambda: None,
+            on_speech_end=on_speech_end,
+            silence_threshold_seconds=silence_threshold_seconds,
+        )
+    finally:
+        await _esperar_turnos(en_curso)
+
+
+async def _esperar_turnos(en_curso: list, timeout: float = 30.0) -> None:
+    """Espera a los turnos que quedaron a medias antes de soltar el bucle."""
+    pendientes = [f for f in en_curso if not f.done()]
+    if not pendientes:
+        return
+
+    logger.debug(f"Esperando {len(pendientes)} turno(s) en curso")
+    for futuro in pendientes:
+        try:
+            await asyncio.wait_for(asyncio.wrap_future(futuro), timeout=timeout)
+        except TimeoutError:
+            logger.warning("Un turno no terminó a tiempo y se descarta")
+        except Exception as exc:  # noqa: BLE001 - ya se reportó en handle_turn
+            logger.debug(f"Turno terminado con error: {exc}")

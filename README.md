@@ -888,6 +888,26 @@ Ver [Docker](#docker).
 - [x] Reproducción por altavoz fuera del navegador
 - [x] Docker support (imagen por perfiles + compose con Ollama)
 - [x] CI en GitHub Actions
+### Pendiente: volver a lo que ya funcionaba, y mejor
+
+Antes de este proyecto había un sistema de dictado propio que funcionaba muy
+bien. Se desmontó (copia en `~/backup-dictado-*.tar.gz`) para rehacerlo aquí.
+Lo que tenía y aquí falta, por orden de impacto:
+
+- [ ] **Adapter de Anthropic**: hoy responde un modelo local de 8B; aquello
+      hablaba con Claude. Es la diferencia de calidad más grande y no la arregla
+      ninguna optimización
+- [ ] **Verificación de locutor**: solo reaccionar a la voz del dueño. El
+      backup trae `identidad.py` con un ResNet34 de VoxCeleb en ONNX y el
+      embedding de referencia ya enrolado
+- [ ] **Tecla global** en vez de detección de silencio: decidir vos cuándo
+      empieza y termina el turno es mejor que un VAD adivinando
+- [ ] **Demonio** en vez de pestaña de navegador. Streamlit re-ejecuta el script
+      entero en cada interacción y la escucha continua vive en un hilo con la UI
+      preguntándole cada 0,4 s: es pelearse con el framework
+- [ ] **TTS local**: el backup trae la voz `es_AR-daniela-high` en formato
+      Piper. edge-tts cuesta ~0,9 s de red por respuesta
+
 - [ ] Tecla global (F9 / Ctrl+Space) para abrir y cerrar el turno
 - [ ] Respuesta en streaming (los adapters ya exponen `generate_stream`, nadie lo usa)
 - [ ] Persistir la conversación entre recargas
