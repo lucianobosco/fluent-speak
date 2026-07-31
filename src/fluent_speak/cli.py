@@ -89,8 +89,15 @@ def bench(
 # en dos formatos, entrenada para Piper y como referencia de clonado para XTTS.
 VOCES_A_MEDIR = [
     ("piper", "data/voces/es_AR-daniela-high.onnx"),
+    # Masculinas de acento cercano, para poder elegir por oído
     ("edge", "es-AR-TomasNeural"),
+    ("edge", "es-UY-MateoNeural"),
+    ("edge", "es-CL-LorenzoNeural"),
+    ("edge", "es-MX-JorgeNeural"),
+    ("edge", "es-CO-GonzaloNeural"),
+    ("edge", "es-ES-AlvaroNeural"),
     ("edge", "es-AR-ElenaNeural"),
+    # La tuya de siempre, clonada
     ("xtts", "data/voces/ref_daniela.wav"),
 ]
 

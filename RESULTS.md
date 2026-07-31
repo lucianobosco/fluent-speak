@@ -68,16 +68,22 @@ de 0,1 s a 0,8 s.
 
 # Resultados del benchmark de voz
 
-Medido el 2026-07-31. Seis frases con vocabulario técnico y voseo,
+Medido el 2026-07-31. Nueve combinaciones sobre seis frases con vocabulario
+técnico y voseo,
 sintetizadas y transcritas de vuelta con la caja 2 (`large-v3-turbo`) para
 medir inteligibilidad. Reproducible con `make bench-voice`.
 
 | Motor | Voz | WER de vuelta | Primer audio | Veces tiempo real | VRAM |
 |---|---|---|---|---|---|
-| `edge` | es-AR-TomasNeural | **0.0%** | 0.29s | 9.2x | — |
-| `xtts` | ref_daniela | **3.0%** | 0.96s | 3.8x | 1838 MB |
-| `edge` | es-AR-ElenaNeural | **8.1%** | 0.28s | 9.6x | — |
-| `piper` | es_AR-daniela-high | **15.3%** | 0.39s | 6.5x | — |
+| `edge` | es-AR-TomasNeural | **0.0%** | 0.29s | 10.0x | — |
+| `edge` | es-UY-MateoNeural | **0.0%** | 0.65s | 4.3x | — |
+| `edge` | es-ES-AlvaroNeural | **1.7%** | 0.70s | 4.3x | — |
+| `xtts` | ref_daniela | **4.4%** | 0.99s | 3.7x | 1907 MB |
+| `edge` | es-MX-JorgeNeural | **4.9%** | 0.44s | 6.1x | — |
+| `edge` | es-CL-LorenzoNeural | **6.0%** | 0.84s | 3.4x | — |
+| `edge` | es-AR-ElenaNeural | **8.1%** | 0.30s | 8.1x | — |
+| `edge` | es-CO-GonzaloNeural | **10.6%** | 0.55s | 5.4x | — |
+| `piper` | es_AR-daniela-high | **15.3%** | 0.38s | 6.7x | — |
 
 ## Lo elegido
 
@@ -96,6 +102,25 @@ transcriptor no la entiende, una persona tampoco va a entenderla bien.
 Lo que **no** mide es si suena natural o robótica. Para eso están las muestras
 en la pestaña de voz del benchmark: la misma frase con cada motor, para
 escucharlas y decidir con el oído.
+
+## Por qué dos voces del mismo motor difieren tanto
+
+Tomás saca 0,0% y Elena 8,1%, ambas de edge y ambas argentinas. No es ruido: cada
+voz es un modelo entrenado por separado, y difieren en cómo pronuncian las
+palabras extranjeras. Las tres frases que falla Elena son exactamente las que
+llevan términos en inglés:
+
+| Dicho | Elena |
+|---|---|
+| en **Python** | en **Paisan** |
+| el **bucket** de **BigQuery** | el **Baki TV Keri** |
+| el **backlog** | el **Backlow** |
+
+Tomás las pronuncia a la inglesa y el transcriptor las recupera enteras.
+
+Con seis frases el número exacto es poco fiable —ese 8,1% sale de tres frases—
+pero el patrón sí lo es, porque el error no cae al azar: siempre en el mismo
+tipo de palabra. Es el mismo fallo de Piper, más suave.
 
 ## Piper decepcionó, y por un motivo concreto
 
