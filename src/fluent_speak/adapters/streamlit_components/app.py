@@ -26,6 +26,26 @@ from fluent_speak.shared.logger_config import get_logger
 
 logger = get_logger(__name__)
 
+AUTO_IDIOMA = "auto"
+
+# Los que soporta Whisper son casi cien; esta es una lista corta y útil, y el
+# valor que venga de la configuración se añade solo si no está.
+IDIOMAS = {
+    AUTO_IDIOMA: "Detectar automáticamente",
+    "es": "Español",
+    "en": "Inglés",
+    "pt": "Portugués",
+    "fr": "Francés",
+    "it": "Italiano",
+    "de": "Alemán",
+    "ca": "Catalán",
+    "gl": "Gallego",
+    "eu": "Euskera",
+    "nl": "Neerlandés",
+    "ja": "Japonés",
+    "zh": "Chino",
+}
+
 STATUS_ICONS = {
     ConversationStatus.IDLE: "⏸️",
     ConversationStatus.RECORDING: "🔴",
@@ -133,6 +153,25 @@ def render_sidebar(defaults: Settings) -> Settings:
     with st.sidebar:
         st.title("⚙️ Configuración")
 
+        # El idioma manda sobre la transcripción y sobre qué voces se ofrecen,
+        # así que se resuelve antes que ninguna de las dos.
+        idiomas = dict(IDIOMAS)
+        configurado = defaults.stt.language or AUTO_IDIOMA
+        # Whisper soporta casi cien idiomas y la lista de arriba es corta: si el
+        # fichero trae uno que no está, se añade en vez de perderlo en silencio.
+        idiomas.setdefault(configurado, configurado)
+
+        codigos = list(idiomas)
+        idioma = st.selectbox(
+            "Idioma",
+            options=codigos,
+            index=_index_of(codigos, configurado),
+            format_func=lambda c: idiomas[c],
+            help="Idioma en el que hablás. Filtra también las voces disponibles.",
+            key="idioma",
+        )
+        idioma_stt = None if idioma == AUTO_IDIOMA else idioma
+
         # ── Micrófono: lo que se toca mientras se habla, así que va primero
         st.subheader("🎚️ Micrófono")
         render_volume_meter("mic")
@@ -163,39 +202,38 @@ def render_sidebar(defaults: Settings) -> Settings:
             ),
         )
 
-        # ── Modelo que responde
-        st.subheader("🤖 Modelo")
-        providers = ["ollama", "openai", "groq"]
-        llm = replace(
-            defaults.llm,
-            provider=st.selectbox(
-                "Proveedor",
-                options=providers,
-                index=_index_of(providers, defaults.llm.provider),
-                key="llm_provider",
-            ),
-        )
-
-        if llm.provider == "ollama":
-            llm.host = st.text_input("Servidor", value=defaults.llm.host, key="ollama_host")
-        else:
-            llm.api_key = st.text_input(
-                "API key",
-                type="password",
-                value=defaults.llm.api_key,
-                placeholder="sk-..." if llm.provider == "openai" else "gsk_...",
-                key="llm_api_key",
+        # ── El resto se toca poco: todo plegado
+        with st.expander("🤖 Modelo"):
+            providers = ["ollama", "openai", "groq"]
+            llm = replace(
+                defaults.llm,
+                provider=st.selectbox(
+                    "Proveedor",
+                    options=providers,
+                    index=_index_of(providers, defaults.llm.provider),
+                    key="llm_provider",
+                ),
             )
 
-        llm.model = _selector_con_texto(
-            "Modelo",
-            _modelos_disponibles(llm.provider, llm.api_key, llm.host),
-            defaults.llm.model,
-            ayuda_vacia="No se pudo consultar el proveedor; escribí el modelo a mano.",
-            key="llm_model",
-        )
+            if llm.provider == "ollama":
+                llm.host = st.text_input("Servidor", value=defaults.llm.host, key="ollama_host")
+            else:
+                llm.api_key = st.text_input(
+                    "API key",
+                    type="password",
+                    value=defaults.llm.api_key,
+                    placeholder="sk-..." if llm.provider == "openai" else "gsk_...",
+                    key="llm_api_key",
+                )
 
-        # ── Voz y transcripción: se tocan poco, van plegadas
+            llm.model = _selector_con_texto(
+                "Modelo",
+                _modelos_disponibles(llm.provider, llm.api_key, llm.host),
+                defaults.llm.model,
+                ayuda_vacia="No se pudo consultar el proveedor; escribí el modelo a mano.",
+                key="llm_model",
+            )
+
         with st.expander("🔊 Voz"):
             tts_providers = ["edge_tts", "coqui_tts"]
             tts = replace(
@@ -209,7 +247,7 @@ def render_sidebar(defaults: Settings) -> Settings:
             )
             tts.voice = _selector_con_texto(
                 "Voz",
-                _voces_disponibles(tts.provider, defaults.stt.language),
+                _voces_disponibles(tts.provider, idioma_stt),
                 defaults.tts.voice,
                 ayuda_vacia="No se pudieron listar las voces; escribí una a mano.",
                 key="tts_voice",
@@ -219,6 +257,7 @@ def render_sidebar(defaults: Settings) -> Settings:
             stt_models = ["tiny", "base", "small", "medium", "large-v3"]
             stt = replace(
                 defaults.stt,
+                language=idioma_stt,
                 model=st.selectbox(
                     "Modelo de Whisper",
                     options=stt_models,
@@ -226,10 +265,6 @@ def render_sidebar(defaults: Settings) -> Settings:
                     help="Los grandes transcriben mejor pero tardan más.",
                     key="stt_model",
                 ),
-                language=st.text_input(
-                    "Idioma", value=defaults.stt.language or "", key="stt_language"
-                )
-                or None,
             )
 
         return Settings(llm=llm, stt=stt, tts=tts, vad=vad, keyboard=defaults.keyboard)
@@ -248,7 +283,7 @@ def render_controls(conversation: Conversation) -> None:
     escuchando = session.running
 
     with st.container(border=True):
-        boton, medidor, estado = st.columns([3, 4, 2], vertical_alignment="center")
+        boton, estado = st.columns([3, 2], vertical_alignment="center")
 
         with boton:
             if escuchando:
@@ -265,9 +300,6 @@ def render_controls(conversation: Conversation) -> None:
                     _service,
                 )
                 st.rerun()
-
-        with medidor:
-            render_volume_meter("mic")
 
         with estado:
             etiqueta = "escuchando" if escuchando else conversation.status.value
