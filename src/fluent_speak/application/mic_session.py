@@ -24,7 +24,6 @@ from dataclasses import dataclass, field
 from fluent_speak.application.listen_session import run_listen_session
 from fluent_speak.application.providers import Providers, build_speaker_verifier, build_vad
 from fluent_speak.application.voice_turn import VoiceTurn
-from fluent_speak.application.warmup import warm_up
 from fluent_speak.domain.model.conversation import Conversation
 from fluent_speak.domain.service.conversation_service import ConversationService
 from fluent_speak.kernel.settings import Settings
@@ -39,8 +38,6 @@ class SessionState:
 
     running: bool = False
     error: str | None = None
-    # Paso de precalentado en curso ("transcripción", "modelo"...), o None si ya está listo
-    warming: str | None = None
     # Nivel de entrada 0-100 de lo último que oyó el micrófono
     input_level: int = 0
     # Audio sintetizado por mensaje del asistente, con la misma clave que usa la UI
@@ -70,7 +67,6 @@ class MicSession:
             return SessionState(
                 running=self._state.running,
                 error=self._state.error,
-                warming=self._state.warming,
                 input_level=getattr(vad, "input_level", 0) if vad else 0,
                 audio_by_message=dict(self._state.audio_by_message),
             )
@@ -95,7 +91,7 @@ class MicSession:
         with self._lock:
             if self._state.running:
                 return
-            self._state = SessionState(running=True, warming="preparando")
+            self._state = SessionState(running=True)
 
         # Dos lectores del mismo hw: pueden estorbarse en ALSA directo
         from fluent_speak.application.level_monitor import get_level_monitor
@@ -162,27 +158,9 @@ class MicSession:
         self._vad = vad or build_vad(settings)
         verificador = build_speaker_verifier(settings)
 
-        # Cargar los modelos antes de escuchar: si no, la primera frase de la
-        # conversación paga varios segundos de carga justo al hablar.
-        def anotar_paso(nombre: str) -> None:
-            with self._lock:
-                self._state.warming = nombre
-
-        def anotar_progreso(nombre: str, detalle: str) -> None:
-            with self._lock:
-                self._state.warming = f"{nombre} · {detalle}"
-
-        await warm_up(
-            providers,
-            language=settings.stt.language,
-            model=settings.llm.model,
-            voice=settings.tts.voice,
-            speaker_verifier=verificador,
-            on_step=anotar_paso,
-            on_progress=anotar_progreso,
-        )
-        with self._lock:
-            self._state.warming = None
+        # Aquí no se precalienta nada: empezar a hablar tiene que ser inmediato.
+        # De cargar los modelos se encarga el botón de guardar, que para eso
+        # enseña el progreso. Si no se pulsó, lo paga el primer turno.
 
         async def on_turn(turn: VoiceTurn) -> None:
             # La respuesta suena en los altavoces del servidor mientras el VAD

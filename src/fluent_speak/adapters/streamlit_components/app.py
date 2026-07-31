@@ -124,11 +124,15 @@ _CLAVES_WIDGET = (
 )
 
 
-def render_persistence(settings: Settings) -> None:
+def render_persistence(settings: Settings, avisos) -> None:
     """Guardar los cambios en el fichero, o descartarlos.
 
     Sin esto, lo que se toca en el panel vive solo en la pestaña y se pierde al
     recargar.
+
+    Args:
+        avisos: Contenedor de la columna derecha donde sale el progreso, para no
+            apretujar la descarga de modelos dentro del panel lateral.
     """
     guardar, restaurar = st.columns(2)
 
@@ -146,7 +150,8 @@ def render_persistence(settings: Settings) -> None:
             st.error(f"No se pudo guardar: {exc}", icon="💾")
         else:
             st.session_state.defaults = load_settings()
-            _preparar_modelos(settings, destino.name)
+            with avisos:
+                _preparar_modelos(settings, destino.name)
 
     with restaurar:
         if st.button("↩️ Restaurar", width="stretch", help="Descarta los cambios sin guardar"):
@@ -208,7 +213,7 @@ def render_debug_panel() -> None:
     Cambiar de modelo o de proveedor no compila nada, pero sí dispara descargas
     de varios GB la primera vez. Sin verlas parece que la app se colgó.
     """
-    with st.expander("🐞 Registro"):
+    with st.expander("🐞 Registro", expanded=True):
         nivel = st.selectbox(
             "Nivel",
             options=["todo", "INFO", "WARNING", "ERROR"],
@@ -328,7 +333,7 @@ def _selector_con_texto(
 # ─── Configuración lateral ──────────────────────────────────────────
 
 
-def render_sidebar(defaults: Settings) -> Settings:
+def render_sidebar(defaults: Settings, avisos) -> Settings:
     """Renderiza el panel lateral y devuelve la configuración efectiva."""
     with st.sidebar:
         # El idioma manda sobre la transcripción y sobre qué voces se ofrecen,
@@ -479,10 +484,9 @@ def render_sidebar(defaults: Settings) -> Settings:
                 vad=vad,
                 speaker=defaults.speaker,
                 keyboard=defaults.keyboard,
-            )
+            ),
+            avisos,
         )
-
-        render_debug_panel()
 
         # 3. Sin este hueco, el desplegable del último panel se abre fuera de la
         # vista y no se ven las opciones de abajo.
@@ -567,7 +571,7 @@ ESTILO_CHAT = """
 }
 /* La conversación se lee mejor en una columna estrecha y centrada */
 section.main .block-container {
-    max-width: 46rem;
+    max-width: 78rem;
     padding-top: 2.5rem;
 }
 /* Burbujas: bordes suaves y aire alrededor */
@@ -690,13 +694,21 @@ def main() -> None:
         hueco_controles = st.container()
         st.divider()
 
-    settings = render_sidebar(st.session_state.defaults)
+    # Conversación a la izquierda, todo lo que es diagnóstico a la derecha
+    columna_chat, columna_debug = st.columns([3, 2], gap="large")
+    with columna_debug:
+        st.caption("Actividad")
+        avisos = st.container()
+        render_debug_panel()
+
+    settings = render_sidebar(st.session_state.defaults, avisos)
     st.session_state.settings_actuales = settings
 
     with hueco_controles:
         render_controls(conversation, settings)
 
-    render_live_conversation(conversation)
+    with columna_chat:
+        render_live_conversation(conversation)
 
 
 if __name__ == "__main__":

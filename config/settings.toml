@@ -2,7 +2,7 @@
 
 [llm]
 provider = "ollama"
-model = "llama3.1"
+model = "qwen3:14b"
 api_key = ""
 host = "http://ollama:11434"
 
@@ -15,8 +15,8 @@ compute_type = "float16"
 initial_prompt = "Charla técnica en español rioplatense con voseo (fijate, mirá, decime, andá, tenés, podés, querés, sabés, contame). Términos: Python, JavaScript, Docker, Kubernetes, Jira, SEEN, Library, ticket, backlog, sprint, pull request, deploy, bucket, BigQuery, logs, commit, merge, endpoint, staging, Sentry, Grafana."
 
 [tts]
-provider = "coqui_tts"
-voice = "/models/voces/ref_daniela.wav"
+provider = "edge_tts"
+voice = "es-AR-ElenaNeural"
 device = "cuda"
 speed = 1.3
 
