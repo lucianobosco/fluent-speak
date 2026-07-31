@@ -201,12 +201,18 @@ def render_recording_control(conversation: Conversation) -> bytes | None:
                 st.rerun()
 
         if conversation.is_active:
-            # Volumen del micrófono en tiempo real (solo visual, corre en el navegador)
-            render_volume_meter("mic")
+            st.info(
+                "Grabá tu mensaje con el botón de abajo: pulsá el micrófono, hablá y "
+                "pulsá parar. **El mensaje se envía al parar la grabación.**"
+            )
 
-            recording = st.audio_input("Grabación de voz")
+            recording = st.audio_input("🔴 Grabación de voz — pulsá para grabar")
             if recording is not None:
                 audio_bytes = recording.getvalue()
+
+            # Solo indica el nivel de entrada: corre en el navegador y no captura
+            # nada para la app. Va debajo del grabador para no confundirlo con él.
+            render_volume_meter("mic", label="Nivel del micrófono (solo indicador)")
 
     with st.expander("📊 Info"):
         st.write(f"**Mensajes:** {conversation.message_count}")

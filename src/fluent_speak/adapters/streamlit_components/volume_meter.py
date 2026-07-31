@@ -11,13 +11,12 @@ Uso:
 from __future__ import annotations
 
 import streamlit as st
-import streamlit.components.v1 as components
 
 # Alto del iframe del componente, en píxeles
 _COMPONENT_HEIGHT = 110
 
 
-def render_volume_meter(key: str, label: str = "🎤 Nivel del micrófono:") -> None:
+def render_volume_meter(key: str, label: str = "Nivel del micrófono (solo indicador)") -> None:
     """Renderiza un medidor de volumen del micrófono en el navegador.
 
     El componente accede al micrófono via navigator.mediaDevices.getUserMedia
@@ -29,10 +28,10 @@ def render_volume_meter(key: str, label: str = "🎤 Nivel del micrófono:") -> 
         key: Identificador único para este medidor (evita conflictos si hay múltiples).
         label: Texto del título mostrado arriba del medidor.
     """
-    st.markdown(f"**{label}**", help="Muestra el volumen en tiempo real del micrófono.")
+    st.caption(f"{label} — no graba nada; para enviar audio usá el grabador de arriba.")
 
     # st.markdown descarta <script>, así que el componente va en un iframe propio
-    components.html(
+    st.iframe(
         f"""
 <style>
 #vu-meter-box-{key} {{
