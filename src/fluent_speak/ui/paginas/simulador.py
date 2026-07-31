@@ -72,6 +72,10 @@ st.markdown(
       .st-key-parar button { background: #d43f3f; }
       .st-key-parar button:hover { background: #b93333; color: #fff; }
       .st-key-parar button:disabled { background: #6b4040; color: #ffffff88; }
+      /* The delete button only turns red once a row is ticked: it swaps its key
+         for that, so the rule only ever reaches the live one. */
+      .st-key-borrar-sel button { background: #d43f3f; border: none; color: #fff; }
+      .st-key-borrar-sel button:hover { background: #b93333; color: #fff; }
 
       /* Starting one and looking at the old ones are two different jobs, so
          they are two panels: lifted off the page background and with real air
@@ -124,7 +128,9 @@ st.markdown(
       /* Turn zero: neither of the two said it, so it is neither left nor right */
       .fs-open {
         margin: 0 auto .8rem; max-width: 88%; text-align: center;
-        background: #ffffff0d; border: 1px solid #ffffff1a; border-radius: .6rem;
+        /* A hint of blue and no border, like the bubbles: it is yours, not
+           theirs, and the blue is the same family as the button that started it. */
+        background: #1f6feb26; border-radius: .6rem;
         padding: .5rem .8rem; font-size: .85rem; line-height: 1.35; white-space: pre-wrap;
       }
       .fs-open-tag {
@@ -166,6 +172,24 @@ st.markdown(
       [data-testid="stPopoverBody"] .fs-heard {
         border: none; margin: 0 0 .9rem; padding: 0;
         font-size: .8rem; opacity: .8; line-height: 1.4;
+      }
+
+      /* The thread takes whatever the window has left instead of a fixed height:
+         the point of the page is reading the conversation, and on a tall screen
+         it was leaving half of it empty. What is subtracted is the chrome above
+         and below — page padding, panel header and player.
+
+         `max-height` and not `height`: Streamlit recomputes the container's
+         height in JavaScript and overwrites whatever CSS says about it, so the
+         Python side asks for a height nobody will ever reach and the cap is
+         what does the work. */
+      .st-key-hilo,
+      /* Streamlit wraps the container in a layout div that also carries the
+         requested height; capping only the inner one left the panel stretched
+         to 2000px around a thread of 589. */
+      [data-testid="stLayoutWrapper"]:has(> .st-key-hilo) {
+        max-height: calc(100vh - 17rem);
+        min-height: 22rem;
       }
 
       /* Which turn is sounding and the player on one line, and the player itself
@@ -367,8 +391,11 @@ with LISTADO, st.container(border=True, key="panel-lista"):
             st.rerun()
 
         pie = st.container(key="pie-lista")
+        # Red only once there is something to delete: a destructive button that
+        # is red while it does nothing teaches you to ignore the colour
         if pie.button(
             f"Eliminar ({len(elegidas)})" if elegidas else "Eliminar",
+            key="borrar-sel" if elegidas else "borrar-sel-vacio",
             width="stretch",
             disabled=not elegidas,
         ):
@@ -642,7 +669,8 @@ def _paint() -> None:
     # play — but the control does not disappear, which was confusing.
     _chained_player(seen, audios, auto=continuous)
 
-    with st.container(height=680, border=True):
+    # A height nobody reaches: the CSS caps it to what the window has left
+    with st.container(height=2000, border=True, key="hilo"):
         # The opening goes inside the thread, at the top: it is turn zero, and
         # reading the conversation without it you cannot tell where it came from
         if opening_text := state.get("opening"):
@@ -747,7 +775,9 @@ def _player_row(label: str, audio: tuple, autoplay: bool) -> None:
     """
     blob, audio_format = audio
     fila = st.container(key="reproductor")
-    texto, player = fila.columns([1, 2.4], vertical_alignment="center")
+    # The label takes what it needs and the player gets the rest: it is the one
+    # you have to be able to aim at
+    texto, player = fila.columns([1, 5], vertical_alignment="center")
     texto.markdown(f'<div class="fs-heard">▶ {html.escape(label)}</div>', unsafe_allow_html=True)
     player.audio(blob, format=f"audio/{audio_format}", autoplay=autoplay)
 

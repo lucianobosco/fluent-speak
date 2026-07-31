@@ -47,6 +47,9 @@ st.markdown(
       [data-testid="stLogoSpacer"]::after {
         content: "Cuatro cajas, elegidas midiendo."; font-size: .8rem; opacity: .6;
       }
+      /* Streamlit leaves 96px of air above the content, which on a page with no
+         title is 96px of nothing. */
+      [data-testid="stMainBlockContainer"] { padding-top: 2.5rem; }
     </style>
     """,
     unsafe_allow_html=True,
