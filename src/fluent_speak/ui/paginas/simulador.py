@@ -21,12 +21,12 @@ CUSTOM_PROFILE = "Escribir el mío"
 # different temperaments converge anyway after a while; two incompatible goals
 # are what keep a long conversation going.
 PERSONA_A = (
-    "Te llamás Ana. Querés que nada salga a producción sin estar probado, y "
+    "Te llamás Elena. Querés que nada salga a producción sin estar probado, y "
     "cada vez que alguien propone ir rápido pedís una garantía concreta. "
     "No te conformás con un 'confiá en mí'."
 )
 PERSONA_B = (
-    "Te llamás Beto. Querés cerrar esto hoy y te parece que probar de más es "
+    "Te llamás Tomás. Querés cerrar esto hoy y te parece que probar de más es "
     "perder tiempo. Cada vez que te piden una garantía, ofrecés el atajo más "
     "corto que se te ocurra."
 )
@@ -365,12 +365,21 @@ with LISTADO, st.container(border=True, key="panel-lista"):
             for x in saved
         ]
         segundos = st.column_config.NumberColumn(format="%.1fs", width="small")
+        tabla = pd.DataFrame(filas)
+        # Forced to float, or a column with nothing but `None` stays an object
+        # column and the table prints the word "None" in every cell of it
+        for columna in ("Típico", "Peor", "Se pierde", "Se repiten"):
+            tabla[columna] = pd.to_numeric(tabla[columna], errors="coerce")
         evento = st.dataframe(
-            pd.DataFrame(filas),
+            tabla,
             hide_index=True,
             width="stretch",
             on_select="rerun",
-            selection_mode="multi-row",
+            # One row and not several: with multi-row only the tick counts, and
+            # clicking the conversation did nothing — which is the one thing you
+            # expect a list of conversations to do. The cost is deleting them one
+            # at a time.
+            selection_mode="single-row",
             key="tabla-convs",
             column_config={
                 "Prompt": st.column_config.TextColumn(width="medium"),
@@ -382,11 +391,10 @@ with LISTADO, st.container(border=True, key="panel-lista"):
             },
         )
 
-        elegidas = [saved[i]["id"] for i in evento.selection.rows]
-        # One row selected means "show me that one". More than one is a selection
-        # to delete, and switching the thread underneath would be surprising.
-        if len(elegidas) == 1 and elegidas[0] != chosen:
-            st.session_state["conv"] = elegidas[0]
+        # Clicking a row opens it; the same row is what Eliminar acts on
+        elegida = next((saved[i]["id"] for i in evento.selection.rows), None)
+        if elegida and elegida != chosen:
+            st.session_state["conv"] = elegida
             _forget_viewed()
             st.rerun()
 
@@ -394,13 +402,12 @@ with LISTADO, st.container(border=True, key="panel-lista"):
         # Red only once there is something to delete: a destructive button that
         # is red while it does nothing teaches you to ignore the colour
         if pie.button(
-            f"Eliminar ({len(elegidas)})" if elegidas else "Eliminar",
-            key="borrar-sel" if elegidas else "borrar-sel-vacio",
+            "Eliminar esta conversación" if elegida else "Eliminar",
+            key="borrar-sel" if elegida else "borrar-sel-vacio",
             width="stretch",
-            disabled=not elegidas,
+            disabled=not elegida,
         ):
-            for ident in elegidas:
-                c.delete(ident)
+            c.delete(elegida)
             st.session_state.pop("conv", None)
             _forget_viewed()
             st.rerun()
@@ -469,11 +476,11 @@ with PANEL, st.container(border=True, key="panel-nueva"):
             icon="💡",
         )
         # One below the other: in a narrow column, two side by side are unreadable
-        persona_a = _profile_picker("Ana", st, "El que inventa ejemplos", PERSONA_A)
-        voz_a = st.text_input("Voz de Ana", "es-AR-ElenaNeural")
+        persona_a = _profile_picker("Elena", st, "El que inventa ejemplos", PERSONA_A)
+        voz_a = st.text_input("Voz de Elena", "es-AR-ElenaNeural")
         st.divider()
-        persona_b = _profile_picker("Beto", st, "El que quiere cerrar", PERSONA_B)
-        voz_b = st.text_input("Voz de Beto", "es-AR-TomasNeural")
+        persona_b = _profile_picker("Tomás", st, "El que quiere cerrar", PERSONA_B)
+        voz_b = st.text_input("Voz de Tomás", "es-AR-TomasNeural")
         st.divider()
         nudge = st.number_input(
             "Empujón cada N turnos",
@@ -623,8 +630,21 @@ def _paint() -> None:
         return
 
     if not seen:
-        _chat_head("")
-        st.info("Todavía no hablaron. Tirales una frase y mirá qué hacen.")
+        # Between the simulator taking the job and publishing the first turn there
+        # are several seconds —loading the model, thinking, speaking, hearing— in
+        # which the state is already "running" and there is still nothing to show.
+        # Falling through to the empty state there told you to write a phrase you
+        # had just written, with the button already saying Detener.
+        if state.get("state") in ("running", "stopping"):
+            _chat_head("⏺ <b>Arrancando</b>")
+            st.info(
+                "Preparando el primer turno. Entre pensar, hablar y volver a "
+                "escuchar, el primero tarda unos segundos más que el resto.",
+                icon="⏳",
+            )
+        else:
+            _chat_head("")
+            st.info("Todavía no hablaron. Tirales una frase y mirá qué hacen.")
         return
 
     summary = summarize(seen)
@@ -814,14 +834,14 @@ def _turn_bubble(turn, audio, state, mudo: bool = False) -> None:
     lands on the left, with an avatar and a good deal of padding, and twenty of
     those made the thread enormous.
     """
-    is_first = turn.actor == state.get("a", "Ana")
+    is_first = turn.actor == state.get("a", "Elena")
     side = "a" if is_first else "b"
 
     if not turn.said.strip():
         st.warning(f"{turn.actor} no contestó nada. La conversación se corta acá.")
         return
 
-    other = "Beto" if is_first else "Ana"
+    other = "Tomás" if is_first else "Elena"
     if turn.wer > 0:
         heard = (
             f"{other} oyó: {_diff_html(turn.said, turn.understood)} · se perdió el {turn.wer:.1%}"

@@ -258,11 +258,11 @@ def bench_brain(
 # and from there on they reason on their own — each one answering what the other
 # said, or rather what the transcriber understood it said.
 PERSONA_A = (
-    "Te llamás Ana. Sos concreta y te gusta entender el por qué de las cosas "
+    "Te llamás Elena. Sos concreta y te gusta entender el por qué de las cosas "
     "antes de aceptar una propuesta."
 )
 PERSONA_B = (
-    "Te llamás Beto. Sos práctico, tirás a resolver rápido y a veces te olvidás "
+    "Te llamás Tomás. Sos práctico, tirás a resolver rápido y a veces te olvidás "
     "de explicar el motivo."
 )
 
@@ -287,15 +287,15 @@ def _run_conversation(
         ear = default_ear()
         ear.warm_up()
 
-    a = Actor.build("Ana", persona_a, voz_a, model or None)
-    b = Actor.build("Beto", persona_b, voz_b, model or None)
+    a = Actor.build("Elena", persona_a, voz_a, model or None)
+    b = Actor.build("Tomás", persona_b, voz_b, model or None)
     a.warm_up()
     b.warm_up()
 
     typer.secho(f"\nApertura: {opening}\n", fg=typer.colors.BRIGHT_BLACK)
 
     def show(turn) -> None:
-        color = typer.colors.CYAN if turn.actor == "Ana" else typer.colors.MAGENTA
+        color = typer.colors.CYAN if turn.actor == "Elena" else typer.colors.MAGENTA
         typer.secho(f"[{turn.number}] {turn.actor}:", fg=color, bold=True)
         typer.echo(f"    {turn.said or '(no contestó nada)'}")
         if turn.understood and turn.wer > 0:
