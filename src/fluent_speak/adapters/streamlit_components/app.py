@@ -11,18 +11,14 @@ Ejecución: streamlit run src/fluent_speak/adapters/streamlit_components/app.py
 from __future__ import annotations
 
 import asyncio
-import hashlib
 from dataclasses import replace
 
 import streamlit as st
 
 from fluent_speak.adapters.streamlit_components.volume_meter import render_volume_meter
-from fluent_speak.application.providers import Providers
-from fluent_speak.application.voice_turn import (
-    DEFAULT_SYSTEM_PROMPT,
-    VoiceTurn,
-    run_voice_turn,
-)
+from fluent_speak.application.mic_session import get_session
+from fluent_speak.application.providers import build_llm, build_tts
+from fluent_speak.application.voice_turn import DEFAULT_SYSTEM_PROMPT
 from fluent_speak.domain.model.conversation import Conversation, ConversationStatus
 from fluent_speak.domain.service.conversation_service import ConversationService
 from fluent_speak.kernel.settings import Settings, load_settings
@@ -63,12 +59,70 @@ def get_conversation() -> Conversation:
     return st.session_state.conversation
 
 
-def reset_conversation() -> None:
+def reset_conversation() -> Conversation:
     """Descarta la conversación actual y empieza una nueva."""
     st.session_state.conversation = _service.create_conversation(DEFAULT_SYSTEM_PROMPT)
     st.session_state.pop("audio_por_mensaje", None)
     st.session_state.pop("ultimo_audio_key", None)
-    st.session_state.pop("last_audio_digest", None)
+    return st.session_state.conversation
+
+
+# ─── Listados que vienen del proveedor ──────────────────────────────
+
+
+@st.cache_data(show_spinner=False, ttl=300)
+def _modelos_disponibles(provider: str, api_key: str, host: str) -> list[str]:
+    """Modelos que publica el proveedor. Lista vacía si no se puede consultar."""
+    settings = Settings()
+    settings.llm.provider = provider
+    settings.llm.api_key = api_key
+    settings.llm.host = host
+    try:
+        return asyncio.run(build_llm(settings).list_available_models())
+    except Exception as exc:  # noqa: BLE001 - el proveedor puede no estar levantado
+        logger.warning(f"No se pudieron listar modelos de {provider}: {exc}")
+        return []
+
+
+@st.cache_data(show_spinner=False, ttl=3600)
+def _voces_disponibles(provider: str, idioma: str | None) -> list[str]:
+    """Voces del proveedor de TTS, filtradas por idioma si se indica."""
+    settings = Settings()
+    settings.tts.provider = provider
+    try:
+        tts = build_tts(settings)
+        voces = asyncio.run(tts.list_available_voices())
+    except Exception as exc:  # noqa: BLE001 - el proveedor puede no estar disponible
+        logger.warning(f"No se pudieron listar voces de {provider}: {exc}")
+        return []
+
+    if idioma:
+        del_idioma = [v for v in voces if v.lower().startswith(f"{idioma.lower()}-")]
+        if del_idioma:
+            return del_idioma
+    return voces
+
+
+def _selector_con_texto(
+    etiqueta: str,
+    opciones: list[str],
+    valor: str,
+    *,
+    ayuda_vacia: str,
+    key: str,
+) -> str:
+    """Desplegable si el proveedor respondió; caja de texto si no.
+
+    El valor configurado siempre aparece entre las opciones, aunque el proveedor
+    no lo liste: así no se pierde al abrir el panel.
+    """
+    if not opciones:
+        st.caption(f":orange[{ayuda_vacia}]")
+        return st.text_input(etiqueta, value=valor, key=f"{key}_texto")
+
+    if valor and valor not in opciones:
+        opciones = [valor, *opciones]
+    return st.selectbox(etiqueta, options=opciones, index=_index_of(opciones, valor), key=key)
 
 
 # ─── Configuración lateral ──────────────────────────────────────────
@@ -79,86 +133,104 @@ def render_sidebar(defaults: Settings) -> Settings:
     with st.sidebar:
         st.title("⚙️ Configuración")
 
-        # Sección: Provider LLM
-        st.header("🤖 LLM Provider")
-        providers = ["openai", "ollama", "groq"]
-        llm_provider = st.selectbox(
-            "Proveedor",
-            options=providers,
-            index=_index_of(providers, defaults.llm.provider, fallback=1),
-            help="Proveedor de inteligencia artificial para generar respuestas.",
-        )
+        # ── Micrófono: lo que se toca mientras se habla, así que va primero
+        st.subheader("🎚️ Micrófono")
+        render_volume_meter("mic")
 
-        llm = replace(defaults.llm, provider=llm_provider)
-        if llm_provider == "openai":
-            llm.model = st.text_input("Modelo", value=defaults.llm.model or "gpt-4o")
-            llm.api_key = st.text_input(
-                "API Key", type="password", value=defaults.llm.api_key, placeholder="sk-..."
-            )
-        elif llm_provider == "ollama":
-            llm.model = st.text_input("Modelo", value=defaults.llm.model or "llama3.1")
-            llm.host = st.text_input("URL de Ollama", value=defaults.llm.host)
-        else:
-            llm.model = st.text_input(
-                "Modelo", value=defaults.llm.model or "llama-3.3-70b-versatile"
-            )
-            llm.api_key = st.text_input(
-                "API Key", type="password", value=defaults.llm.api_key, placeholder="gsk_..."
-            )
-
-        # Sección: STT Provider
-        st.header("🎤 Speech-to-Text")
-        st.selectbox("Proveedor", options=["faster_whisper"], index=0, key="stt_provider")
-        stt_models = ["tiny", "base", "small", "medium", "large-v3"]
-        stt = replace(
-            defaults.stt,
-            model=st.selectbox(
-                "Modelo",
-                options=stt_models,
-                index=_index_of(stt_models, defaults.stt.model, fallback=1),
-                help="Modelos más grandes transcriben mejor pero tardan más.",
-            ),
-        )
-
-        # Sección: TTS Provider
-        st.header("🔊 Text-to-Speech")
-        tts_providers = ["edge_tts", "coqui_tts"]
-        tts = replace(
-            defaults.tts,
-            provider=st.selectbox(
-                "Proveedor",
-                options=tts_providers,
-                index=_index_of(tts_providers, defaults.tts.provider),
-            ),
-            voice=st.text_input("Voz", value=defaults.tts.voice),
-        )
-
-        # Sección: VAD Settings
-        st.header("🗣️ Detección de voz")
         vad = replace(
             defaults.vad,
-            sensitivity=st.slider(
-                "Sensibilidad (0-3)",
-                min_value=0,
-                max_value=3,
-                value=defaults.vad.sensitivity,
-                help="0=muy sensible, 3=poco sensible. 2 recomendado para habla normal.",
+            input_gain=st.slider(
+                "Volumen de entrada",
+                min_value=0.5,
+                max_value=4.0,
+                value=float(defaults.vad.input_gain),
+                step=0.1,
+                help="Multiplica el volumen del micrófono. Subilo si te cuesta que te detecte.",
             ),
             silence_threshold_ms=st.slider(
-                "Umbral de silencio (ms)",
+                "Pausa para responder (ms)",
                 min_value=500,
                 max_value=3000,
                 value=defaults.vad.silence_threshold_ms,
                 step=100,
-                help="Milisegundos de silencio antes de enviar el mensaje.",
+                help="Silencio que tiene que haber para dar tu frase por terminada.",
+            ),
+            sensitivity=st.select_slider(
+                "Sensibilidad",
+                options=[0, 1, 2, 3],
+                value=defaults.vad.sensitivity,
+                help="0 detecta voz con facilidad (y más ruido); 3 es el más estricto.",
             ),
         )
 
-        # Botón para iniciar nueva conversación
-        st.divider()
-        if st.button("🗑️ Nueva conversación", type="primary"):
-            reset_conversation()
-            st.rerun()
+        # ── Modelo que responde
+        st.subheader("🤖 Modelo")
+        providers = ["ollama", "openai", "groq"]
+        llm = replace(
+            defaults.llm,
+            provider=st.selectbox(
+                "Proveedor",
+                options=providers,
+                index=_index_of(providers, defaults.llm.provider),
+                key="llm_provider",
+            ),
+        )
+
+        if llm.provider == "ollama":
+            llm.host = st.text_input("Servidor", value=defaults.llm.host, key="ollama_host")
+        else:
+            llm.api_key = st.text_input(
+                "API key",
+                type="password",
+                value=defaults.llm.api_key,
+                placeholder="sk-..." if llm.provider == "openai" else "gsk_...",
+                key="llm_api_key",
+            )
+
+        llm.model = _selector_con_texto(
+            "Modelo",
+            _modelos_disponibles(llm.provider, llm.api_key, llm.host),
+            defaults.llm.model,
+            ayuda_vacia="No se pudo consultar el proveedor; escribí el modelo a mano.",
+            key="llm_model",
+        )
+
+        # ── Voz y transcripción: se tocan poco, van plegadas
+        with st.expander("🔊 Voz"):
+            tts_providers = ["edge_tts", "coqui_tts"]
+            tts = replace(
+                defaults.tts,
+                provider=st.selectbox(
+                    "Proveedor",
+                    options=tts_providers,
+                    index=_index_of(tts_providers, defaults.tts.provider),
+                    key="tts_provider",
+                ),
+            )
+            tts.voice = _selector_con_texto(
+                "Voz",
+                _voces_disponibles(tts.provider, defaults.stt.language),
+                defaults.tts.voice,
+                ayuda_vacia="No se pudieron listar las voces; escribí una a mano.",
+                key="tts_voice",
+            )
+
+        with st.expander("🎤 Transcripción"):
+            stt_models = ["tiny", "base", "small", "medium", "large-v3"]
+            stt = replace(
+                defaults.stt,
+                model=st.selectbox(
+                    "Modelo de Whisper",
+                    options=stt_models,
+                    index=_index_of(stt_models, defaults.stt.model, fallback=1),
+                    help="Los grandes transcriben mejor pero tardan más.",
+                    key="stt_model",
+                ),
+                language=st.text_input(
+                    "Idioma", value=defaults.stt.language or "", key="stt_language"
+                )
+                or None,
+            )
 
         return Settings(llm=llm, stt=stt, tts=tts, vad=vad, keyboard=defaults.keyboard)
 
@@ -166,38 +238,47 @@ def render_sidebar(defaults: Settings) -> Settings:
 # ─── Barra de controles (arriba, compacta) ──────────────────────────
 
 
-def render_controls(conversation: Conversation) -> bytes | None:
-    """Barra estrecha con el grabador, el nivel de entrada y el estado.
+def render_controls(conversation: Conversation) -> None:
+    """Barra estrecha: empezar o terminar la conversación, nivel y estado.
 
-    Todo cabe en una fila para que el protagonista sea la conversación.
-
-    Returns:
-        Los bytes del audio grabado cuando hay uno nuevo, None en caso contrario.
+    No hay grabador manual: al empezar una conversación el micrófono queda
+    escuchando y cada frase se envía sola tras la pausa configurada.
     """
-    audio_bytes: bytes | None = None
+    session = get_session()
+    escuchando = session.running
 
     with st.container(border=True):
-        grabador, medidor, estado = st.columns([4, 3, 2], vertical_alignment="center")
+        boton, medidor, estado = st.columns([3, 4, 2], vertical_alignment="center")
 
-        with grabador:
-            recording = st.audio_input(
-                "Grabación de voz",
-                label_visibility="collapsed",
-                help="Pulsá el micrófono, hablá y pulsá parar. Se envía al parar.",
-            )
-            if recording is not None:
-                audio_bytes = recording.getvalue()
+        with boton:
+            if escuchando:
+                if st.button("⏹️ Terminar conversación", type="primary", width="stretch"):
+                    session.stop()
+                    conversation.stop()
+                    st.rerun()
+            elif st.button("🎙️ Nueva conversación", type="primary", width="stretch"):
+                conversation = reset_conversation()
+                conversation.start()
+                session.start(
+                    st.session_state.settings_actuales,
+                    conversation,
+                    _service,
+                )
+                st.rerun()
 
         with medidor:
             render_volume_meter("mic")
 
         with estado:
-            st.caption(f"{STATUS_ICONS[conversation.status]} {conversation.status.value}")
-            if st.button("Nueva", help="Empezar una conversación nueva"):
-                reset_conversation()
-                st.rerun()
+            etiqueta = "escuchando" if escuchando else conversation.status.value
+            st.caption(f"{STATUS_ICONS[conversation.status]} {etiqueta}")
 
-    return audio_bytes
+    if escuchando:
+        st.caption("Hablá cuando quieras. Cada frase se envía sola tras la pausa de silencio.")
+
+    error = session.snapshot().error
+    if error:
+        st.error(f"❌ Micrófono: {error}")
 
 
 # ─── Panel principal: la conversación ────────────────────────────────
@@ -217,7 +298,10 @@ def render_conversation(conversation: Conversation) -> None:
         )
         return
 
-    audios = st.session_state.get("audio_por_mensaje", {})
+    audios = {
+        **st.session_state.get("audio_por_mensaje", {}),
+        **get_session().snapshot().audio_by_message,
+    }
     ultimo = st.session_state.get("ultimo_audio_key")
 
     for msg in visible:
@@ -230,63 +314,23 @@ def render_conversation(conversation: Conversation) -> None:
                 st.audio(
                     audio_data,
                     format=f"audio/{audio_format}",
-                    autoplay=_message_key(msg) == ultimo,
+                    # Si escucha el servidor, ya sonó por sus altavoces
+                    autoplay=_message_key(msg) == ultimo and not get_session().running,
                 )
 
 
-# ─── Pipeline STT → LLM → TTS ───────────────────────────────────────
+@st.fragment(run_every=1.0)
+def _refresco_en_vivo(conversation: Conversation) -> None:
+    """Repinta la conversación cada segundo mientras escucha el hilo del micrófono."""
+    render_conversation(conversation)
 
 
-async def run_turn(
-    settings: Settings,
-    conversation: Conversation,
-    audio_bytes: bytes,
-) -> VoiceTurn | None:
-    """Ejecuta un turno completo de conversación."""
-    return await run_voice_turn(
-        Providers.from_settings(settings),
-        conversation,
-        audio_bytes,
-        service=_service,
-        language=settings.stt.language,
-        model=settings.llm.model,
-        voice=settings.tts.voice,
-    )
-
-
-def process_audio(settings: Settings, conversation: Conversation, audio_bytes: bytes) -> None:
-    """Procesa un audio nuevo y actualiza la conversación con el resultado."""
-    digest = hashlib.sha256(audio_bytes).hexdigest()
-    if st.session_state.get("last_audio_digest") == digest:
-        return  # ya procesado: Streamlit re-ejecuta el script en cada interacción
-    st.session_state.last_audio_digest = digest
-
-    conversation.status = ConversationStatus.PROCESSING
-    try:
-        with st.spinner("Transcribiendo y generando respuesta..."):
-            result = asyncio.run(run_turn(settings, conversation, audio_bytes))
-    except Exception as exc:
-        logger.exception("Error procesando el turno de conversación")
-        st.error(f"❌ Error: {exc}")
-        return
-    finally:
-        conversation.status = (
-            ConversationStatus.RECORDING if conversation.is_active else ConversationStatus.IDLE
-        )
-
-    if result is None:
-        st.warning("⚠️ No se detectó texto en el audio grabado")
-        return
-
-    # Colgar el audio del mensaje que acaba de añadirse, para su reproductor
-    if result.synthesis.audio_data and conversation.messages:
-        key = _message_key(conversation.messages[-1])
-        st.session_state.setdefault("audio_por_mensaje", {})[key] = (
-            result.synthesis.format,
-            result.synthesis.audio_data,
-        )
-        st.session_state.ultimo_audio_key = key
-    st.rerun()
+def render_live_conversation(conversation: Conversation) -> None:
+    """Pinta la conversación, refrescándola sola si hay una sesión escuchando."""
+    if get_session().running:
+        _refresco_en_vivo(conversation)
+    else:
+        render_conversation(conversation)
 
 
 # ─── App principal ──────────────────────────────────────────────────
@@ -307,13 +351,13 @@ def main() -> None:
         st.session_state.defaults = load_settings()
 
     settings = render_sidebar(st.session_state.defaults)
+    # La sesión de micrófono corre en otro hilo y necesita la configuración
+    # vigente en el momento de arrancar
+    st.session_state.settings_actuales = settings
     conversation = get_conversation()
 
-    audio_bytes = render_controls(conversation)
-    render_conversation(conversation)
-
-    if audio_bytes:
-        process_audio(settings, conversation, audio_bytes)
+    render_controls(conversation)
+    render_live_conversation(conversation)
 
 
 if __name__ == "__main__":

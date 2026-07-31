@@ -37,6 +37,29 @@ def pcm_to_wav_bytes(pcm_data: bytes, sample_rate: int = 16000, num_channels: in
     return bytes(wav_buffer)
 
 
+def apply_gain(pcm_data: bytes, gain: float) -> bytes:
+    """Sube o baja el volumen de PCM crudo (16-bit signed LE).
+
+    Sirve para micrófonos que entran demasiado bajos: sin esto el VAD no llega a
+    considerarlos voz y no se dispara ningún turno.
+
+    Args:
+        pcm_data: PCM 16-bit signed little endian.
+        gain: Multiplicador. 1.0 no toca nada, 2.0 duplica la amplitud.
+
+    Returns:
+        El PCM amplificado, recortado al rango de 16 bits para no producir ruido
+        al desbordar.
+    """
+    if gain == 1.0 or not pcm_data:
+        return pcm_data
+
+    import numpy as np
+
+    samples = np.frombuffer(pcm_data, dtype=np.int16).astype(np.float32) * gain
+    return np.clip(samples, -32768, 32767).astype(np.int16).tobytes()
+
+
 def split_audio_chunks(audio_data: bytes, chunk_size_samples: int = 48000) -> Iterator[bytes]:
     """Divide audio crudo en chunks para procesamiento incremental.
 

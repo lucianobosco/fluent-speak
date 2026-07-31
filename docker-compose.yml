@@ -14,8 +14,8 @@ services:
     build:
       context: .
       args:
-        # Añadí "cloud" si vas a usar OpenAI/Groq, "tts-local" para Coqui
-        EXTRAS: ""
+        # `mic` hace falta para la escucha continua; añadí "tts-local" para Coqui
+        EXTRAS: "cloud,mic"
     image: fluent-speak:latest
     ports:
       - "8501:8501"
@@ -25,11 +25,20 @@ services:
       OLLAMA_HOST: http://ollama:11434
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       GROQ_API_KEY: ${GROQ_API_KEY:-}
+      PULSE_SERVER: unix:/run/pulse/native
+    # Audio del host: la escucha continua captura el micrófono de la máquina
+    # donde corre el proceso, y la respuesta suena por sus altavoces.
+    # En macOS y Windows esto no funciona: Docker Desktop no pasa audio.
+    devices:
+      - /dev/snd:/dev/snd
+    group_add:
+      - audio
     volumes:
       # Configuración editable sin reconstruir la imagen
       - ./config:/app/config:ro
       # Caché de modelos de STT/TTS
       - models:/models
+      - ${XDG_RUNTIME_DIR}/pulse/native:/run/pulse/native
     depends_on:
       ollama:
         condition: service_healthy

@@ -19,6 +19,7 @@ voice = "es-ES-AlvaroNeural"
 provider = "webrtcvad"
 silence_threshold_ms = 1500
 sensitivity = 2           # 0 (leniente) a 3 (estricto)
+input_gain = 1.0          # Volumen del micrófono: 2.0 lo duplica, 0.5 lo baja
 
 [keyboard]
 toggle_key = "f9"

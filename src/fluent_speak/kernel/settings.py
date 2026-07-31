@@ -84,6 +84,7 @@ class VADSettings:
     provider: str = "webrtcvad"
     silence_threshold_ms: int = 1500
     sensitivity: int = 2  # 0 (leniente) a 3 (estricto)
+    input_gain: float = 1.0  # multiplicador de volumen del micrófono
 
 
 @dataclass

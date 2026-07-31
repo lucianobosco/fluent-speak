@@ -24,6 +24,7 @@ except ImportError:
     pyaudio = None
 
 from fluent_speak.domain.port.vad_port import VoiceActivityDetector
+from fluent_speak.shared.audio_utils import apply_gain
 from fluent_speak.shared.logger_config import get_logger
 
 logger = get_logger(__name__)
@@ -41,6 +42,7 @@ class WebRTCVAD(VoiceActivityDetector):
             Default: 2 (balanceado para habla normal)
         sample_rate: Tasa de muestreo del audio (Hz). Default: 16000
         chunk_duration_ms: Duración del chunk en ms. Default: 30ms
+        input_gain: Multiplicador de volumen del micrófono. Default: 1.0 (sin tocar)
 
     Usage:
         vad = WebRTCVAD(sensitivity=2)
@@ -55,6 +57,7 @@ class WebRTCVAD(VoiceActivityDetector):
         sensitivity: int = 2,
         sample_rate: int = 16000,
         chunk_duration_ms: int = 30,
+        input_gain: float = 1.0,
     ) -> None:
         if sensitivity not in (0, 1, 2, 3):
             raise ValueError("sensitivity debe estar entre 0 y 3")
@@ -64,6 +67,7 @@ class WebRTCVAD(VoiceActivityDetector):
         self._sensitivity = sensitivity
         self._sample_rate = sample_rate
         self._chunk_duration_ms = chunk_duration_ms
+        self._input_gain = input_gain
         self._vad: Any = None  # se crea perezosamente: webrtcvad es una extensión C
 
         # Control de estado
@@ -192,6 +196,10 @@ class WebRTCVAD(VoiceActivityDetector):
                 if len(chunk) != self._bytes_per_chunk:
                     # WebRTC VAD exige el frame exacto; un chunk corto es fin de stream
                     continue
+
+                # La ganancia va antes de detectar: con un micrófono bajo, el VAD
+                # no llegaría a considerarlo voz y no se dispararía ningún turno.
+                chunk = apply_gain(chunk, self._input_gain)
 
                 # Verificar si es voz con WebRTC VAD
                 is_voice = vad.is_speech(chunk, self._sample_rate)

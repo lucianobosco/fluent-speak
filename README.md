@@ -148,6 +148,7 @@ voice = "es-ES-AlvaroNeural"
 provider = "webrtcvad"
 silence_threshold_ms = 1500   # ms de silencio antes de cerrar el turno
 sensitivity = 2               # 0 (leniente) a 3 (estricto)
+input_gain = 1.0              # Volumen del micrófono: 2.0 lo duplica, 0.5 lo baja
 
 [keyboard]
 toggle_key = "f9"         # Reservado: la tecla global aún no está implementada
@@ -174,21 +175,23 @@ streamlit run src/fluent_speak/adapters/streamlit_components/app.py
 
 | Acción | Control |
 |--------|---------|
-| Iniciar conversación | Botón **Iniciar conversación** |
-| Grabar un mensaje | Grabador del navegador (`st.audio_input`) |
-| Detener conversación | Botón **Detener conversación** |
-| Configurar proveedores | Panel lateral en Streamlit |
+| Empezar a hablar | Botón **Nueva conversación** (deja el micrófono escuchando) |
+| Enviar una frase | No hay que hacer nada: se envía tras la pausa de silencio |
+| Terminar | Botón **Terminar conversación** |
+| Volumen, pausa, modelos, voz | Panel lateral |
 
-> La activación con tecla global (F9 / Ctrl+Space) todavía no está implementada; ver
-> [Limitaciones actuales](#limitaciones-actuales).
+> La UI captura el micrófono **de la máquina donde corre el proceso**, no el del
+> navegador. Es lo natural cuando la usás en tu equipo; si la abrís desde otro,
+> seguirá grabando donde vive el proceso.
 
 ### Flujo de interacción
 
-1. Pulsa **Iniciar conversación**
-2. Graba tu mensaje desde el navegador y detén la grabación
-3. El audio se transcribe con STT y se envía al LLM
-4. El LLM genera una respuesta que se sintetiza en voz y se reproduce sola
-5. Pulsa **Detener conversación** para terminar
+1. Pulsá **Nueva conversación**: el micrófono queda escuchando
+2. Hablá normal. Al callarte durante la pausa configurada (1,5 s por defecto) se
+   cierra la frase y se envía
+3. STT transcribe → LLM responde → TTS sintetiza y suena por los altavoces
+4. Cada respuesta queda con su reproductor para volver a escucharla
+5. Pulsá **Terminar conversación** para soltar el micrófono
 
 ## Arquitectura del sistema
 

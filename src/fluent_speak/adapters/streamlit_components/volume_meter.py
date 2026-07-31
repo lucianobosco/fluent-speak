@@ -12,11 +12,11 @@ from __future__ import annotations
 
 import streamlit as st
 
-# Alto del iframe del componente, en píxeles
-_COMPONENT_HEIGHT = 110
+# Alto del iframe del componente, en píxeles. Compacto para caber en el sidebar.
+_COMPONENT_HEIGHT = 74
 
 
-def render_volume_meter(key: str, label: str = "Nivel del micrófono (solo indicador)") -> None:
+def render_volume_meter(key: str) -> None:
     """Renderiza un medidor de volumen del micrófono en el navegador.
 
     El componente accede al micrófono via navigator.mediaDevices.getUserMedia
@@ -24,26 +24,27 @@ def render_volume_meter(key: str, label: str = "Nivel del micrófono (solo indic
     el micrófono dentro del iframe, el medidor muestra "Mic denegado" y el resto
     de la app sigue funcionando.
 
+    Es una referencia visual del micrófono del navegador; el audio que se
+    transcribe lo captura el servidor, así que sirve para comprobar que hablás
+    lo bastante alto, no para saber qué está oyendo la app.
+
     Args:
         key: Identificador único para este medidor (evita conflictos si hay múltiples).
-        label: Texto del título mostrado arriba del medidor.
     """
-    st.caption(f"{label} — no graba nada; para enviar audio usá el grabador de arriba.")
-
     # st.markdown descarta <script>, así que el componente va en un iframe propio
     st.iframe(
         f"""
 <style>
 #vu-meter-box-{key} {{
     background: #1a1d2e;
-    border-radius: 10px;
-    padding: 16px 20px;
-    margin: 8px 0;
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin: 0;
     border: 1px solid #2a2d3e;
 }}
 .vu-bar-track {{
     width: 100%;
-    height: 24px;
+    height: 14px;
     background: #2a2d3e;
     border-radius: 6px;
     overflow: hidden;
@@ -61,12 +62,12 @@ def render_volume_meter(key: str, label: str = "Nivel del micrófono (solo indic
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 13px;
+    font-size: 11px;
     color: #868593;
     font-family: monospace;
 }}
 .vu-icon {{
-    font-size: 22px;
+    font-size: 15px;
     transition: transform 0.1s ease;
 }}
 </style>

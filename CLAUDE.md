@@ -46,6 +46,8 @@ infrastructure/   llm/{openai,ollama,groq}, stt/faster_whisper, tts/{edge_tts,co
 application/      providers.py = composition root (build_llm/stt/tts/vad + Providers bundle)
                   voice_turn.py = the STT→LLM→TTS use case + DEFAULT_SYSTEM_PROMPT
                   listen_session.py = continuous VAD-driven loop over voice_turn
+                  mic_session.py = that loop in a background thread, for UIs
+                                   that cannot block (the CLI blocks on purpose)
 kernel/           settings.py — loads config/settings.toml into dataclasses
 adapters/         cli/commands.py (typer), streamlit_components/ (app.py + volume_meter.py)
 shared/           audio_utils.py (PCM→WAV, chunking), logger_config.py (loguru)
@@ -101,6 +103,8 @@ The Makefile's default `EXTRAS` deliberately excludes `mic`: pyaudio compiles ag
 - **Global hotkey** (F9 / Ctrl+Space per `IMPLEMENTATION_PLAN.md`): `fluent-speak listen` opens and closes each turn with the VAD, not with a key. `pynput` sits in the `mic` extra for that work.
 - **Echo cancellation**: `listen` ignores input while the assistant is talking (`busy` flag), but on speakers the tail of a response can still bleed into the next turn. Headphones for now. The flip side is covered by `test_speech_while_processing_is_dropped`: speaking over the assistant loses that phrase, by design.
 - **Streaming is dead code**: all three LLM adapters implement `generate_stream`, and nothing calls it. The UI and the CLI both wait for the full response before synthesising.
+- **The terminal is the primary interface.** `fluent-speak listen` is the point of the project; the Streamlit UI is a monitor and config panel over the same `application/` code. Put shared behaviour in `application/`, never in the Streamlit adapter.
+- **The web UI records the *server's* microphone**, via `MicSession`, not the browser's. There is no manual recorder any more. On a remote browser that means it captures the wrong machine — a known limit of the chosen approach, not a bug.
 - **Nothing has been run against the real services.** Only edge-tts was exercised for real. Whisper, Ollama, OpenAI, Groq and Coqui are fixed-by-reading, not verified — treat them as suspect when something misbehaves.
 - **Third-party gotchas, all load-bearing — don't "simplify" them away:**
   - `mic` uses the `webrtcvad-wheels` fork, not `webrtcvad`: the original imports `pkg_resources`, which setuptools 81+ no longer ships.
