@@ -17,7 +17,6 @@ from dataclasses import replace
 
 import streamlit as st
 
-from fluent_speak.adapters.streamlit_components.volume_meter import render_volume_meter
 from fluent_speak.application.mic_session import get_session
 from fluent_speak.application.providers import build_llm, build_tts
 from fluent_speak.application.voice_turn import DEFAULT_SYSTEM_PROMPT
@@ -87,6 +86,31 @@ def reset_conversation() -> Conversation:
     st.session_state.pop("audio_por_mensaje", None)
     st.session_state.pop("ultimo_audio_key", None)
     return st.session_state.conversation
+
+
+# ─── Nivel de entrada ────────────────────────────────────────────────
+
+
+def _pintar_nivel(nivel: int) -> None:
+    st.progress(nivel / 100, text=f"Entrada: {nivel}%")
+
+
+@st.fragment(run_every=0.4)
+def _nivel_en_vivo() -> None:
+    _pintar_nivel(get_session().snapshot().input_level)
+
+
+def render_input_level() -> None:
+    """Barra con lo que oye el micrófono del servidor, ya con la ganancia aplicada.
+
+    Antes esto era un medidor en JavaScript que leía el micrófono del navegador:
+    bonito, pero medía otra cosa y el deslizador de ganancia no lo movía.
+    """
+    if get_session().running:
+        _nivel_en_vivo()
+    else:
+        _pintar_nivel(0)
+        st.caption("Empezá una conversación para ver el nivel.")
 
 
 # ─── Listados que vienen del proveedor ──────────────────────────────
@@ -178,7 +202,7 @@ def render_sidebar(defaults: Settings) -> Settings:
 
         # ── Micrófono: lo que se toca mientras se habla, así que va primero
         st.subheader("🎚️ Micrófono")
-        render_volume_meter("mic")
+        render_input_level()
 
         vad = replace(
             defaults.vad,

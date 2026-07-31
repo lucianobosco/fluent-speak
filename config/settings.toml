@@ -6,10 +6,10 @@ host = "http://localhost:11434"   # Solo para ollama
 
 [stt]
 provider = "faster_whisper"
-model = "small"           # "tiny", "base", "small", "medium", "large-v3"
+model = "large-v3"        # "tiny", "base", "small", "medium", "large-v3"
 language = "es"
-device = "auto"           # "auto", "cpu", "cuda"
-compute_type = "int8"     # En CPU va ~2x más rápido que float32, misma transcripción
+device = "cuda"           # "auto", "cpu", "cuda". Con GPU, large-v3 es viable
+compute_type = "float16"  # float16 en GPU; en CPU usá int8
 
 [tts]
 provider = "edge_tts"     # "edge_tts", "coqui_tts"

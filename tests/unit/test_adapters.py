@@ -177,3 +177,27 @@ def test_sidebar_index_respects_the_configured_value():
 def test_sidebar_index_falls_back_for_unknown_values():
     assert _index_of(["a", "b"], "z", fallback=1) == 1
     assert _index_of(["a", "b"], "z") == 0
+
+
+def test_input_level_grows_with_amplitude():
+    from fluent_speak.infrastructure.vad.webrtc_vad import _nivel
+
+    np = pytest.importorskip("numpy")
+    silencio = np.zeros(480, dtype=np.int16).tobytes()
+    flojo = (np.ones(480) * 1000).astype(np.int16).tobytes()
+    fuerte = (np.ones(480) * 12000).astype(np.int16).tobytes()
+
+    assert _nivel(silencio) == 0
+    assert 0 < _nivel(flojo) < _nivel(fuerte) <= 100
+    assert _nivel(b"") == 0
+
+
+def test_input_level_reflects_the_gain():
+    """Era el bug: el deslizador no movía el medidor porque medían micros distintos."""
+    from fluent_speak.infrastructure.vad.webrtc_vad import _nivel
+    from fluent_speak.shared.audio_utils import apply_gain
+
+    np = pytest.importorskip("numpy")
+    chunk = (np.ones(480) * 2000).astype(np.int16).tobytes()
+
+    assert _nivel(apply_gain(chunk, 3.0)) > _nivel(chunk)

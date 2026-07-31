@@ -6,6 +6,7 @@
 #   ""            núcleo: ollama + faster-whisper + edge-tts   (~1 GB)
 #   "cloud"       + OpenAI / Groq
 #   "mic"         + captura de micrófono local (pyaudio, webrtcvad)
+#   "gpu"         + cuBLAS y cuDNN para que Whisper corra en la GPU
 #   "cloud,mic"   combinaciones separadas por coma
 #   "tts-local"   + Coqui TTS, que arrastra torch (~+2 GB con la rueda CPU)
 #
@@ -62,6 +63,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         libsndfile1 \
     && rm -rf /var/lib/apt/lists/*
 
+# ctranslate2 abre libcublas y libcudnn con dlopen y no las busca en el venv,
+# así que hay que señalarle dónde las dejó pip (extra `gpu`). Es inofensivo
+# cuando no están: el enlazador ignora los directorios que no existen.
+ENV NVIDIA_LIBS=/opt/venv/lib/python3.12/site-packages/nvidia
+ENV LD_LIBRARY_PATH="$NVIDIA_LIBS/cublas/lib:$NVIDIA_LIBS/cudnn/lib"
+
 ENV VIRTUAL_ENV=/opt/venv \
     PATH="/opt/venv/bin:$PATH" \
     PYTHONUNBUFFERED=1 \
@@ -83,9 +90,13 @@ ENV VIRTUAL_ENV=/opt/venv \
 
 COPY --from=builder /opt/venv /opt/venv
 
-# Usuario sin privilegios; el GID 29 es el grupo `audio` de Debian, necesario
-# para leer /dev/snd cuando se pasa el micrófono del host.
-RUN groupadd -r fluent && useradd -r -g fluent -G audio fluent \
+# Usuario sin privilegios, con el UID del host: el socket y la cookie de
+# PulseAudio son del usuario que lanzó la sesión y tienen permisos 600, así que
+# sin coincidir el UID no hay audio. El grupo `audio` da acceso a /dev/snd.
+ARG UID=1000
+ARG GID=1000
+RUN groupadd -g $GID fluent 2>/dev/null || groupmod -n fluent $(getent group $GID | cut -d: -f1) \
+    && useradd -u $UID -g $GID -G audio -m fluent \
     && mkdir -p /models/numba /models/matplotlib \
     && chown -R fluent:fluent /models
 

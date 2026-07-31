@@ -93,7 +93,10 @@ fmt: $(STAMP) ## Formatea y arregla lo que ruff sepa arreglar
 
 # ─── En contenedores ─────────────────────────────────────────────────
 
-up: ## Levanta app + ollama en Docker
+.env: ## Ids del usuario para que el contenedor acceda al audio del host
+	@printf 'UID=%s\nGID=%s\n' "$$(id -u)" "$$(id -g)" > .env
+
+up: .env ## Levanta app + ollama en Docker
 	@docker compose up -d
 	@echo "==> Interfaz en http://localhost:$(PORT)"
 	@echo "==> Si es la primera vez: make pull"

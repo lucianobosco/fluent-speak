@@ -14,8 +14,11 @@ services:
     build:
       context: .
       args:
-        # `mic` hace falta para la escucha continua; añadí "tts-local" para Coqui
-        EXTRAS: "cloud,mic"
+        # `mic` para la escucha continua, `gpu` para que Whisper use la tarjeta
+        EXTRAS: "cloud,mic,gpu"
+        # Para poder leer el socket y la cookie de PulseAudio del host
+        UID: "${UID:-1000}"
+        GID: "${GID:-1000}"
     image: fluent-speak:latest
     ports:
       - "8501:8501"
@@ -26,6 +29,7 @@ services:
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       GROQ_API_KEY: ${GROQ_API_KEY:-}
       PULSE_SERVER: unix:/run/pulse/native
+      PULSE_COOKIE: /run/pulse/cookie
     # Audio del host: la escucha continua captura el micrófono de la máquina
     # donde corre el proceso, y la respuesta suena por sus altavoces.
     # En macOS y Windows esto no funciona: Docker Desktop no pasa audio.
@@ -39,10 +43,20 @@ services:
       # Caché de modelos de STT/TTS
       - models:/models
       - ${XDG_RUNTIME_DIR}/pulse/native:/run/pulse/native
+      - ${HOME}/.config/pulse/cookie:/run/pulse/cookie:ro
     depends_on:
       ollama:
         condition: service_healthy
     restart: unless-stopped
+    # GPU: requiere driver NVIDIA y nvidia-container-toolkit en el host.
+    # Sin ellos, `docker compose up` falla; quitá este bloque para ir por CPU.
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
 
   ollama:
     image: ollama/ollama:latest
@@ -58,14 +72,15 @@ services:
       retries: 12
       start_period: 20s
     restart: unless-stopped
-    # GPU: requiere nvidia-container-toolkit en el host
-    # deploy:
-    #   resources:
-    #     reservations:
-    #       devices:
-    #         - driver: nvidia
-    #           count: all
-    #           capabilities: [gpu]
+    # GPU: requiere driver NVIDIA y nvidia-container-toolkit en el host.
+    # Sin ellos, `docker compose up` falla; quitá este bloque para ir por CPU.
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
 
   # ── Micrófono local (solo Linux) ───────────────────────────────────
   # Servicio aparte porque necesita una imagen con el extra `mic` y acceso
@@ -77,6 +92,8 @@ services:
       context: .
       args:
         EXTRAS: "mic"
+        UID: "${UID:-1000}"
+        GID: "${GID:-1000}"
     image: fluent-speak:mic
     command: ["listen"]
     stdin_open: true
@@ -88,6 +105,7 @@ services:
       GROQ_API_KEY: ${GROQ_API_KEY:-}
       # PulseAudio/PipeWire del host, vía socket
       PULSE_SERVER: unix:/run/pulse/native
+      PULSE_COOKIE: /run/pulse/cookie
     devices:
       # ALSA directo, por si no hay PulseAudio
       - /dev/snd:/dev/snd
@@ -98,7 +116,8 @@ services:
       - models:/models
       # El socket de PulseAudio/PipeWire del usuario que lanza el compose
       - ${XDG_RUNTIME_DIR}/pulse/native:/run/pulse/native
-      - ${HOME}/.config/pulse/cookie:/home/fluent/.config/pulse/cookie:ro
+      - ${HOME}/.config/pulse/cookie:/run/pulse/cookie:ro
+      - ${HOME}/.config/pulse/cookie:/run/pulse/cookie:ro
     depends_on:
       ollama:
         condition: service_healthy

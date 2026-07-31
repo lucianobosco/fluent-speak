@@ -32,13 +32,17 @@ cloud = ["openai>=1.0"]
 #   - transformers<5: usa isin_mps_friendly, que desapareció en la 5.x
 #   - extra [codec]: desde torch 2.9 la E/S de audio necesita torchcodec
 tts-local = ["coqui-tts[codec]", "transformers<5"]
+# Aceleración por GPU de faster-whisper. ctranslate2 enlaza con cuBLAS y cuDNN
+# en tiempo de ejecución y no los declara nadie, así que van aquí.
+# Requiere driver NVIDIA en el host y el runtime nvidia en Docker.
+gpu = ["nvidia-cublas-cu12", "nvidia-cudnn-cu12"]
 # Captura de micrófono local y tecla global.
 # webrtcvad-wheels en vez de webrtcvad: el paquete original importa pkg_resources,
 # que setuptools 81+ ya no expone, así que `import webrtcvad` falla en Python 3.12.
 # El fork expone el mismo módulo y además trae ruedas precompiladas.
 mic = ["pyaudio", "webrtcvad-wheels", "sounddevice", "pynput"]
 dev = ["pytest", "pytest-asyncio", "ruff"]
-all = ["fluent-speak[cloud,tts-local,mic,dev]"]
+all = ["fluent-speak[cloud,tts-local,mic,gpu,dev]"]
 
 [project.scripts]
 fluent-speak = "fluent_speak.adapters.cli.commands:main"

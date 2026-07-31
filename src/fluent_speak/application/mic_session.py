@@ -38,6 +38,8 @@ class SessionState:
 
     running: bool = False
     error: str | None = None
+    # Nivel de entrada 0-100 de lo último que oyó el micrófono
+    input_level: int = 0
     # Audio sintetizado por mensaje del asistente, con la misma clave que usa la UI
     audio_by_message: dict[str, tuple[str, bytes]] = field(default_factory=dict)
 
@@ -61,9 +63,11 @@ class MicSession:
     def snapshot(self) -> SessionState:
         """Copia del estado, segura de leer desde el hilo de Streamlit."""
         with self._lock:
+            vad = self._vad
             return SessionState(
                 running=self._state.running,
                 error=self._state.error,
+                input_level=getattr(vad, "input_level", 0) if vad else 0,
                 audio_by_message=dict(self._state.audio_by_message),
             )
 

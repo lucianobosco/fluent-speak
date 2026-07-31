@@ -68,6 +68,7 @@ class WebRTCVAD(VoiceActivityDetector):
         self._sample_rate = sample_rate
         self._chunk_duration_ms = chunk_duration_ms
         self._input_gain = input_gain
+        self._input_level = 0  # 0-100, el último nivel medido
         self._vad: Any = None  # se crea perezosamente: webrtcvad es una extensión C
 
         # Control de estado
@@ -82,6 +83,14 @@ class WebRTCVAD(VoiceActivityDetector):
         # WebRTC VAD trabaja con frames de 10/20/30ms; pyaudio lee frames, no bytes
         self._frames_per_chunk = int(self._sample_rate * self._chunk_duration_ms / 1000)
         self._bytes_per_chunk = self._frames_per_chunk * 2  # 16-bit mono
+
+    @property
+    def input_level(self) -> int:
+        """Nivel de entrada del último chunk, de 0 a 100, ya con la ganancia.
+
+        Es lo que oye de verdad el detector, no lo que capta el navegador.
+        """
+        return self._input_level
 
     @property
     def is_listening(self) -> bool:
@@ -200,6 +209,7 @@ class WebRTCVAD(VoiceActivityDetector):
                 # La ganancia va antes de detectar: con un micrófono bajo, el VAD
                 # no llegaría a considerarlo voz y no se dispararía ningún turno.
                 chunk = apply_gain(chunk, self._input_gain)
+                self._input_level = _nivel(chunk)
 
                 # Verificar si es voz con WebRTC VAD
                 is_voice = vad.is_speech(chunk, self._sample_rate)
@@ -280,6 +290,7 @@ class WebRTCVAD(VoiceActivityDetector):
 
     def stop(self) -> None:
         """Detiene el VAD de manera limpia."""
+        self._input_level = 0
         self._is_listening = False
         logger.info("VAD stop solicitado")
 
@@ -290,3 +301,27 @@ class WebRTCVAD(VoiceActivityDetector):
     def __exit__(self, exc_type, exc_val, exc_tb):
         """Limpia recursos al salir del contexto."""
         self.stop()
+
+
+# Suelo del vúmetro en dBFS: por debajo de esto se considera silencio
+_RANGO_DB = 60.0
+
+
+def _nivel(chunk: bytes) -> int:
+    """Nivel de un chunk PCM en una escala 0-100, cómoda para una barra.
+
+    En decibelios y no lineal: la voz vive entre -40 y -10 dBFS, y en escala
+    lineal todo eso se aplasta contra el cero. Se mapea el rango [-60, 0] dBFS
+    a [0, 100], que es lo que hace cualquier vúmetro.
+    """
+    import numpy as np
+
+    if not chunk:
+        return 0
+    muestras = np.frombuffer(chunk, dtype=np.int16).astype(np.float32) / 32768.0
+    rms = float(np.sqrt(np.mean(muestras**2)))
+    if rms <= 0:
+        return 0
+
+    dbfs = 20 * np.log10(rms)
+    return int(max(0.0, min(100.0, (dbfs + _RANGO_DB) / _RANGO_DB * 100)))
