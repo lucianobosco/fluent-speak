@@ -24,10 +24,12 @@ except ImportError:
     pyaudio = None
 
 from fluent_speak.domain.port.vad_port import VoiceActivityDetector
-from fluent_speak.shared.audio_utils import apply_gain
+from fluent_speak.shared.audio_utils import apply_gain, to_mono_16k
 from fluent_speak.shared.logger_config import get_logger
 
 logger = get_logger(__name__)
+
+SAMPLE_RATE_OBJETIVO = 16000
 
 
 class WebRTCVAD(VoiceActivityDetector):
@@ -181,15 +183,22 @@ class WebRTCVAD(VoiceActivityDetector):
                 device = self._audio_stream.get_device_info_by_index(  # type: ignore[union-attr]
                     self._device_index
                 )
-            logger.info(f"VAD usando micrófono: [{device.get('index')}] {device.get('name')}")
+            # Cada dispositivo abre a lo suyo: el micrófono interno de un
+            # portátil suele ser estéreo a 44,1 o 48 kHz, y pedirle 16 kHz mono
+            # falla con "Invalid sample rate". Se abre a lo que dé y se convierte.
+            src_rate, src_channels = _formato_nativo(device)
+            src_frames = int(self._frames_per_chunk * src_rate / self._sample_rate)
+            logger.info(
+                f"VAD usando micrófono: [{device.get('index')}] {device.get('name')} "
+                f"({src_rate} Hz, {src_channels} canal(es))"
+            )
 
-            # Abrir stream de audio
             stream = self._audio_stream.open(  # type: ignore[union-attr]
-                format=pyaudio.paInt16,  # 16-bit
-                channels=1,  # mono
-                rate=self._sample_rate,
+                format=pyaudio.paInt16,
+                channels=src_channels,
+                rate=src_rate,
                 input=True,
-                frames_per_buffer=self._frames_per_chunk,
+                frames_per_buffer=src_frames,
                 input_device_index=int(device.get("index")),
             )
 
@@ -205,10 +214,12 @@ class WebRTCVAD(VoiceActivityDetector):
             while self._is_listening:
                 try:
                     # pyaudio.read() cuenta frames, no bytes
-                    chunk = stream.read(self._frames_per_chunk, exception_on_overflow=False)
+                    chunk = stream.read(src_frames, exception_on_overflow=False)
                 except OSError as e:
                     logger.error(f"Error leyendo audio: {e}")
                     break
+
+                chunk = to_mono_16k(chunk, src_rate, src_channels)
 
                 if len(chunk) != self._bytes_per_chunk:
                     # WebRTC VAD exige el frame exacto; un chunk corto es fin de stream
@@ -333,3 +344,14 @@ def _nivel(chunk: bytes) -> int:
 
     dbfs = 20 * np.log10(rms)
     return int(max(0.0, min(100.0, (dbfs + _RANGO_DB) / _RANGO_DB * 100)))
+
+
+def _formato_nativo(device: dict) -> tuple[int, int]:
+    """Frecuencia y canales con los que el dispositivo sí se deja abrir.
+
+    Hay capturadoras que solo aceptan exactamente sus canales: pedir 2 a una de
+    4 falla con "Invalid number of channels". Se pide lo que declara.
+    """
+    rate = int(device.get("defaultSampleRate") or SAMPLE_RATE_OBJETIVO)
+    canales = max(1, int(device.get("maxInputChannels") or 1))
+    return rate, canales

@@ -1,37 +1,37 @@
+# Generado desde la interfaz. Se puede editar a mano igualmente.
+
 [llm]
-provider = "ollama"       # "openai", "ollama", "groq"
+provider = "ollama"
 model = "llama3.1"
-api_key = ""              # Vacío = se lee de OPENAI_API_KEY / GROQ_API_KEY
-host = "http://localhost:11434"   # Solo para ollama
+api_key = ""
+host = "http://ollama:11434"
 
 [stt]
 provider = "faster_whisper"
-model = "large-v3-turbo"  # tiny, base, small, medium, large-v3, large-v3-turbo
+model = "large-v3-turbo"
 language = "es"
-device = "cuda"           # "auto", "cpu", "cuda". Con GPU, large-v3 es viable
-compute_type = "float16"  # float16 en GPU; en CPU usá int8
-# Vocabulario del dominio: sin esto "Python" acaba transcrito como "país"
+device = "cuda"
+compute_type = "float16"
 initial_prompt = "Charla técnica en español rioplatense con voseo (fijate, mirá, decime, andá, tenés, podés, querés, sabés, contame). Términos: Python, JavaScript, Docker, Kubernetes, Jira, SEEN, Library, ticket, backlog, sprint, pull request, deploy, bucket, BigQuery, logs, commit, merge, endpoint, staging, Sentry, Grafana."
 
 [tts]
-provider = "edge_tts"     # "edge_tts", "coqui_tts"
-voice = "es-ES-AlvaroNeural"
+provider = "coqui_tts"
+voice = "/models/voces/ref_daniela.wav"
+device = "cuda"
+speed = 1.3
 
 [vad]
 provider = "webrtcvad"
-silence_threshold_ms = 1000   # ms de silencio antes de cerrar el turno (tu valor calibrado)
-sensitivity = 2           # 0 (leniente) a 3 (estricto)
-input_gain = 1.0          # Volumen del micrófono: 2.0 lo duplica, 0.5 lo baja
-# device_index = 4        # Micrófono a usar. Sin definir = el del sistema.
-#                         # `fluent-speak devices` lista los índices.
+silence_threshold_ms = 1000
+sensitivity = 2
+input_gain = 1.0
+device_index = 14
 
 [speaker]
-# Solo reacciona a tu voz. Sin esto, el ruido que el VAD toma por voz llega a
-# Whisper, que sobre ruido no calla: alucina muletillas ("Gracias.", "Y ya está.")
 enabled = true
 model_path = "/models/speaker/spk_resnet34.onnx"
 reference_path = "/models/speaker/voz_referencia.npy"
-threshold = 0.50         # Coseno mínimo. Más alto = más estricto
+threshold = 0.5
 
 [keyboard]
 toggle_key = "f9"

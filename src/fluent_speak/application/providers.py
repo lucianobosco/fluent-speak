@@ -94,7 +94,14 @@ def build_tts(settings: Settings) -> TextToSpeechProvider:
                 f"tts.voice='{cfg.voice}' no aplica a Coqui (espera un .wav de referencia); "
                 "se usará el modelo por defecto"
             )
-        return CoquiTTSSynthesizer(CoquiTTSConfig(speaker_wav=speaker_wav))
+        return CoquiTTSSynthesizer(
+            CoquiTTSConfig(
+                speaker_wav=speaker_wav,
+                language=settings.stt.language or "es",
+                device=cfg.device,
+                speed=cfg.speed,
+            )
+        )
 
     raise ValueError(f"Proveedor TTS no soportado: {cfg.provider}")
 
@@ -134,6 +141,33 @@ def build_speaker_verifier(settings: Settings):
     )
 
 
+# Los adapters cargan sus modelos de forma perezosa y los conservan dentro.
+# Construirlos de nuevo en cada conversación significaba volver a subir XTTS y
+# Whisper a la GPU cada vez: decenas de segundos mirando "preparando voz".
+_CACHE: dict[tuple, Providers] = {}
+
+
+def _clave(settings: Settings) -> tuple:
+    """Qué cambios obligan a rehacer los adapters. El resto no toca los modelos."""
+    llm, stt, tts = settings.llm, settings.stt, settings.tts
+    return (
+        llm.provider,
+        llm.model,
+        llm.host,
+        llm.api_key,
+        stt.provider,
+        stt.model,
+        stt.device,
+        stt.compute_type,
+        stt.language,
+        stt.initial_prompt,
+        tts.provider,
+        tts.voice,
+        tts.device,
+        tts.speed,
+    )
+
+
 @dataclass
 class Providers:
     """Bundle con todos los adapters ya construidos."""
@@ -144,13 +178,26 @@ class Providers:
 
     @classmethod
     def from_settings(cls, settings: Settings) -> Providers:
-        """Construye LLM + STT + TTS de una vez (el VAD se crea aparte, es opcional)."""
+        """Devuelve el bundle para esta configuración, reutilizándolo si ya existe.
+
+        El VAD se crea aparte porque es barato y depende del micrófono elegido.
+        """
+        clave = _clave(settings)
+        cacheado = _CACHE.get(clave)
+        if cacheado is not None:
+            logger.debug("Reutilizando adapters ya cargados")
+            return cacheado
+
         logger.info(
             f"Providers: llm={settings.llm.provider} "
             f"stt={settings.stt.provider} tts={settings.tts.provider}"
         )
-        return cls(
+        bundle = cls(
             llm=build_llm(settings),
             stt=build_stt(settings),
             tts=build_tts(settings),
         )
+        # Solo el último: dos configuraciones distintas no caben en la GPU
+        _CACHE.clear()
+        _CACHE[clave] = bundle
+        return bundle

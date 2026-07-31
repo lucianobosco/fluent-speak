@@ -36,6 +36,8 @@ class CoquiTTSConfig:
         config_path: Path to model config file (optional, auto-detected if None).
         speaker_wav: Reference audio for voice cloning (optional).
         language: Target language code (e.g. "es", "en").
+        device: "auto", "cuda" o "cpu". En CPU, XTTS tarda segundos por frase.
+        speed: Velocidad por defecto, si el modelo la soporta de forma nativa.
     """
 
     def __init__(
@@ -44,11 +46,15 @@ class CoquiTTSConfig:
         config_path: str | None = None,
         speaker_wav: str | None = None,
         language: str = "es",
+        device: str = "auto",
+        speed: float = 1.0,
     ) -> None:
         self.model_name = model_name
         self.config_path = config_path
         self.speaker_wav = speaker_wav
         self.language = language
+        self.device = device
+        self.speed = speed
 
 
 # ---------------------------------------------------------------------------
@@ -107,6 +113,13 @@ class CoquiTTSSynthesizer(TextToSpeechProvider):
             if getattr(model, "is_multi_lingual", False):
                 tts_kwargs.setdefault("language", self._config.language)
 
+            # XTTS acelera de forma nativa, sin tocar el tono. Remuestrear, que es
+            # lo que hace _adjust_speed, deja voz de ardilla.
+            velocidad = speed if speed != 1.0 else self._config.speed
+            nativa = velocidad != 1.0 and _acepta_speed(model)
+            if nativa:
+                tts_kwargs["speed"] = velocidad
+
             # TTS.api.TTS.tts() devuelve la forma de onda como lista de floats
             audio_array = np.asarray(model.tts(text=text, **tts_kwargs), dtype=np.float32)
 
@@ -116,9 +129,9 @@ class CoquiTTSSynthesizer(TextToSpeechProvider):
                 getattr(getattr(model, "synthesizer", None), "output_sample_rate", 22050),
             )
 
-            # Apply speed adjustment if needed
-            if speed != 1.0:
-                audio_array = _adjust_speed(audio_array, speed)
+            # Solo si el modelo no supo hacerlo él mismo
+            if velocidad != 1.0 and not nativa:
+                audio_array = _adjust_speed(audio_array, velocidad)
 
             return audio_array, int(sample_rate)
 
@@ -174,7 +187,19 @@ class CoquiTTSSynthesizer(TextToSpeechProvider):
             if self._config.config_path:
                 model_kwargs["config_path"] = self._config.config_path
 
-            self._model = TTS(**model_kwargs)
+            modelo = TTS(**model_kwargs)
+
+            # Sin esto XTTS corre en CPU y tarda segundos por frase
+            destino = self._config.device
+            if destino == "auto":
+                import torch  # type: ignore[import-untyped]
+
+                destino = "cuda" if torch.cuda.is_available() else "cpu"
+            if destino != "cpu":
+                modelo = modelo.to(destino)
+            logger.info(f"Coqui TTS en {destino}: {model_kwargs['model_name']}")
+
+            self._model = modelo
         return self._model
 
 
@@ -208,3 +233,13 @@ def _numpy_to_wav(audio: Any, sample_rate: int) -> bytes:  # type: ignore[unused
         audio = (audio * 32767).astype(np.int16)
 
     return pcm_to_wav_bytes(audio.tobytes(), sample_rate=sample_rate, num_channels=1)
+
+
+def _acepta_speed(model: Any) -> bool:
+    """True si el `tts()` del modelo admite el argumento `speed`."""
+    import inspect
+
+    try:
+        return "speed" in inspect.signature(model.tts).parameters
+    except (TypeError, ValueError):  # pragma: no cover - firma no inspeccionable
+        return False

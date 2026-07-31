@@ -99,3 +99,24 @@ def test_providers_bundle_builds_the_three_adapters():
     assert isinstance(providers.llm, OllamaLLM)
     assert isinstance(providers.stt, FasterWhisperSTT)
     assert isinstance(providers.tts, EdgeTTSSynthesizer)
+
+
+def test_the_same_configuration_reuses_the_loaded_adapters():
+    """Reconstruirlos volvía a subir XTTS y Whisper a la GPU en cada conversación."""
+    settings = Settings()
+
+    primero = Providers.from_settings(settings)
+    segundo = Providers.from_settings(Settings())
+
+    assert segundo is primero
+    assert segundo.stt is primero.stt
+
+
+def test_changing_the_model_rebuilds_them():
+    settings = Settings()
+    primero = Providers.from_settings(settings)
+
+    otro = Settings()
+    otro.stt.model = "tiny"
+
+    assert Providers.from_settings(otro) is not primero

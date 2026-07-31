@@ -108,16 +108,44 @@ async def test_each_phrase_produces_a_turn(providers, service, turn_done):
     assert conversation.message_count == 5
 
 
-async def test_speech_while_processing_is_dropped(providers, service):
-    """Sin pausa entre frases, la segunda se descarta: es lo que evita el eco del TTS."""
+async def test_speech_while_processing_is_dropped(service):
+    """Hablar encima del asistente descarta esa frase: es lo que evita el eco.
+
+    El primer turno se bloquea a propósito hasta que la segunda frase ya se ha
+    emitido. Sin ese cerrojo la prueba dependía de quién ganase la carrera y
+    fallaba de vez en cuando bajo carga.
+    """
+    segunda_emitida = threading.Event()
+
+    class LLMQueEspera(FakeLLM):
+        async def generate(self, messages, model=None, **kwargs):
+            # Suelta solo cuando el VAD ya intentó colar la segunda frase
+            await asyncio.get_running_loop().run_in_executor(None, segunda_emitida.wait, 5)
+            return self.response
+
+    class VADQueAvisa(FakeVAD):
+        def __init__(self, frases):
+            super().__init__(frases)
+            self._emitidas = 0
+
+        async def listen(self, on_speech_start, on_speech_end, silence_threshold_seconds=1.5):
+            def capture():
+                for frase in self._phrases:
+                    on_speech_start()
+                    with self._lock:
+                        self._buffer = frase
+                    on_speech_end()
+                    self._emitidas += 1
+                    if self._emitidas == 2:
+                        segunda_emitida.set()
+                self.stop()
+
+            await asyncio.to_thread(capture)
+
+    providers = FakeProviders(stt=FakeSTT(), llm=LLMQueEspera(), tts=FakeTTS())
     conversation = service.create_conversation("sys")
 
-    await run_listen_session(
-        providers,
-        FakeVAD([AUDIO, AUDIO]),  # sin turn_done: hablando encima
-        conversation,
-        service=service,
-    )
+    await run_listen_session(providers, VADQueAvisa([AUDIO, AUDIO]), conversation, service=service)
     await _drain()
 
     assert len(providers.stt.calls) == 1

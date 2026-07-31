@@ -9,6 +9,9 @@ from fluent_speak.shared.logger_config import get_logger
 
 logger = get_logger(__name__)
 
+# Lo que exigen WebRTC VAD y Whisper
+TARGET_RATE = 16000
+
 
 def pcm_to_wav_bytes(pcm_data: bytes, sample_rate: int = 16000, num_channels: int = 1) -> bytes:
     """Convierte PCM crudo (16-bit signed LE) a formato WAV en memoria."""
@@ -35,6 +38,51 @@ def pcm_to_wav_bytes(pcm_data: bytes, sample_rate: int = 16000, num_channels: in
     wav_buffer.extend(pcm_data)
 
     return bytes(wav_buffer)
+
+
+def to_mono_16k(pcm_data: bytes, src_rate: int, src_channels: int) -> bytes:
+    """Convierte PCM a 16 kHz mono, que es lo único que aceptan el VAD y Whisper.
+
+    Casi ningún dispositivo ALSA abre directamente a 16 kHz mono: el micrófono
+    interno de un portátil suele ser estéreo a 44,1 o 48 kHz. Abrir a lo que el
+    dispositivo dé y convertir aquí es lo que permite usar cualquiera.
+
+    Args:
+        pcm_data: PCM entrelazado, 16-bit signed LE.
+        src_rate: Frecuencia de origen.
+        src_channels: Canales de origen.
+
+    Returns:
+        PCM 16-bit signed LE, mono, a 16 kHz.
+    """
+    import numpy as np
+
+    if not pcm_data:
+        return pcm_data
+
+    muestras = np.frombuffer(pcm_data, dtype=np.int16).astype(np.float32)
+
+    if src_channels > 1:
+        # Recortar por si el chunk no trae marcos completos
+        util = (len(muestras) // src_channels) * src_channels
+        muestras = muestras[:util].reshape(-1, src_channels).mean(axis=1)
+
+    if src_rate != TARGET_RATE:
+        if src_rate % TARGET_RATE == 0:
+            # Ratio entero (48k, 32k): promediar grupos hace de filtro y decima
+            factor = src_rate // TARGET_RATE
+            util = (len(muestras) // factor) * factor
+            muestras = muestras[:util].reshape(-1, factor).mean(axis=1)
+        else:
+            # 44,1 kHz y demás: interpolación lineal, suficiente para voz
+            destino = int(len(muestras) * TARGET_RATE / src_rate)
+            muestras = np.interp(
+                np.linspace(0, len(muestras) - 1, destino),
+                np.arange(len(muestras)),
+                muestras,
+            )
+
+    return np.clip(muestras, -32768, 32767).astype(np.int16).tobytes()
 
 
 def apply_gain(pcm_data: bytes, gain: float) -> bytes:

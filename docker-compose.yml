@@ -15,7 +15,7 @@ services:
       context: .
       args:
         # `mic` para la escucha continua, `gpu` para que Whisper use la tarjeta
-        EXTRAS: "cloud,mic,gpu,speaker"
+        EXTRAS: "cloud,mic,gpu,speaker,tts-local"
         # Para poder leer el socket y la cookie de PulseAudio del host
         UID: "${UID:-1000}"
         GID: "${GID:-1000}"
@@ -39,7 +39,7 @@ services:
       - audio
     volumes:
       # Configuración editable sin reconstruir la imagen
-      - ./config:/app/config:ro
+      - ./config:/app/config
       # Caché de modelos de STT/TTS
       - models:/models
       - ${XDG_RUNTIME_DIR}/pulse/native:/run/pulse/native
@@ -112,7 +112,7 @@ services:
     group_add:
       - audio
     volumes:
-      - ./config:/app/config:ro
+      - ./config:/app/config
       - models:/models
       # El socket de PulseAudio/PipeWire del usuario que lanza el compose
       - ${XDG_RUNTIME_DIR}/pulse/native:/run/pulse/native

@@ -37,9 +37,16 @@ RUN python -m venv "$VIRTUAL_ENV"
 
 # torch se instala aparte y desde el índice de CPU: la rueda por defecto trae
 # CUDA y pesa unos 2,5 GB. Solo se necesita si se pide el extra tts-local.
+# La rueda por defecto de torch trae CUDA y pesa ~2,5 GB; la de CPU, 200 MB.
+# Con el extra `gpu` se quiere la de CUDA (XTTS en CPU tarda segundos por frase);
+# sin él, la ligera.
 RUN if echo ",$EXTRAS," | grep -q ",tts-local,"; then \
-        pip install --no-cache-dir torch torchaudio \
-            --index-url https://download.pytorch.org/whl/cpu; \
+        if echo ",$EXTRAS," | grep -q ",gpu,"; then \
+            pip install --no-cache-dir torch torchaudio; \
+        else \
+            pip install --no-cache-dir torch torchaudio \
+                --index-url https://download.pytorch.org/whl/cpu; \
+        fi; \
     fi
 
 WORKDIR /app
@@ -57,11 +64,17 @@ FROM python:3.12-slim
 
 # libportaudio2: runtime de pyaudio (el -dev solo hacía falta para compilar)
 # ffmpeg: decodificación de audio de faster-whisper y reproducción con ffplay
+# libasound2-plugins trae el puente ALSA->PulseAudio. Sin él solo se ven las
+# tarjetas crudas (hw:), no los cascos que gestiona PulseAudio.
 RUN apt-get update && apt-get install -y --no-install-recommends \
         ffmpeg \
         libportaudio2 \
         libsndfile1 \
+        libasound2-plugins \
     && rm -rf /var/lib/apt/lists/*
+
+# Que ALSA use PulseAudio por defecto dentro del contenedor
+RUN printf 'pcm.!default { type pulse }\nctl.!default { type pulse }\n' > /etc/asound.conf
 
 # ctranslate2 abre libcublas y libcudnn con dlopen y no las busca en el venv,
 # así que hay que señalarle dónde las dejó pip (extra `gpu`). Es inofensivo

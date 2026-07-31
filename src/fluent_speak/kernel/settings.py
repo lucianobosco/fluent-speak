@@ -78,6 +78,8 @@ class STTSettings:
 class TTSSettings:
     provider: str = "edge_tts"
     voice: str = "es-ES-AlvaroNeural"
+    device: str = "auto"  # "auto", "cuda", "cpu". Solo aplica a los TTS locales
+    speed: float = 1.0
 
 
 @dataclass
@@ -173,6 +175,45 @@ def _apply_env_overrides(settings: Settings) -> None:
         settings.llm.api_key = os.getenv(api_key_var) or settings.llm.api_key
 
     settings.llm.host = os.getenv("OLLAMA_HOST") or settings.llm.host
+
+
+def save_settings(settings: Settings, path: str | Path | None = None) -> Path:
+    """Escribe la configuración a disco, para que sobreviva al recargar.
+
+    No se usa una librería: el esquema es nuestro y solo tiene cadenas, números
+    y booleanos, así que un serializador de veinte líneas evita una dependencia.
+
+    Returns:
+        La ruta donde se escribió.
+    """
+    destino = Path(path) if path is not None else resolve_settings_path()
+    destino.parent.mkdir(parents=True, exist_ok=True)
+
+    lineas: list[str] = [
+        "# Generado desde la interfaz. Se puede editar a mano igualmente.",
+    ]
+    for seccion, valores in settings.to_dict().items():
+        lineas.append(f"\n[{seccion}]")
+        for clave, valor in valores.items():
+            if valor is None:
+                # Sin valor: se deja comentado para que se vea que existe
+                lineas.append(f"# {clave} =")
+            else:
+                lineas.append(f"{clave} = {_toml(valor)}")
+
+    destino.write_text("\n".join(lineas) + "\n", encoding="utf-8")
+    logger.info(f"Configuración guardada en {destino}")
+    return destino
+
+
+def _toml(valor: object) -> str:
+    """Serializa un escalar al formato TOML."""
+    if isinstance(valor, bool):
+        return "true" if valor else "false"
+    if isinstance(valor, (int, float)):
+        return str(valor)
+    texto = str(valor).replace("\\", "\\\\").replace('"', '\\"')
+    return f'"{texto}"'
 
 
 def _build(cls: type, values: dict) -> object:

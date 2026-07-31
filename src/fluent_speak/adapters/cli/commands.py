@@ -102,7 +102,7 @@ def listen(
         f"LLM: {settings.llm.provider}/{settings.llm.model} · "
         f"STT: {settings.stt.model} · TTS: {settings.tts.provider}"
     )
-    typer.echo("Hablá cuando quieras. Ctrl+C para salir.\n")
+    typer.echo("Ctrl+C para salir.\n")
 
     try:
         asyncio.run(_listen_loop(settings, mute=mute))
@@ -114,13 +114,15 @@ def listen(
 async def _listen_loop(settings: Settings, *, mute: bool) -> None:
     """Escucha el micrófono y ejecuta un turno de conversación por cada frase."""
     from fluent_speak.application.listen_session import run_listen_session
-    from fluent_speak.application.providers import Providers, build_vad
+    from fluent_speak.application.providers import Providers, build_speaker_verifier, build_vad
     from fluent_speak.application.voice_turn import DEFAULT_SYSTEM_PROMPT, VoiceTurn
+    from fluent_speak.application.warmup import warm_up
     from fluent_speak.domain.service.conversation_service import ConversationService
     from fluent_speak.infrastructure.audio.playback import play_audio
 
     providers = Providers.from_settings(settings)
     vad = build_vad(settings)
+    verificador = build_speaker_verifier(settings)
     service = ConversationService()
     conversation = service.create_conversation(DEFAULT_SYSTEM_PROMPT)
     conversation.start()
@@ -131,6 +133,18 @@ async def _listen_loop(settings: Settings, *, mute: bool) -> None:
         if not mute:
             await play_audio(turn.synthesis.audio_data, turn.synthesis.format)
 
+    # Cargar los modelos antes de escuchar, avisando de en qué va
+    await warm_up(
+        providers,
+        language=settings.stt.language,
+        model=settings.llm.model,
+        voice=settings.tts.voice,
+        speaker_verifier=verificador,
+        on_step=lambda paso: typer.echo(f"  preparando {paso}…"),
+        on_progress=lambda paso, detalle: typer.echo(f"    {paso}: {detalle}"),
+    )
+    typer.secho("Listo. Hablá cuando quieras.\n", fg=typer.colors.GREEN)
+
     # Ctrl+C tiene que llegar al hilo de captura, que no lo recibe por sí solo
     asyncio.get_running_loop().add_signal_handler(signal.SIGINT, vad.stop)
 
@@ -139,6 +153,7 @@ async def _listen_loop(settings: Settings, *, mute: bool) -> None:
         vad,
         conversation,
         service=service,
+        speaker_verifier=verificador,
         on_turn=show_turn,
         on_error=lambda exc: typer.secho(f"Error en el turno: {exc}", fg=typer.colors.RED),
         language=settings.stt.language,
