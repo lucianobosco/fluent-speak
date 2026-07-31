@@ -129,3 +129,34 @@ def test_other_formats_report_zero_instead_of_guessing():
 
     assert duration_of_encoded(b"\xff\xf3d\xc4" + b"\x00" * 100) == 0.0
     assert duration_of_encoded(b"") == 0.0
+
+
+def test_mp3_duration_is_read_from_the_container():
+    """edge-tts devuelve MP3: sin esto la velocidad de ese motor salía cero."""
+    import io
+    import wave
+
+    import av
+
+    from fluent_speak.transcriber.audio import duration_of_encoded
+
+    # Generar un MP3 de 1 s con av, que ya viene con faster-whisper
+    crudo = io.BytesIO()
+    with wave.open(crudo, "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(16000)
+        w.writeframes(np.zeros(16000, dtype=np.int16).tobytes())
+    crudo.seek(0)
+
+    salida = io.BytesIO()
+    with av.open(crudo) as entrada, av.open(salida, "w", format="mp3") as destino:
+        pista = destino.add_stream("mp3", rate=16000)
+        for marco in entrada.decode(audio=0):
+            marco.pts = None
+            for paquete in pista.encode(marco):
+                destino.mux(paquete)
+        for paquete in pista.encode(None):
+            destino.mux(paquete)
+
+    assert duration_of_encoded(salida.getvalue()) == pytest.approx(1.0, abs=0.1)

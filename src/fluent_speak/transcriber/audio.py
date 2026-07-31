@@ -45,20 +45,35 @@ def is_encoded(data: bytes) -> bool:
 def duration_of_encoded(data: bytes) -> float:
     """Segundos de un fichero de audio, sin decodificarlo entero.
 
-    Solo con WAV, que trae la duración en la cabecera. Para el resto se devuelve
-    cero: averiguarlo obligaría a decodificar, y quien llama solo lo usa para
-    informar de la velocidad.
+    El WAV la trae en la cabecera. Para el resto —MP3 sobre todo, que es lo que
+    devuelve edge-tts— se lee de los metadatos del contenedor con av, que ya
+    viene con faster-whisper. Sin esto, la velocidad de esos motores salía cero.
     """
     import io
     import wave
 
-    if data[:4] != b"RIFF":
+    if not data:
         return 0.0
+
+    if data[:4] == b"RIFF":
+        try:
+            with wave.open(io.BytesIO(data)) as w:
+                return w.getnframes() / w.getframerate()
+        except (OSError, wave.Error, ZeroDivisionError):
+            return 0.0
+
     try:
-        with wave.open(io.BytesIO(data)) as w:
-            return w.getnframes() / w.getframerate()
-    except (OSError, wave.Error, ZeroDivisionError):
-        return 0.0
+        import av
+
+        with av.open(io.BytesIO(data)) as contenedor:
+            if contenedor.duration:
+                return contenedor.duration / av.time_base
+            pista = contenedor.streams.audio[0]
+            if pista.duration and pista.time_base:
+                return float(pista.duration * pista.time_base)
+    except Exception:  # noqa: BLE001 - formato ilegible: se informa cero
+        pass
+    return 0.0
 
 
 def to_mono_16k(audio: RawAudio) -> bytes:

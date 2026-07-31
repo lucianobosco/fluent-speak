@@ -16,6 +16,8 @@ import typer
 app = typer.Typer(help="Transcriptor y su banco de pruebas.", no_args_is_help=True)
 
 RESULTADOS = Path("data/benchmark.json")
+RESULTADOS_VOZ = Path("data/benchmark-voz.json")
+VOCES = Path("data/voces")
 AUDIO = Path("data/es_ar_male")
 INDICE = Path("data/line_index_male.tsv")
 
@@ -81,6 +83,58 @@ def bench(
     ganador, motivo = pick_winner(resultados, max_wer=max_wer)
     typer.echo()
     typer.secho(motivo, fg=typer.colors.GREEN if ganador else typer.colors.YELLOW)
+
+
+# Motores de voz a comparar. Daniela viene del sistema anterior: la misma voz
+# en dos formatos, entrenada para Piper y como referencia de clonado para XTTS.
+VOCES_A_MEDIR = [
+    ("piper", "data/voces/es_AR-daniela-high.onnx"),
+    ("edge", "es-AR-TomasNeural"),
+    ("edge", "es-AR-ElenaNeural"),
+    ("xtts", "data/voces/ref_daniela.wav"),
+]
+
+
+@app.command("bench-voice")
+def bench_voice(
+    max_wer: float = typer.Option(0.05, help="Techo de WER de vuelta para darla por buena."),
+    only: str = typer.Option("", help="Filtra por motor, p. ej. 'piper'."),
+) -> None:
+    """Mide cada motor de voz: lo hace hablar y comprueba si se le entiende."""
+    from fluent_speak.benchmark.voice_runner import (
+        default_transcriber,
+        pick_winner,
+        run_voice,
+        save,
+    )
+    from fluent_speak.voice import VoiceConfig
+
+    typer.echo("Cargando el transcriptor, que hace de oído...")
+    oido = default_transcriber()
+    oido.warm_up()
+
+    a_medir = [(m, v) for m, v in VOCES_A_MEDIR if not only or only in m]
+    resultados = []
+
+    for numero, (motor, voz) in enumerate(a_medir, start=1):
+        typer.secho(f"[{numero}/{len(a_medir)}] {motor} · {Path(voz).stem}", fg=typer.colors.CYAN)
+        resultado = run_voice(VoiceConfig(engine=motor, voice=voz), oido)
+        resultados.append(resultado)
+
+        if resultado.error:
+            typer.secho(f"    falló: {resultado.error}", fg=typer.colors.RED)
+        else:
+            typer.echo(
+                f"    WER de vuelta {resultado.wer:.1%} · primer audio "
+                f"{resultado.first_chunk_s:.2f}s · {resultado.speed_ratio:.1f}x tiempo real"
+                f" · {resultado.vram_mb} MB"
+            )
+        save(resultados, RESULTADOS_VOZ)
+
+    ganador, motivo = pick_winner(resultados, max_wer=max_wer)
+    typer.echo()
+    typer.secho(motivo, fg=typer.colors.GREEN if ganador else typer.colors.YELLOW)
+    typer.echo("\nEscuchá las muestras en la interfaz para juzgar la naturalidad.")
 
 
 @app.command()

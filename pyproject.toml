@@ -23,6 +23,14 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# Motores de voz. Piper es local y ligero; edge va por red; xtts clona una voz
+# a cambio de arrastrar torch (~2 GB).
+piper = ["piper-tts"]
+edge = ["edge-tts"]
+# torch va explícito: coqui-tts 0.27 dejó de declararlo y sin él el motor
+# arranca y falla al primer uso. transformers<5 porque usa isin_mps_friendly,
+# que desapareció en la 5.x.
+xtts = ["coqui-tts[codec]", "transformers<5", "torch", "torchaudio"]
 # Proveedores LLM en la nube (Groq habla la API de OpenAI, así que comparten SDK)
 cloud = ["openai>=1.0"]
 # TTS local: arrastra torch (~2,5 GB con CUDA). Instalá la rueda CPU si no tenés GPU:

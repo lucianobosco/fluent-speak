@@ -1,0 +1,27 @@
+# Configuración por defecto de la voz.
+#
+# Elegida midiendo, no a ojo: `make bench-voice` sintetiza seis frases con
+# vocabulario técnico, las transcribe de vuelta con la caja 2 y compara con el
+# original. Si el transcriptor no entiende la voz, una persona tampoco.
+# Ver RESULTS.md para la tabla completa.
+#
+# Regla aplicada: descartar lo que supere el 5% de WER de vuelta y, de lo que
+# quede, el más rápido en empezar a sonar.
+
+[voice]
+engine = "edge"
+voice = "es-AR-TomasNeural"
+speed = 1.0
+
+# ── Si necesitás que funcione sin internet ─────────────────────────
+# edge-tts sintetiza en servidores de Microsoft: es la única parte del bucle
+# que sale a la red. La alternativa local es XTTS clonando tu voz Daniela: 3,0%
+# de WER de vuelta, pero 0,96 s hasta oír algo y 1,8 GB de VRAM.
+#
+#   engine = "xtts"
+#   voice = "data/voces/ref_daniela.wav"
+#   device = "cuda"
+#
+# Piper es el más ligero y no se eligió: 15,3% de WER de vuelta. Mastica el
+# vocabulario técnico en inglés, que es justo el que más se usa aquí — "pull
+# request" le sale "purre que esté" y "mergeado", "enverdeado".

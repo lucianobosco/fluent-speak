@@ -52,9 +52,15 @@ pasar, no cómo se transcribe.
   - [ ] Corte por silencio
   - [ ] Verificación de locutor y enrolamiento
   - [ ] Diagnóstico: nivel, frases descartadas y por qué
-- [ ] **Caja 3 — voz**
-  - [ ] Motores: edge-tts, XTTS con voz clonada, y valorar Piper
-  - [ ] Reproducción
+- [x] **Caja 3 — voz**
+  - [x] Tres motores tras el mismo protocolo: Piper, edge-tts y XTTS
+  - [x] Diagnóstico, con el tiempo hasta el primer audio aparte del total
+  - [x] Benchmark de inteligibilidad: sintetizar y transcribir de vuelta con la
+        caja 2 para medir el WER contra el original
+  - [x] Muestras de audio en la interfaz para juzgar la naturalidad a oído
+  - [x] 16 tests, sin red ni GPU
+  - [x] Configuración por defecto elegida midiendo (ver RESULTS.md)
+  - [ ] Reproducción: vive fuera de la caja, es cosa de quien la use
 - [ ] Unión con un modelo de razonamiento
 - [ ] Envoltorio de red, si hace falta. HTTP y WebSocket antes que gRPC: los
       navegadores no hablan gRPC sin un proxy delante, y a escala de localhost

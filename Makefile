@@ -1,12 +1,13 @@
 # fluent-speak — todo corre en Docker.
 
-EXTRAS  ?= gpu,dev
+EXTRAS  ?= gpu,dev,piper,edge,xtts
 PORT    ?= 8501
 SAMPLES ?= 20
 MAX_WER ?= 0.10
+MAX_WER_VOZ ?= 0.05
 
 .DEFAULT_GOAL := help
-.PHONY: help data build up down logs bench save winner test lint fmt shell clean
+.PHONY: help data voces build up down logs bench bench-voice save winner test lint fmt shell clean
 
 help: ## Muestra esta ayuda
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) \
@@ -34,9 +35,24 @@ bench: .env data ## Mide todas las combinaciones (SAMPLES=20 MAX_WER=0.10)
 
 save: ## Versiona el último benchmark en benchmarks/
 	@mkdir -p benchmarks
-	@test -f data/benchmark.json || { echo "No hay nada que guardar"; exit 1; }
-	@f="benchmarks/$$(python3 -c "import json;print(json.load(open('data/benchmark.json'))['fecha'][:10])")-$$(nvidia-smi --query-gpu=name --format=csv,noheader 2>/dev/null | head -1 | tr ' ' '-' | tr -d '()' | tr 'A-Z' 'a-z' || echo cpu).json"; \
-		cp data/benchmark.json "$$f" && echo "==> Guardado en $$f"
+	@gpu=$$(nvidia-smi --query-gpu=name --format=csv,noheader 2>/dev/null | head -1 | tr ' ' '-' | tr -d '()' | tr 'A-Z' 'a-z' || echo cpu); \
+	for origen in data/benchmark.json data/benchmark-voz.json; do \
+		test -f "$$origen" || continue; \
+		fecha=$$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['fecha'][:10])" "$$origen"); \
+		nombre=$$(basename "$$origen" .json); \
+		cp "$$origen" "benchmarks/$$fecha-$$nombre-$$gpu.json"; \
+		echo "==> Guardado benchmarks/$$fecha-$$nombre-$$gpu.json"; \
+	done
+
+voces: ## Comprueba que esté la voz Daniela recuperada de la copia anterior
+	@test -f data/voces/es_AR-daniela-high.onnx || { \
+		echo "==> Falta data/voces/es_AR-daniela-high.onnx (ver README)"; exit 1; }
+	@echo "==> Voces: $$(ls data/voces | tr '\n' ' ')"
+
+bench-voice: .env voces ## Mide los motores de voz (MAX_WER_VOZ=0.05)
+	@docker compose --profile bench run --rm --entrypoint fluent-speak bench \
+		bench-voice --max-wer $(MAX_WER_VOZ)
+	@$(MAKE) --no-print-directory save
 
 winner: .env ## Aplica la regla de decisión a lo ya medido
 	@docker compose --profile bench run --rm --entrypoint fluent-speak bench winner --max-wer $(MAX_WER)

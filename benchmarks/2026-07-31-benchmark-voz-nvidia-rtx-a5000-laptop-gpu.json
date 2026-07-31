@@ -1,0 +1,209 @@
+{
+  "fecha": "2026-07-31T15:38:16+00:00",
+  "resultados": [
+    {
+      "engine": "piper",
+      "voice": "data/voces/es_AR-daniela-high.onnx",
+      "wer": 0.15286195286195284,
+      "phrases": 6,
+      "audio_s": 15.011700680272108,
+      "elapsed_s": 2.3156316170134232,
+      "first_chunk_s": 0.3859386028355705,
+      "load_s": 0.8815476279996801,
+      "vram_mb": 0,
+      "sample_path": "data/muestras/piper-es_AR-daniela-high.wav",
+      "error": null,
+      "samples": [
+        {
+          "dicho": "Hola, ¿me escuchás bien?",
+          "entendido": "Hola, ¿me escuchás bien?",
+          "wer": 0.0,
+          "primer_audio_s": 0.238
+        },
+        {
+          "dicho": "Explicame qué es una lista por comprensión en Python.",
+          "entendido": "Explícame que es una lista por compensión en Python.",
+          "wer": 0.1111,
+          "primer_audio_s": 0.467
+        },
+        {
+          "dicho": "Revisá los logs del deploy y decime si hay errores.",
+          "entendido": "Revisa los logs del video y decime si hay errores.",
+          "wer": 0.1,
+          "primer_audio_s": 0.463
+        },
+        {
+          "dicho": "El pull request de ayer ya está mergeado en la rama principal.",
+          "entendido": "El purre que este de ayer ya está enverdeado en la rama principal.",
+          "wer": 0.3333,
+          "primer_audio_s": 0.376
+        },
+        {
+          "dicho": "Necesito consultar el bucket de BigQuery antes de cerrar el sprint.",
+          "entendido": "Necesito consultar el buquete Vickery antes de cerrar el Sprint.",
+          "wer": 0.2727,
+          "primer_audio_s": 0.446
+        },
+        {
+          "dicho": "Mirá el ticket del backlog, creo que está mal estimado.",
+          "entendido": "Mira el tiquete del backlog, creo que está mal estimado.",
+          "wer": 0.1,
+          "primer_audio_s": 0.325
+        }
+      ]
+    },
+    {
+      "engine": "edge",
+      "voice": "es-AR-TomasNeural",
+      "wer": 0.0,
+      "phrases": 6,
+      "audio_s": 22.919999999999998,
+      "elapsed_s": 2.490401205002854,
+      "first_chunk_s": 0.28909317083404557,
+      "load_s": 1.3590033631771803e-06,
+      "vram_mb": 0,
+      "sample_path": "data/muestras/edge-es-AR-TomasNeural.mp3",
+      "error": null,
+      "samples": [
+        {
+          "dicho": "Hola, ¿me escuchás bien?",
+          "entendido": "Hola, ¿me escuchas bien?",
+          "wer": 0.0,
+          "primer_audio_s": 0.322
+        },
+        {
+          "dicho": "Explicame qué es una lista por comprensión en Python.",
+          "entendido": "Explícame qué es una lista por comprensión en Python.",
+          "wer": 0.0,
+          "primer_audio_s": 0.289
+        },
+        {
+          "dicho": "Revisá los logs del deploy y decime si hay errores.",
+          "entendido": "Revisa los logs del deploy y decime si hay errores.",
+          "wer": 0.0,
+          "primer_audio_s": 0.277
+        },
+        {
+          "dicho": "El pull request de ayer ya está mergeado en la rama principal.",
+          "entendido": "El pull request de ayer ya está mergeado en la rama principal.",
+          "wer": 0.0,
+          "primer_audio_s": 0.273
+        },
+        {
+          "dicho": "Necesito consultar el bucket de BigQuery antes de cerrar el sprint.",
+          "entendido": "Necesito consultar el bucket de BigQuery antes de cerrar el sprint.",
+          "wer": 0.0,
+          "primer_audio_s": 0.299
+        },
+        {
+          "dicho": "Mirá el ticket del backlog, creo que está mal estimado.",
+          "entendido": "Mira el ticket del backlog, creo que está mal estimado.",
+          "wer": 0.0,
+          "primer_audio_s": 0.275
+        }
+      ]
+    },
+    {
+      "engine": "edge",
+      "voice": "es-AR-ElenaNeural",
+      "wer": 0.08063973063973064,
+      "phrases": 6,
+      "audio_s": 23.52,
+      "elapsed_s": 2.44049022001127,
+      "first_chunk_s": 0.2829700398348602,
+      "load_s": 4.500034265220165e-07,
+      "vram_mb": 0,
+      "sample_path": "data/muestras/edge-es-AR-ElenaNeural.mp3",
+      "error": null,
+      "samples": [
+        {
+          "dicho": "Hola, ¿me escuchás bien?",
+          "entendido": "Hola, ¿me escuchás bien?",
+          "wer": 0.0,
+          "primer_audio_s": 0.285
+        },
+        {
+          "dicho": "Explicame qué es una lista por comprensión en Python.",
+          "entendido": "Explícame qué es una lista por comprensión en Paisan.",
+          "wer": 0.1111,
+          "primer_audio_s": 0.282
+        },
+        {
+          "dicho": "Revisá los logs del deploy y decime si hay errores.",
+          "entendido": "Revisá los logs del deploy y decime si hay errores.",
+          "wer": 0.0,
+          "primer_audio_s": 0.288
+        },
+        {
+          "dicho": "El pull request de ayer ya está mergeado en la rama principal.",
+          "entendido": "El pull request de ayer ya está mergeado en la rama principal.",
+          "wer": 0.0,
+          "primer_audio_s": 0.248
+        },
+        {
+          "dicho": "Necesito consultar el bucket de BigQuery antes de cerrar el sprint.",
+          "entendido": "Necesito consultar el Baki TV Keri antes de cerrar el sprint.",
+          "wer": 0.2727,
+          "primer_audio_s": 0.301
+        },
+        {
+          "dicho": "Mirá el ticket del backlog, creo que está mal estimado.",
+          "entendido": "Mira el ticket del Backlow. Creo que está mal estimado.",
+          "wer": 0.1,
+          "primer_audio_s": 0.294
+        }
+      ]
+    },
+    {
+      "engine": "xtts",
+      "voice": "data/voces/ref_daniela.wav",
+      "wer": 0.030303030303030304,
+      "phrases": 6,
+      "audio_s": 21.934666666666665,
+      "elapsed_s": 5.780250198004069,
+      "first_chunk_s": 0.9633750330006782,
+      "load_s": 15.035693783996976,
+      "vram_mb": 1838,
+      "sample_path": "data/muestras/xtts-ref_daniela.wav",
+      "error": null,
+      "samples": [
+        {
+          "dicho": "Hola, ¿me escuchás bien?",
+          "entendido": "Hola, ¿me escuchas bien?",
+          "wer": 0.0,
+          "primer_audio_s": 1.281
+        },
+        {
+          "dicho": "Explicame qué es una lista por comprensión en Python.",
+          "entendido": "Explícame qué es una lista por comprensión en Python.",
+          "wer": 0.0,
+          "primer_audio_s": 1.092
+        },
+        {
+          "dicho": "Revisá los logs del deploy y decime si hay errores.",
+          "entendido": "Revisa los logs del deploy y decime si hay errores.",
+          "wer": 0.0,
+          "primer_audio_s": 0.731
+        },
+        {
+          "dicho": "El pull request de ayer ya está mergeado en la rama principal.",
+          "entendido": "El pull-request de ayer ya está mergeado en la rama principal.",
+          "wer": 0.0,
+          "primer_audio_s": 0.913
+        },
+        {
+          "dicho": "Necesito consultar el bucket de BigQuery antes de cerrar el sprint.",
+          "entendido": "¿Necesito consultar el bucket de Vickery antes de cerrar el sprint? ¿Qué?",
+          "wer": 0.1818,
+          "primer_audio_s": 0.982
+        },
+        {
+          "dicho": "Mirá el ticket del backlog, creo que está mal estimado.",
+          "entendido": "Mira el ticket del backlog, creo que está mal estimado.",
+          "wer": 0.0,
+          "primer_audio_s": 0.781
+        }
+      ]
+    }
+  ]
+}

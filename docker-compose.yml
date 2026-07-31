@@ -7,12 +7,16 @@ x-comun: &comun
   build:
     context: .
     args:
-      EXTRAS: "gpu,dev"
+      EXTRAS: "gpu,dev,piper,edge,xtts"
       UID: "${UID:-1000}"
       GID: "${GID:-1000}"
   image: fluent-speak:latest
   environment:
     HF_HOME: /models/huggingface
+    TTS_HOME: /models/coqui
+    COQUI_TOS_AGREED: "1"
+    NUMBA_CACHE_DIR: /models/numba
+    MPLCONFIGDIR: /models/matplotlib
   volumes:
     # Muestras y resultados, para poder mirarlos desde fuera
     - ./data:/app/data

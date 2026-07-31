@@ -44,6 +44,13 @@ ENV VIRTUAL_ENV=/opt/venv \
     PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     HF_HOME=/models/huggingface \
+    TTS_HOME=/models/coqui \
+    # XTTS pide aceptar su licencia por stdin y en un contenedor eso cuelga
+    COQUI_TOS_AGREED=1 \
+    # numba y matplotlib, que arrastra Coqui, escriben caché al importar y por
+    # defecto lo intentan dentro de site-packages, donde no se puede
+    NUMBA_CACHE_DIR=/models/numba \
+    MPLCONFIGDIR=/models/matplotlib \
     STREAMLIT_SERVER_HEADLESS=true \
     STREAMLIT_SERVER_ADDRESS=0.0.0.0 \
     STREAMLIT_BROWSER_GATHER_USAGE_STATS=false

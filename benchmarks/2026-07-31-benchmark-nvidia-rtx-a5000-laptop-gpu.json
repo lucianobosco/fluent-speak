@@ -1,0 +1,1613 @@
+{
+  "fecha": "2026-07-31T15:07:36+00:00",
+  "resultados": [
+    {
+      "model": "tiny",
+      "device": "cuda",
+      "compute_type": "float16",
+      "wer": 0.18962287712287712,
+      "samples": 20,
+      "audio_s": 94.72,
+      "elapsed_s": 2.828941893989395,
+      "load_s": 3.1105893700005254,
+      "vram_mb": 298,
+      "error": null,
+      "transcriptions": [
+        {
+          "id": "arm_06136_01392392097",
+          "referencia": "¿Me ayudás a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
+          "transcrito": "Me ayudas a buscar una tienda donde pueda comprarle un regalo a mi mamá.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_09334_02069744309",
+          "referencia": "Estoy acá con una amiga discutiendo sobre enfermedades mentales",
+          "transcrito": "Estoy acá con una amiga discutiendo sobre enfermedades mentales.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_09334_00497592021",
+          "referencia": "¿En qué calle está la casa?",
+          "transcrito": "¿En qué caje está la casa?",
+          "wer": 0.1667
+        },
+        {
+          "id": "arm_00610_00645568864",
+          "referencia": "Quiero que me des tu opinión sobre la situación económica del país.",
+          "transcrito": "Quiero que me de esto opinión sobre la situación económica del país.",
+          "wer": 0.1667
+        },
+        {
+          "id": "arm_07049_01090816678",
+          "referencia": "Los hamsters comen zanahorias",
+          "transcrito": "Los cámsters comenzan a ories.",
+          "wer": 1.0
+        },
+        {
+          "id": "arm_08421_00477844608",
+          "referencia": "El mango me encanta",
+          "transcrito": "El mango me encanta.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_06136_01335194328",
+          "referencia": "Lo importante de este mundo es dejarse llevar por los años.",
+          "transcrito": "Lo importante de este mundo es dejarse llevar por los años.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_08421_01041743698",
+          "referencia": "¿Hay algo en la lista de regalos con el envío gratis?",
+          "transcrito": "Hay algo en la lista de regalos con el envío gratis.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_05223_01647768933",
+          "referencia": "Quiero cambiar mi auto porque tiene muchos problemas.",
+          "transcrito": "Quiero cambiar mi auto porque tiene muchos problemas.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_04310_00764738383",
+          "referencia": "A Sofia y a Pablo les gustan el karaoke y el sushi",
+          "transcrito": "Asofia y apablo, le gustan el carauque y el suje.",
+          "wer": 0.5833
+        },
+        {
+          "id": "arm_02484_00813200075",
+          "referencia": "Durante el temblor recuerde permanecer en calma, no correr, no gritar, no empujar",
+          "transcrito": "Durante el temblor, recuerde permanecer en calma, no correr, no gritar, no empujar.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_07049_00904692470",
+          "referencia": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
+          "transcrito": "Estoy entus llamado con meterme a jugar en el equipo de futuro.",
+          "wer": 0.2727
+        },
+        {
+          "id": "arm_09334_00285113528",
+          "referencia": "¿Podés verificar si hay alguna zapatería cerca de la casa de mis primos?",
+          "transcrito": "Podés verificar si algunas apaterías cerca de la casa de mis primos.",
+          "wer": 0.2308
+        },
+        {
+          "id": "arm_08421_01694495241",
+          "referencia": "Su trabajo es arriesgado y profundo",
+          "transcrito": "Su trabajo es arregado y profundo.",
+          "wer": 0.1667
+        },
+        {
+          "id": "arm_06136_02109768581",
+          "referencia": "El caballo está amarrado",
+          "transcrito": "El caballo está amarrado.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_08784_00798638638",
+          "referencia": "¿Me puedes decir que teléfono debo comprar?",
+          "transcrito": "¿Me puedes decir qué teléfono deba comprar?",
+          "wer": 0.1429
+        },
+        {
+          "id": "arm_02484_01622388083",
+          "referencia": "El piyama de rayas es azul",
+          "transcrito": "El pijama de rayas es azul.",
+          "wer": 0.1667
+        },
+        {
+          "id": "arm_08421_00874457932",
+          "referencia": "Si querés la compro y te la mando, llega pasado mañana",
+          "transcrito": "Si querés la compra y te la mando, llega a pasado mañana.",
+          "wer": 0.1818
+        },
+        {
+          "id": "arm_04310_00564533273",
+          "referencia": "Estoy muy ocupada con el trabajo",
+          "transcrito": "Estoy muy ocupada con el trabajo.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_01523_01311544344",
+          "referencia": "¿Conoces los hornos indios para hacer tandoori?",
+          "transcrito": "Con los enos ornos índios para ser tandori.",
+          "wer": 0.7143
+        }
+      ]
+    },
+    {
+      "model": "base",
+      "device": "cuda",
+      "compute_type": "float16",
+      "wer": 0.13372460872460873,
+      "samples": 20,
+      "audio_s": 94.72,
+      "elapsed_s": 2.7482925209915265,
+      "load_s": 0.3302866159938276,
+      "vram_mb": 224,
+      "error": null,
+      "transcriptions": [
+        {
+          "id": "arm_06136_01392392097",
+          "referencia": "¿Me ayudás a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
+          "transcrito": "¿Me ayudas a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_09334_02069744309",
+          "referencia": "Estoy acá con una amiga discutiendo sobre enfermedades mentales",
+          "transcrito": "Estoy acá con una amiga discutiendo sobre enfermedades mentales.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_09334_00497592021",
+          "referencia": "¿En qué calle está la casa?",
+          "transcrito": "¿En qué caja está la casa?",
+          "wer": 0.1667
+        },
+        {
+          "id": "arm_00610_00645568864",
+          "referencia": "Quiero que me des tu opinión sobre la situación económica del país.",
+          "transcrito": "Quiero que me des tu opinión sobre la situación económica del país.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_07049_01090816678",
+          "referencia": "Los hamsters comen zanahorias",
+          "transcrito": "Los campsters comenzan a orias.",
+          "wer": 1.0
+        },
+        {
+          "id": "arm_08421_00477844608",
+          "referencia": "El mango me encanta",
+          "transcrito": "El mango me encanta.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_06136_01335194328",
+          "referencia": "Lo importante de este mundo es dejarse llevar por los años.",
+          "transcrito": "Lo importante de este mundo es dejarse llevar por los años.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_08421_01041743698",
+          "referencia": "¿Hay algo en la lista de regalos con el envío gratis?",
+          "transcrito": "Hay algo en la lista de regalos con el envío gratis.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_05223_01647768933",
+          "referencia": "Quiero cambiar mi auto porque tiene muchos problemas.",
+          "transcrito": "Quiero cambiar mi auto porque tiene muchos problemas.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_04310_00764738383",
+          "referencia": "A Sofia y a Pablo les gustan el karaoke y el sushi",
+          "transcrito": "Asofía y a Pablo le gustan el karaoke y el suje.",
+          "wer": 0.3333
+        },
+        {
+          "id": "arm_02484_00813200075",
+          "referencia": "Durante el temblor recuerde permanecer en calma, no correr, no gritar, no empujar",
+          "transcrito": "Durante el temblor, recuerde permanecer en calma, no correr, no gritar, no empujar.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_07049_00904692470",
+          "referencia": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
+          "transcrito": "Estoy entusiasmado con meterme a jugana en el equipo de fútbol.",
+          "wer": 0.0909
+        },
+        {
+          "id": "arm_09334_00285113528",
+          "referencia": "¿Podés verificar si hay alguna zapatería cerca de la casa de mis primos?",
+          "transcrito": "Puedes verificar si hay algunas zapaterías cerca de la casa de mis primos?",
+          "wer": 0.2308
+        },
+        {
+          "id": "arm_08421_01694495241",
+          "referencia": "Su trabajo es arriesgado y profundo",
+          "transcrito": "Su trabajo es arreggado y profundo.",
+          "wer": 0.1667
+        },
+        {
+          "id": "arm_06136_02109768581",
+          "referencia": "El caballo está amarrado",
+          "transcrito": "El caballo está amarrado.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_08784_00798638638",
+          "referencia": "¿Me puedes decir que teléfono debo comprar?",
+          "transcrito": "¿Me puedes decir que teléfono debo comprar?",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_02484_01622388083",
+          "referencia": "El piyama de rayas es azul",
+          "transcrito": "El pichama de rayas es azul.",
+          "wer": 0.1667
+        },
+        {
+          "id": "arm_08421_00874457932",
+          "referencia": "Si querés la compro y te la mando, llega pasado mañana",
+          "transcrito": "Si querés la compra y te la mando, llega pasado mañana.",
+          "wer": 0.0909
+        },
+        {
+          "id": "arm_04310_00564533273",
+          "referencia": "Estoy muy ocupada con el trabajo",
+          "transcrito": "Estoy muy ocupada con el trabajo.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_01523_01311544344",
+          "referencia": "¿Conoces los hornos indios para hacer tandoori?",
+          "transcrito": "Conocen los hornos indios para ser tandori.",
+          "wer": 0.4286
+        }
+      ]
+    },
+    {
+      "model": "small",
+      "device": "cuda",
+      "compute_type": "float16",
+      "wer": 0.05499084249084248,
+      "samples": 20,
+      "audio_s": 94.72,
+      "elapsed_s": 3.2477387549952255,
+      "load_s": 0.5407441889983602,
+      "vram_mb": 640,
+      "error": null,
+      "transcriptions": [
+        {
+          "id": "arm_06136_01392392097",
+          "referencia": "¿Me ayudás a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
+          "transcrito": "¿Me ayudas a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_09334_02069744309",
+          "referencia": "Estoy acá con una amiga discutiendo sobre enfermedades mentales",
+          "transcrito": "Estoy acá con una amiga discutiendo sobre enfermedades mentales.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_09334_00497592021",
+          "referencia": "¿En qué calle está la casa?",
+          "transcrito": "¿En qué calle está la casa?",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_00610_00645568864",
+          "referencia": "Quiero que me des tu opinión sobre la situación económica del país.",
+          "transcrito": "Quiero que me des tu opinión sobre la situación económica del país.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_07049_01090816678",
+          "referencia": "Los hamsters comen zanahorias",
+          "transcrito": "Los campsters comen zanahorias.",
+          "wer": 0.25
+        },
+        {
+          "id": "arm_08421_00477844608",
+          "referencia": "El mango me encanta",
+          "transcrito": "El mango me encanta.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_06136_01335194328",
+          "referencia": "Lo importante de este mundo es dejarse llevar por los años.",
+          "transcrito": "Lo importante de este mundo es dejarse llevar por los años.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_08421_01041743698",
+          "referencia": "¿Hay algo en la lista de regalos con el envío gratis?",
+          "transcrito": "¿Hay algo en la lista de regalos con el envío gratis?",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_05223_01647768933",
+          "referencia": "Quiero cambiar mi auto porque tiene muchos problemas.",
+          "transcrito": "Quiero cambiar mi auto porque tiene muchos problemas.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_04310_00764738383",
+          "referencia": "A Sofia y a Pablo les gustan el karaoke y el sushi",
+          "transcrito": "A Sofía y a Pablo le gustan el karaoke y el suyé.",
+          "wer": 0.1667
+        },
+        {
+          "id": "arm_02484_00813200075",
+          "referencia": "Durante el temblor recuerde permanecer en calma, no correr, no gritar, no empujar",
+          "transcrito": "Durante el temblor, recuerde permanecer en calma, no correr, no gritar, no empujar.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_07049_00904692470",
+          "referencia": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
+          "transcrito": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_09334_00285113528",
+          "referencia": "¿Podés verificar si hay alguna zapatería cerca de la casa de mis primos?",
+          "transcrito": "¿Puedes verificar si hay algunas zapaterías cerca de la casa de mis primos?",
+          "wer": 0.2308
+        },
+        {
+          "id": "arm_08421_01694495241",
+          "referencia": "Su trabajo es arriesgado y profundo",
+          "transcrito": "Su trabajo es arriesgado y profundo.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_06136_02109768581",
+          "referencia": "El caballo está amarrado",
+          "transcrito": "El caballo está amarrado.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_08784_00798638638",
+          "referencia": "¿Me puedes decir que teléfono debo comprar?",
+          "transcrito": "¿Me puedes decir qué teléfono debo comprar?",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_02484_01622388083",
+          "referencia": "El piyama de rayas es azul",
+          "transcrito": "El pijama de rayas es azul.",
+          "wer": 0.1667
+        },
+        {
+          "id": "arm_08421_00874457932",
+          "referencia": "Si querés la compro y te la mando, llega pasado mañana",
+          "transcrito": "Si querés la compro y te la mando, llega pasado mañana.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_04310_00564533273",
+          "referencia": "Estoy muy ocupada con el trabajo",
+          "transcrito": "Estoy muy ocupada con el trabajo.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_01523_01311544344",
+          "referencia": "¿Conoces los hornos indios para hacer tandoori?",
+          "transcrito": "Conoce los hornos indios para ser tandoori.",
+          "wer": 0.2857
+        }
+      ]
+    },
+    {
+      "model": "medium",
+      "device": "cuda",
+      "compute_type": "float16",
+      "wer": 0.023809523809523808,
+      "samples": 20,
+      "audio_s": 94.72,
+      "elapsed_s": 5.253901742013113,
+      "load_s": 1.285610553000879,
+      "vram_mb": 1919,
+      "error": null,
+      "transcriptions": [
+        {
+          "id": "arm_06136_01392392097",
+          "referencia": "¿Me ayudás a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
+          "transcrito": "¿Me ayudas a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_09334_02069744309",
+          "referencia": "Estoy acá con una amiga discutiendo sobre enfermedades mentales",
+          "transcrito": "Estoy acá con una amiga discutiendo sobre enfermedades mentales.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_09334_00497592021",
+          "referencia": "¿En qué calle está la casa?",
+          "transcrito": "¿En qué calle está la casa?",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_00610_00645568864",
+          "referencia": "Quiero que me des tu opinión sobre la situación económica del país.",
+          "transcrito": "Quiero que me dé tu opinión sobre la situación económica del país.",
+          "wer": 0.0833
+        },
+        {
+          "id": "arm_07049_01090816678",
+          "referencia": "Los hamsters comen zanahorias",
+          "transcrito": "Los hamsters comen zanahorias.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_08421_00477844608",
+          "referencia": "El mango me encanta",
+          "transcrito": "El mango me encanta.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_06136_01335194328",
+          "referencia": "Lo importante de este mundo es dejarse llevar por los años.",
+          "transcrito": "Lo importante de este mundo es dejarse llevar por los años.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_08421_01041743698",
+          "referencia": "¿Hay algo en la lista de regalos con el envío gratis?",
+          "transcrito": "¿Hay algo en la lista de regalos con el envío gratis?",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_05223_01647768933",
+          "referencia": "Quiero cambiar mi auto porque tiene muchos problemas.",
+          "transcrito": "Quiero cambiar mi auto porque tiene muchos problemas.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_04310_00764738383",
+          "referencia": "A Sofia y a Pablo les gustan el karaoke y el sushi",
+          "transcrito": "A Sofía y a Pablo le gustan el karaoke y el sushi.",
+          "wer": 0.0833
+        },
+        {
+          "id": "arm_02484_00813200075",
+          "referencia": "Durante el temblor recuerde permanecer en calma, no correr, no gritar, no empujar",
+          "transcrito": "Durante el temblor, recuerde permanecer en calma, no correr, no gritar, no empujar.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_07049_00904692470",
+          "referencia": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
+          "transcrito": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_09334_00285113528",
+          "referencia": "¿Podés verificar si hay alguna zapatería cerca de la casa de mis primos?",
+          "transcrito": "¿Podés verificar si hay alguna zapatería cerca de la casa de mis primos?",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_08421_01694495241",
+          "referencia": "Su trabajo es arriesgado y profundo",
+          "transcrito": "Su trabajo es arriesgado y profundo.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_06136_02109768581",
+          "referencia": "El caballo está amarrado",
+          "transcrito": "El caballo está amarrado.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_08784_00798638638",
+          "referencia": "¿Me puedes decir que teléfono debo comprar?",
+          "transcrito": "¿Me puedes decir qué teléfono debo comprar?",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_02484_01622388083",
+          "referencia": "El piyama de rayas es azul",
+          "transcrito": "El pijama de rayas es azul.",
+          "wer": 0.1667
+        },
+        {
+          "id": "arm_08421_00874457932",
+          "referencia": "Si querés la compro y te la mando, llega pasado mañana",
+          "transcrito": "Si querés la compro y te la mando, llega pasado mañana.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_04310_00564533273",
+          "referencia": "Estoy muy ocupada con el trabajo",
+          "transcrito": "Estoy muy ocupada con el trabajo.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_01523_01311544344",
+          "referencia": "¿Conoces los hornos indios para hacer tandoori?",
+          "transcrito": "Conocer los hornos indios para hacer tandoori.",
+          "wer": 0.1429
+        }
+      ]
+    },
+    {
+      "model": "large-v3-turbo",
+      "device": "cuda",
+      "compute_type": "float16",
+      "wer": 0.019642857142857142,
+      "samples": 20,
+      "audio_s": 94.72,
+      "elapsed_s": 5.050714667981083,
+      "load_s": 1.4719704050003202,
+      "vram_mb": 2080,
+      "error": null,
+      "transcriptions": [
+        {
+          "id": "arm_06136_01392392097",
+          "referencia": "¿Me ayudás a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
+          "transcrito": "¿Me ayudás a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_09334_02069744309",
+          "referencia": "Estoy acá con una amiga discutiendo sobre enfermedades mentales",
+          "transcrito": "Estoy acá con una amiga discutiendo sobre enfermedades mentales",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_09334_00497592021",
+          "referencia": "¿En qué calle está la casa?",
+          "transcrito": "¿En qué calle está la casa?",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_00610_00645568864",
+          "referencia": "Quiero que me des tu opinión sobre la situación económica del país.",
+          "transcrito": "Quiero que me des tu opinión sobre la situación económica del país",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_07049_01090816678",
+          "referencia": "Los hamsters comen zanahorias",
+          "transcrito": "Los hamsters comen zanahorias",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_08421_00477844608",
+          "referencia": "El mango me encanta",
+          "transcrito": "El mango me encanta",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_06136_01335194328",
+          "referencia": "Lo importante de este mundo es dejarse llevar por los años.",
+          "transcrito": "Lo importante de este mundo es dejarse llevar por los años",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_08421_01041743698",
+          "referencia": "¿Hay algo en la lista de regalos con el envío gratis?",
+          "transcrito": "¿Hay algo en la lista de regalos con el envío gratis?",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_05223_01647768933",
+          "referencia": "Quiero cambiar mi auto porque tiene muchos problemas.",
+          "transcrito": "Quiero cambiar mi auto porque tiene muchos problemas",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_04310_00764738383",
+          "referencia": "A Sofia y a Pablo les gustan el karaoke y el sushi",
+          "transcrito": "A Sofía y a Pablo le gustan el karaoke y el sushi",
+          "wer": 0.0833
+        },
+        {
+          "id": "arm_02484_00813200075",
+          "referencia": "Durante el temblor recuerde permanecer en calma, no correr, no gritar, no empujar",
+          "transcrito": "Durante el temblor recuerde permanecer en calma, no correr, no gritar, no empujar",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_07049_00904692470",
+          "referencia": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
+          "transcrito": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_09334_00285113528",
+          "referencia": "¿Podés verificar si hay alguna zapatería cerca de la casa de mis primos?",
+          "transcrito": "podés verificar si hay alguna zapatería cerca de la casa de mis primos",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_08421_01694495241",
+          "referencia": "Su trabajo es arriesgado y profundo",
+          "transcrito": "Su trabajo es arriesgado y profundo",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_06136_02109768581",
+          "referencia": "El caballo está amarrado",
+          "transcrito": "El caballo está amarrado",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_08784_00798638638",
+          "referencia": "¿Me puedes decir que teléfono debo comprar?",
+          "transcrito": "¿Me puedes decir qué teléfono debo comprar?",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_02484_01622388083",
+          "referencia": "El piyama de rayas es azul",
+          "transcrito": "El pijama de rayas es azul",
+          "wer": 0.1667
+        },
+        {
+          "id": "arm_08421_00874457932",
+          "referencia": "Si querés la compro y te la mando, llega pasado mañana",
+          "transcrito": "Si querés la compro y te la mando, llega pasado mañana",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_04310_00564533273",
+          "referencia": "Estoy muy ocupada con el trabajo",
+          "transcrito": "Estoy muy ocupada con el trabajo",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_01523_01311544344",
+          "referencia": "¿Conoces los hornos indios para hacer tandoori?",
+          "transcrito": "Conocer los hornos indios para hacer tandoori",
+          "wer": 0.1429
+        }
+      ]
+    },
+    {
+      "model": "large-v3",
+      "device": "cuda",
+      "compute_type": "float16",
+      "wer": 0.02678571428571428,
+      "samples": 20,
+      "audio_s": 94.72,
+      "elapsed_s": 7.7870284549935604,
+      "load_s": 2.3087204139956157,
+      "vram_mb": 3776,
+      "error": null,
+      "transcriptions": [
+        {
+          "id": "arm_06136_01392392097",
+          "referencia": "¿Me ayudás a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
+          "transcrito": "¿Me ayudás a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_09334_02069744309",
+          "referencia": "Estoy acá con una amiga discutiendo sobre enfermedades mentales",
+          "transcrito": "Estoy acá con una amiga discutiendo sobre enfermedades mentales.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_09334_00497592021",
+          "referencia": "¿En qué calle está la casa?",
+          "transcrito": "¿En qué calle está la casa?",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_00610_00645568864",
+          "referencia": "Quiero que me des tu opinión sobre la situación económica del país.",
+          "transcrito": "Quiero que me des tu opinión sobre la situación económica del país",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_07049_01090816678",
+          "referencia": "Los hamsters comen zanahorias",
+          "transcrito": "Los hamsters comen zanahorias.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_08421_00477844608",
+          "referencia": "El mango me encanta",
+          "transcrito": "el mango me encanta",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_06136_01335194328",
+          "referencia": "Lo importante de este mundo es dejarse llevar por los años.",
+          "transcrito": "Lo importante de este mundo es dejarse llevar por los años.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_08421_01041743698",
+          "referencia": "¿Hay algo en la lista de regalos con el envío gratis?",
+          "transcrito": "¿Hay algo en la lista de regalos con el envío gratis?",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_05223_01647768933",
+          "referencia": "Quiero cambiar mi auto porque tiene muchos problemas.",
+          "transcrito": "Quiero cambiar mi auto porque tiene muchos problemas.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_04310_00764738383",
+          "referencia": "A Sofia y a Pablo les gustan el karaoke y el sushi",
+          "transcrito": "A Sofía y a Pablo le gustan el karaoke y el sushi.",
+          "wer": 0.0833
+        },
+        {
+          "id": "arm_02484_00813200075",
+          "referencia": "Durante el temblor recuerde permanecer en calma, no correr, no gritar, no empujar",
+          "transcrito": "Durante el temblor recuerde permanecer en calma, no correr, no gritar, no empujar.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_07049_00904692470",
+          "referencia": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
+          "transcrito": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_09334_00285113528",
+          "referencia": "¿Podés verificar si hay alguna zapatería cerca de la casa de mis primos?",
+          "transcrito": "Podés verificar si hay alguna zapatería cerca de la casa de mis primos?",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_08421_01694495241",
+          "referencia": "Su trabajo es arriesgado y profundo",
+          "transcrito": "Su trabajo es arriesgado y profundo.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_06136_02109768581",
+          "referencia": "El caballo está amarrado",
+          "transcrito": "el caballo está amarrado",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_08784_00798638638",
+          "referencia": "¿Me puedes decir que teléfono debo comprar?",
+          "transcrito": "¿Me podés decir qué teléfono debo comprar?",
+          "wer": 0.1429
+        },
+        {
+          "id": "arm_02484_01622388083",
+          "referencia": "El piyama de rayas es azul",
+          "transcrito": "El pijama de rayas es azul.",
+          "wer": 0.1667
+        },
+        {
+          "id": "arm_08421_00874457932",
+          "referencia": "Si querés la compro y te la mando, llega pasado mañana",
+          "transcrito": "Si querés la compro y te la mando, llega pasado mañana.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_04310_00564533273",
+          "referencia": "Estoy muy ocupada con el trabajo",
+          "transcrito": "Estoy muy ocupada con el trabajo.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_01523_01311544344",
+          "referencia": "¿Conoces los hornos indios para hacer tandoori?",
+          "transcrito": "Conocer los hornos indios para hacer tandoori?",
+          "wer": 0.1429
+        }
+      ]
+    },
+    {
+      "model": "small",
+      "device": "cuda",
+      "compute_type": "int8_float16",
+      "wer": 0.06213369963369962,
+      "samples": 20,
+      "audio_s": 94.72,
+      "elapsed_s": 3.4290233919746242,
+      "load_s": 0.8254571329962346,
+      "vram_mb": 288,
+      "error": null,
+      "transcriptions": [
+        {
+          "id": "arm_06136_01392392097",
+          "referencia": "¿Me ayudás a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
+          "transcrito": "¿Me ayudas a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_09334_02069744309",
+          "referencia": "Estoy acá con una amiga discutiendo sobre enfermedades mentales",
+          "transcrito": "Estoy acá con una amiga discutiendo sobre enfermedades mentales.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_09334_00497592021",
+          "referencia": "¿En qué calle está la casa?",
+          "transcrito": "¿En qué calle está la casa?",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_00610_00645568864",
+          "referencia": "Quiero que me des tu opinión sobre la situación económica del país.",
+          "transcrito": "Quiero que me des tu opinión sobre la situación económica del país.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_07049_01090816678",
+          "referencia": "Los hamsters comen zanahorias",
+          "transcrito": "Los campsters comen zanahorias.",
+          "wer": 0.25
+        },
+        {
+          "id": "arm_08421_00477844608",
+          "referencia": "El mango me encanta",
+          "transcrito": "El mango me encanta.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_06136_01335194328",
+          "referencia": "Lo importante de este mundo es dejarse llevar por los años.",
+          "transcrito": "Lo importante de este mundo es dejarse llevar por los años.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_08421_01041743698",
+          "referencia": "¿Hay algo en la lista de regalos con el envío gratis?",
+          "transcrito": "¿Hay algo en la lista de regalos con el envío gratis?",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_05223_01647768933",
+          "referencia": "Quiero cambiar mi auto porque tiene muchos problemas.",
+          "transcrito": "Quiero cambiar mi auto porque tiene muchos problemas.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_04310_00764738383",
+          "referencia": "A Sofia y a Pablo les gustan el karaoke y el sushi",
+          "transcrito": "A Sofía y a Pablo le gustan el karaoke y el suyé.",
+          "wer": 0.1667
+        },
+        {
+          "id": "arm_02484_00813200075",
+          "referencia": "Durante el temblor recuerde permanecer en calma, no correr, no gritar, no empujar",
+          "transcrito": "Durante el temblor, recuerde permanecer en calma, no correr, no gritar, no empujar.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_07049_00904692470",
+          "referencia": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
+          "transcrito": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_09334_00285113528",
+          "referencia": "¿Podés verificar si hay alguna zapatería cerca de la casa de mis primos?",
+          "transcrito": "¿Puedes verificar si hay algunas zapaterías cerca de la casa de mis primos?",
+          "wer": 0.2308
+        },
+        {
+          "id": "arm_08421_01694495241",
+          "referencia": "Su trabajo es arriesgado y profundo",
+          "transcrito": "Su trabajo es arriesgado y profundo.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_06136_02109768581",
+          "referencia": "El caballo está amarrado",
+          "transcrito": "El caballo está amarrado.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_08784_00798638638",
+          "referencia": "¿Me puedes decir que teléfono debo comprar?",
+          "transcrito": "¿Me puedes decir qué teléfono debo comprar?",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_02484_01622388083",
+          "referencia": "El piyama de rayas es azul",
+          "transcrito": "El pijama de rayas es azul.",
+          "wer": 0.1667
+        },
+        {
+          "id": "arm_08421_00874457932",
+          "referencia": "Si querés la compro y te la mando, llega pasado mañana",
+          "transcrito": "Si querés la compro y te la mando, llega pasado mañana.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_04310_00564533273",
+          "referencia": "Estoy muy ocupada con el trabajo",
+          "transcrito": "Estoy muy ocupada con el trabajo.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_01523_01311544344",
+          "referencia": "¿Conoces los hornos indios para hacer tandoori?",
+          "transcrito": "Conoce los hornos indios para ser Tandori.",
+          "wer": 0.4286
+        }
+      ]
+    },
+    {
+      "model": "medium",
+      "device": "cuda",
+      "compute_type": "int8_float16",
+      "wer": 0.023809523809523808,
+      "samples": 20,
+      "audio_s": 94.72,
+      "elapsed_s": 5.263379754993366,
+      "load_s": 1.7291705680036102,
+      "vram_mb": 894,
+      "error": null,
+      "transcriptions": [
+        {
+          "id": "arm_06136_01392392097",
+          "referencia": "¿Me ayudás a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
+          "transcrito": "¿Me ayudas a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_09334_02069744309",
+          "referencia": "Estoy acá con una amiga discutiendo sobre enfermedades mentales",
+          "transcrito": "Estoy acá con una amiga discutiendo sobre enfermedades mentales.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_09334_00497592021",
+          "referencia": "¿En qué calle está la casa?",
+          "transcrito": "¿En qué calle está la casa?",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_00610_00645568864",
+          "referencia": "Quiero que me des tu opinión sobre la situación económica del país.",
+          "transcrito": "Quiero que me dé tu opinión sobre la situación económica del país.",
+          "wer": 0.0833
+        },
+        {
+          "id": "arm_07049_01090816678",
+          "referencia": "Los hamsters comen zanahorias",
+          "transcrito": "Los hamsters comen zanahorias.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_08421_00477844608",
+          "referencia": "El mango me encanta",
+          "transcrito": "¡El mango me encanta!",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_06136_01335194328",
+          "referencia": "Lo importante de este mundo es dejarse llevar por los años.",
+          "transcrito": "Lo importante de este mundo es dejarse llevar por los años.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_08421_01041743698",
+          "referencia": "¿Hay algo en la lista de regalos con el envío gratis?",
+          "transcrito": "¿Hay algo en la lista de regalos con el envío gratis?",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_05223_01647768933",
+          "referencia": "Quiero cambiar mi auto porque tiene muchos problemas.",
+          "transcrito": "Quiero cambiar mi auto porque tiene muchos problemas.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_04310_00764738383",
+          "referencia": "A Sofia y a Pablo les gustan el karaoke y el sushi",
+          "transcrito": "A Sofía y a Pablo le gustan el karaoke y el sushi.",
+          "wer": 0.0833
+        },
+        {
+          "id": "arm_02484_00813200075",
+          "referencia": "Durante el temblor recuerde permanecer en calma, no correr, no gritar, no empujar",
+          "transcrito": "Durante el temblor, recuerde permanecer en calma, no correr, no gritar, no empujar.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_07049_00904692470",
+          "referencia": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
+          "transcrito": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_09334_00285113528",
+          "referencia": "¿Podés verificar si hay alguna zapatería cerca de la casa de mis primos?",
+          "transcrito": "¿Podés verificar si hay alguna zapatería cerca de la casa de mis primos?",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_08421_01694495241",
+          "referencia": "Su trabajo es arriesgado y profundo",
+          "transcrito": "Su trabajo es arriesgado y profundo.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_06136_02109768581",
+          "referencia": "El caballo está amarrado",
+          "transcrito": "El caballo está amarrado.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_08784_00798638638",
+          "referencia": "¿Me puedes decir que teléfono debo comprar?",
+          "transcrito": "¿Me puedes decir qué teléfono debo comprar?",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_02484_01622388083",
+          "referencia": "El piyama de rayas es azul",
+          "transcrito": "El pijama de rayas es azul.",
+          "wer": 0.1667
+        },
+        {
+          "id": "arm_08421_00874457932",
+          "referencia": "Si querés la compro y te la mando, llega pasado mañana",
+          "transcrito": "Si querés la compro y te la mando, llega pasado mañana.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_04310_00564533273",
+          "referencia": "Estoy muy ocupada con el trabajo",
+          "transcrito": "Estoy muy ocupada con el trabajo.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_01523_01311544344",
+          "referencia": "¿Conoces los hornos indios para hacer tandoori?",
+          "transcrito": "Conocer los hornos indios para hacer tandoori.",
+          "wer": 0.1429
+        }
+      ]
+    },
+    {
+      "model": "large-v3-turbo",
+      "device": "cuda",
+      "compute_type": "int8_float16",
+      "wer": 0.019642857142857142,
+      "samples": 20,
+      "audio_s": 94.72,
+      "elapsed_s": 4.958248770999489,
+      "load_s": 2.0279779470001813,
+      "vram_mb": 1056,
+      "error": null,
+      "transcriptions": [
+        {
+          "id": "arm_06136_01392392097",
+          "referencia": "¿Me ayudás a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
+          "transcrito": "¿Me ayudas a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_09334_02069744309",
+          "referencia": "Estoy acá con una amiga discutiendo sobre enfermedades mentales",
+          "transcrito": "Estoy acá con una amiga discutiendo sobre enfermedades mentales",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_09334_00497592021",
+          "referencia": "¿En qué calle está la casa?",
+          "transcrito": "¿En qué calle está la casa?",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_00610_00645568864",
+          "referencia": "Quiero que me des tu opinión sobre la situación económica del país.",
+          "transcrito": "Quiero que me des tu opinión sobre la situación económica del país",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_07049_01090816678",
+          "referencia": "Los hamsters comen zanahorias",
+          "transcrito": "Los hámsters comen zanahorias",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_08421_00477844608",
+          "referencia": "El mango me encanta",
+          "transcrito": "El mango me encanta",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_06136_01335194328",
+          "referencia": "Lo importante de este mundo es dejarse llevar por los años.",
+          "transcrito": "Lo importante de este mundo es dejarse llevar por los años",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_08421_01041743698",
+          "referencia": "¿Hay algo en la lista de regalos con el envío gratis?",
+          "transcrito": "¿Hay algo en la lista de regalos con el envío gratis?",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_05223_01647768933",
+          "referencia": "Quiero cambiar mi auto porque tiene muchos problemas.",
+          "transcrito": "Quiero cambiar mi auto porque tiene muchos problemas",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_04310_00764738383",
+          "referencia": "A Sofia y a Pablo les gustan el karaoke y el sushi",
+          "transcrito": "A Sofía y a Pablo le gustan el karaoke y el sushi",
+          "wer": 0.0833
+        },
+        {
+          "id": "arm_02484_00813200075",
+          "referencia": "Durante el temblor recuerde permanecer en calma, no correr, no gritar, no empujar",
+          "transcrito": "Durante el temblor recuerde permanecer en calma, no correr, no gritar, no empujar",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_07049_00904692470",
+          "referencia": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
+          "transcrito": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_09334_00285113528",
+          "referencia": "¿Podés verificar si hay alguna zapatería cerca de la casa de mis primos?",
+          "transcrito": "podés verificar si hay alguna zapatería cerca de la casa de mis primos",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_08421_01694495241",
+          "referencia": "Su trabajo es arriesgado y profundo",
+          "transcrito": "Su trabajo es arriesgado y profundo",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_06136_02109768581",
+          "referencia": "El caballo está amarrado",
+          "transcrito": "El caballo está amarrado",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_08784_00798638638",
+          "referencia": "¿Me puedes decir que teléfono debo comprar?",
+          "transcrito": "¿Me puedes decir qué teléfono debo comprar?",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_02484_01622388083",
+          "referencia": "El piyama de rayas es azul",
+          "transcrito": "El pijama de rayas es azul",
+          "wer": 0.1667
+        },
+        {
+          "id": "arm_08421_00874457932",
+          "referencia": "Si querés la compro y te la mando, llega pasado mañana",
+          "transcrito": "Si querés la compro y te la mando, llega pasado mañana",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_04310_00564533273",
+          "referencia": "Estoy muy ocupada con el trabajo",
+          "transcrito": "Estoy muy ocupada con el trabajo",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_01523_01311544344",
+          "referencia": "¿Conoces los hornos indios para hacer tandoori?",
+          "transcrito": "Conocer los hornos indios para hacer tandoori",
+          "wer": 0.1429
+        }
+      ]
+    },
+    {
+      "model": "tiny",
+      "device": "cpu",
+      "compute_type": "int8",
+      "wer": 0.19319430569430568,
+      "samples": 20,
+      "audio_s": 94.72,
+      "elapsed_s": 6.3929032949963585,
+      "load_s": 0.37019070299720624,
+      "vram_mb": 0,
+      "error": null,
+      "transcriptions": [
+        {
+          "id": "arm_06136_01392392097",
+          "referencia": "¿Me ayudás a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
+          "transcrito": "Me asudas a buscar una tienda donde pueda comprarle un regalo a mi mamá.",
+          "wer": 0.0714
+        },
+        {
+          "id": "arm_09334_02069744309",
+          "referencia": "Estoy acá con una amiga discutiendo sobre enfermedades mentales",
+          "transcrito": "Estoy acá con una amiga discutiendo sobre enfermedades mentales.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_09334_00497592021",
+          "referencia": "¿En qué calle está la casa?",
+          "transcrito": "¿En qué caje está la casa?",
+          "wer": 0.1667
+        },
+        {
+          "id": "arm_00610_00645568864",
+          "referencia": "Quiero que me des tu opinión sobre la situación económica del país.",
+          "transcrito": "Quiero que me de esto opinión sobre la situación económica del país.",
+          "wer": 0.1667
+        },
+        {
+          "id": "arm_07049_01090816678",
+          "referencia": "Los hamsters comen zanahorias",
+          "transcrito": "Los cámsters comenzan a ories.",
+          "wer": 1.0
+        },
+        {
+          "id": "arm_08421_00477844608",
+          "referencia": "El mango me encanta",
+          "transcrito": "El mango me encanta.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_06136_01335194328",
+          "referencia": "Lo importante de este mundo es dejarse llevar por los años.",
+          "transcrito": "Lo importante de este mundo es dejarse llevar por los años.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_08421_01041743698",
+          "referencia": "¿Hay algo en la lista de regalos con el envío gratis?",
+          "transcrito": "Hay algo en la lista de regalos con el envío gratis.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_05223_01647768933",
+          "referencia": "Quiero cambiar mi auto porque tiene muchos problemas.",
+          "transcrito": "Quiero cambiar mi auto porque tiene muchos problemas.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_04310_00764738383",
+          "referencia": "A Sofia y a Pablo les gustan el karaoke y el sushi",
+          "transcrito": "Asofía y apablo, le gustan el carauque y el suje.",
+          "wer": 0.5833
+        },
+        {
+          "id": "arm_02484_00813200075",
+          "referencia": "Durante el temblor recuerde permanecer en calma, no correr, no gritar, no empujar",
+          "transcrito": "Durante el temblor, recuerde permanecer en calma, no correr, no gritar, no empujar.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_07049_00904692470",
+          "referencia": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
+          "transcrito": "Estoy entus llamado con meterme a jugar en el equipo de futuro.",
+          "wer": 0.2727
+        },
+        {
+          "id": "arm_09334_00285113528",
+          "referencia": "¿Podés verificar si hay alguna zapatería cerca de la casa de mis primos?",
+          "transcrito": "Podés verificar si algunas apaterías cerca de la casa de mis primos.",
+          "wer": 0.2308
+        },
+        {
+          "id": "arm_08421_01694495241",
+          "referencia": "Su trabajo es arriesgado y profundo",
+          "transcrito": "Su trabajo es arregado y profundo.",
+          "wer": 0.1667
+        },
+        {
+          "id": "arm_06136_02109768581",
+          "referencia": "El caballo está amarrado",
+          "transcrito": "El caballo está amarrado.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_08784_00798638638",
+          "referencia": "¿Me puedes decir que teléfono debo comprar?",
+          "transcrito": "¿Me puedes decir qué teléfono deba comprar?",
+          "wer": 0.1429
+        },
+        {
+          "id": "arm_02484_01622388083",
+          "referencia": "El piyama de rayas es azul",
+          "transcrito": "El pijama de rayas es azul.",
+          "wer": 0.1667
+        },
+        {
+          "id": "arm_08421_00874457932",
+          "referencia": "Si querés la compro y te la mando, llega pasado mañana",
+          "transcrito": "Si querés la compra y te la mando, llega a pasado mañana.",
+          "wer": 0.1818
+        },
+        {
+          "id": "arm_04310_00564533273",
+          "referencia": "Estoy muy ocupada con el trabajo",
+          "transcrito": "Estoy muy ocupada con el trabajo.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_01523_01311544344",
+          "referencia": "¿Conoces los hornos indios para hacer tandoori?",
+          "transcrito": "Con los enos ornos índios para ser tandori.",
+          "wer": 0.7143
+        }
+      ]
+    },
+    {
+      "model": "base",
+      "device": "cpu",
+      "compute_type": "int8",
+      "wer": 0.13372460872460873,
+      "samples": 20,
+      "audio_s": 94.72,
+      "elapsed_s": 10.280527672010066,
+      "load_s": 0.4615463250011089,
+      "vram_mb": 0,
+      "error": null,
+      "transcriptions": [
+        {
+          "id": "arm_06136_01392392097",
+          "referencia": "¿Me ayudás a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
+          "transcrito": "¿Me ayudas a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_09334_02069744309",
+          "referencia": "Estoy acá con una amiga discutiendo sobre enfermedades mentales",
+          "transcrito": "Estoy acá con una amiga discutiendo sobre enfermedades mentales.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_09334_00497592021",
+          "referencia": "¿En qué calle está la casa?",
+          "transcrito": "¿En qué caja está la casa?",
+          "wer": 0.1667
+        },
+        {
+          "id": "arm_00610_00645568864",
+          "referencia": "Quiero que me des tu opinión sobre la situación económica del país.",
+          "transcrito": "Quiero que me des tu opinión sobre la situación económica del país.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_07049_01090816678",
+          "referencia": "Los hamsters comen zanahorias",
+          "transcrito": "Los campsters comenzan a orias.",
+          "wer": 1.0
+        },
+        {
+          "id": "arm_08421_00477844608",
+          "referencia": "El mango me encanta",
+          "transcrito": "El mango me encanta.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_06136_01335194328",
+          "referencia": "Lo importante de este mundo es dejarse llevar por los años.",
+          "transcrito": "Lo importante de este mundo es dejarse llevar por los años.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_08421_01041743698",
+          "referencia": "¿Hay algo en la lista de regalos con el envío gratis?",
+          "transcrito": "Hay algo en la lista de regalos con el envío gratis.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_05223_01647768933",
+          "referencia": "Quiero cambiar mi auto porque tiene muchos problemas.",
+          "transcrito": "Quiero cambiar mi auto porque tiene muchos problemas.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_04310_00764738383",
+          "referencia": "A Sofia y a Pablo les gustan el karaoke y el sushi",
+          "transcrito": "Asofia y a Pablo le gustan el karaoke y el suje.",
+          "wer": 0.3333
+        },
+        {
+          "id": "arm_02484_00813200075",
+          "referencia": "Durante el temblor recuerde permanecer en calma, no correr, no gritar, no empujar",
+          "transcrito": "Durante el temblor, recuerde permanecer en calma, no correr, no gritar, no empujar.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_07049_00904692470",
+          "referencia": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
+          "transcrito": "Estoy entusiasmado con meterme a jugana en el equipo de fútbol.",
+          "wer": 0.0909
+        },
+        {
+          "id": "arm_09334_00285113528",
+          "referencia": "¿Podés verificar si hay alguna zapatería cerca de la casa de mis primos?",
+          "transcrito": "Puedes verificar si hay algunas zapaterías cerca de la casa de mis primos?",
+          "wer": 0.2308
+        },
+        {
+          "id": "arm_08421_01694495241",
+          "referencia": "Su trabajo es arriesgado y profundo",
+          "transcrito": "Su trabajo es arreggado y profundo.",
+          "wer": 0.1667
+        },
+        {
+          "id": "arm_06136_02109768581",
+          "referencia": "El caballo está amarrado",
+          "transcrito": "El caballo está amarrado.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_08784_00798638638",
+          "referencia": "¿Me puedes decir que teléfono debo comprar?",
+          "transcrito": "¿Me puedes decir que teléfono debo comprar?",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_02484_01622388083",
+          "referencia": "El piyama de rayas es azul",
+          "transcrito": "El pichama de rayas es azul.",
+          "wer": 0.1667
+        },
+        {
+          "id": "arm_08421_00874457932",
+          "referencia": "Si querés la compro y te la mando, llega pasado mañana",
+          "transcrito": "Si querés la compra y te la mando, llega pasado mañana.",
+          "wer": 0.0909
+        },
+        {
+          "id": "arm_04310_00564533273",
+          "referencia": "Estoy muy ocupada con el trabajo",
+          "transcrito": "Estoy muy ocupada con el trabajo.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_01523_01311544344",
+          "referencia": "¿Conoces los hornos indios para hacer tandoori?",
+          "transcrito": "Conocen los hornos indios para ser Tandori.",
+          "wer": 0.4286
+        }
+      ]
+    },
+    {
+      "model": "small",
+      "device": "cpu",
+      "compute_type": "int8",
+      "wer": 0.05499084249084248,
+      "samples": 20,
+      "audio_s": 94.72,
+      "elapsed_s": 24.789633824999328,
+      "load_s": 0.7800053199971444,
+      "vram_mb": 0,
+      "error": null,
+      "transcriptions": [
+        {
+          "id": "arm_06136_01392392097",
+          "referencia": "¿Me ayudás a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
+          "transcrito": "¿Me ayudas a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_09334_02069744309",
+          "referencia": "Estoy acá con una amiga discutiendo sobre enfermedades mentales",
+          "transcrito": "Estoy acá con una amiga discutiendo sobre enfermedades mentales.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_09334_00497592021",
+          "referencia": "¿En qué calle está la casa?",
+          "transcrito": "¿En qué calle está la casa?",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_00610_00645568864",
+          "referencia": "Quiero que me des tu opinión sobre la situación económica del país.",
+          "transcrito": "Quiero que me des tu opinión sobre la situación económica del país.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_07049_01090816678",
+          "referencia": "Los hamsters comen zanahorias",
+          "transcrito": "Los campsters comen zanahorias.",
+          "wer": 0.25
+        },
+        {
+          "id": "arm_08421_00477844608",
+          "referencia": "El mango me encanta",
+          "transcrito": "El mango me encanta.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_06136_01335194328",
+          "referencia": "Lo importante de este mundo es dejarse llevar por los años.",
+          "transcrito": "Lo importante de este mundo es dejarse llevar por los años.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_08421_01041743698",
+          "referencia": "¿Hay algo en la lista de regalos con el envío gratis?",
+          "transcrito": "¿Hay algo en la lista de regalos con el envío gratis?",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_05223_01647768933",
+          "referencia": "Quiero cambiar mi auto porque tiene muchos problemas.",
+          "transcrito": "Quiero cambiar mi auto porque tiene muchos problemas.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_04310_00764738383",
+          "referencia": "A Sofia y a Pablo les gustan el karaoke y el sushi",
+          "transcrito": "A Sofía y a Pablo le gustan el karaoke y el suyé.",
+          "wer": 0.1667
+        },
+        {
+          "id": "arm_02484_00813200075",
+          "referencia": "Durante el temblor recuerde permanecer en calma, no correr, no gritar, no empujar",
+          "transcrito": "Durante el temblor, recuerde permanecer en calma, no correr, no gritar, no empujar.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_07049_00904692470",
+          "referencia": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
+          "transcrito": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_09334_00285113528",
+          "referencia": "¿Podés verificar si hay alguna zapatería cerca de la casa de mis primos?",
+          "transcrito": "¿Puedes verificar si hay algunas zapaterías cerca de la casa de mis primos?",
+          "wer": 0.2308
+        },
+        {
+          "id": "arm_08421_01694495241",
+          "referencia": "Su trabajo es arriesgado y profundo",
+          "transcrito": "Su trabajo es arriesgado y profundo.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_06136_02109768581",
+          "referencia": "El caballo está amarrado",
+          "transcrito": "El caballo está amarrado.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_08784_00798638638",
+          "referencia": "¿Me puedes decir que teléfono debo comprar?",
+          "transcrito": "¿Me puedes decir qué teléfono debo comprar?",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_02484_01622388083",
+          "referencia": "El piyama de rayas es azul",
+          "transcrito": "El pijama de rayas es azul.",
+          "wer": 0.1667
+        },
+        {
+          "id": "arm_08421_00874457932",
+          "referencia": "Si querés la compro y te la mando, llega pasado mañana",
+          "transcrito": "Si querés la compro y te la mando, llega pasado mañana.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_04310_00564533273",
+          "referencia": "Estoy muy ocupada con el trabajo",
+          "transcrito": "Estoy muy ocupada con el trabajo.",
+          "wer": 0.0
+        },
+        {
+          "id": "arm_01523_01311544344",
+          "referencia": "¿Conoces los hornos indios para hacer tandoori?",
+          "transcrito": "Conoce los hornos indios para ser tandoori.",
+          "wer": 0.2857
+        }
+      ]
+    }
+  ]
+}

@@ -63,3 +63,64 @@ transcribe algo peor (2,7% contra 2,0%). Turbo lo domina en las tres columnas.
 **La CPU es viable para lo pequeño.** `small` en CPU da el mismo 5,5% de error a
 3,8x tiempo real: usable si no hay GPU, aunque una frase de tres segundos pase
 de 0,1 s a 0,8 s.
+
+---
+
+# Resultados del benchmark de voz
+
+Medido el 2026-07-31. Seis frases con vocabulario técnico y voseo,
+sintetizadas y transcritas de vuelta con la caja 2 (`large-v3-turbo`) para
+medir inteligibilidad. Reproducible con `make bench-voice`.
+
+| Motor | Voz | WER de vuelta | Primer audio | Veces tiempo real | VRAM |
+|---|---|---|---|---|---|
+| `edge` | es-AR-TomasNeural | **0.0%** | 0.29s | 9.2x | — |
+| `xtts` | ref_daniela | **3.0%** | 0.96s | 3.8x | 1838 MB |
+| `edge` | es-AR-ElenaNeural | **8.1%** | 0.28s | 9.6x | — |
+| `piper` | es_AR-daniela-high | **15.3%** | 0.39s | 6.5x | — |
+
+## Lo elegido
+
+**edge-tts con `es-AR-TomasNeural`**: 0,0% de WER de vuelta y 0,29 s hasta el
+primer audio. Está en `config/voice.toml`.
+
+Cero por ciento significa que el transcriptor entendió las seis frases palabra
+por palabra, vocabulario técnico incluido.
+
+## El WER de vuelta, y qué no mide
+
+La calidad de una voz no tiene métrica objetiva, pero la inteligibilidad sí: se
+sintetiza una frase conocida, se transcribe con la caja 2 y se compara. Si el
+transcriptor no la entiende, una persona tampoco va a entenderla bien.
+
+Lo que **no** mide es si suena natural o robótica. Para eso están las muestras
+en la pestaña de voz del benchmark: la misma frase con cada motor, para
+escucharlas y decidir con el oído.
+
+## Piper decepcionó, y por un motivo concreto
+
+La apuesta era Piper: local, 60 MB, milisegundos, y con la voz Daniela ya
+entrenada. Sacó 15,3% de WER de vuelta, tres veces el techo.
+
+Mirando qué falla, el patrón es claro — **mastica el vocabulario técnico en
+inglés**:
+
+| Dicho | Entendido |
+|---|---|
+| El **pull request** de ayer ya está **mergeado** | El **purre que esté** ayer ya está **enverdeado** |
+| una lista por **comprensión** | una lista por **compensión** |
+
+Es una voz entrenada solo en español rioplatense, y las palabras inglesas las
+pronuncia como si fueran españolas. Para hablar de tickets y sprints eso es
+inservible, que es exactamente lo que se va a hablar aquí.
+
+## XTTS: la alternativa si hace falta cortar la red
+
+3,0% de WER de vuelta clonando `ref_daniela.wav`, dentro del techo. No gana
+porque tarda 0,96 s en empezar a sonar contra los 0,29 s de edge, y ocupa 1,8 GB
+de VRAM que harán falta para el modelo que razone.
+
+Pero es la única opción **local** que se entiende bien. edge-tts sintetiza en
+servidores de Microsoft: hoy es la última parte del bucle que sale a internet.
+Si algún día eso molesta, XTTS es el recambio y está a tres líneas en el fichero
+de configuración.

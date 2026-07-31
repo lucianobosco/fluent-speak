@@ -3,8 +3,9 @@
 Asistente de programación por voz, en construcción. Ver [PLAN.md](PLAN.md) para
 el diseño en tres cajas y el estado de cada una.
 
-Ahora mismo está montada la **caja 2, el transcriptor**: recibe audio y devuelve
-texto, sin tocar hardware ni guardar estado de conversación.
+Montadas la **caja 2, el transcriptor** (audio a texto) y la **caja 3, la voz**
+(texto a audio). Ninguna toca hardware ni guarda estado de conversación, y
+ninguna sabe que la otra existe. Falta la caja 1, el grabador.
 
 ## Empezar
 
@@ -13,8 +14,9 @@ Todo corre en Docker. No hace falta instalar Python ni modelos en el host.
 ```bash
 make            # lista lo que se puede hacer
 make data       # descarga las muestras de audio con su transcripción (~530 MB)
-make bench      # mide todas las combinaciones, una a una
-make up         # abre el benchmark en http://localhost:8501
+make bench        # mide los modelos de transcripción, uno a uno
+make bench-voice  # mide los motores de voz
+make up           # abre los benchmarks en http://localhost:8501
 ```
 
 Para GPU hacen falta el driver de NVIDIA y `nvidia-container-toolkit`. Sin ellos,
@@ -84,6 +86,42 @@ make winner MAX_WER=0.05      # rehace la elección sin volver a medir
 
 Los resultados quedan en `data/benchmark.json`, con la transcripción de cada
 muestra para poder ver *en qué* se equivocó cada modelo, no solo cuánto.
+
+## La caja 3 por dentro
+
+```
+voice/
+  config.py        motor, voz, velocidad
+  engines.py       Piper, edge-tts y XTTS tras el mismo protocolo
+  models.py        Speech, con el primer audio aparte del total
+  diagnostics.py   contadores y esperas medias
+  module.py        Voice: la caja
+```
+
+```python
+from fluent_speak.voice import Voice, VoiceConfig
+
+v = Voice(VoiceConfig(engine="edge", voice="es-AR-TomasNeural"))
+habla = await v.say("Hola, ¿cómo va?")
+
+open("salida.mp3", "wb").write(habla.audio)
+print(habla.first_chunk_s, habla.speed_ratio)
+```
+
+No reproduce: solo genera. Reproducir es cosa de quien la use.
+
+`first_chunk_s` va aparte del total a propósito. Al conversar lo que se nota es
+cuánto tardás en **empezar** a oír, no cuánto tarda el audio completo: edge-tts
+entrega en trozos y se puede reproducir mientras sintetiza.
+
+### Cómo se mide una voz
+
+La calidad no tiene métrica objetiva, pero la inteligibilidad sí: se sintetiza
+una frase conocida, se transcribe de vuelta con la caja 2 y se compara con el
+original. Si el transcriptor no la entiende, una persona tampoco.
+
+Lo que eso no dice es si suena natural. Para eso el benchmark deja una muestra
+de cada motor y se escuchan en la interfaz.
 
 ## Desarrollo
 
