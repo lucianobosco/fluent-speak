@@ -13,6 +13,11 @@ sabe que la otra existe.
 └─────────────────────────────────┘     └────────────────────────┘
         entrega frases de audio                sin hardware
 
+                                        ┌─ CAJA 4: cerebro ──────┐
+                                        │  texto  ──>  texto     │
+                                        │  con memoria propia    │
+                                        └───────────┬────────────┘
+                                                    v
                                         ┌─ CAJA 3: voz ──────────┐
                                         │  texto  ──>  audio     │
                                         └────────────────────────┘
@@ -56,12 +61,31 @@ pasar, no cómo se transcribe.
   - [x] Tres motores tras el mismo protocolo: Piper, edge-tts y XTTS
   - [x] Diagnóstico, con el tiempo hasta el primer audio aparte del total
   - [x] Benchmark de inteligibilidad: sintetizar y transcribir de vuelta con la
-        caja 2 para medir el WER contra el original
-  - [x] Muestras de audio en la interfaz para juzgar la naturalidad a oído
+        caja 2 para medir el WER contra el original, sobre todas las voces
+        publicadas en es-AR, es-UY y es-ES
+  - [x] Medida aparte de cuántos términos en inglés sobreviven: es la columna
+        que separa unas voces de otras, no el WER general
+  - [x] Dos muestras por voz en la interfaz —una con extranjerismos y una
+        pregunta— para juzgar naturalidad y entonación a oído
   - [x] 16 tests, sin red ni GPU
   - [x] Configuración por defecto elegida midiendo (ver RESULTS.md)
   - [ ] Reproducción: vive fuera de la caja, es cosa de quien la use
-- [ ] Unión con un modelo de razonamiento
+- [x] **Caja 4 — cerebro**
+  - [x] Configuración propia, con el prompt de sistema dentro
+  - [x] Motor Ollama por HTTP, detrás de un protocolo para poder doblarlo
+  - [x] Entrega por frases enteras, no por tokens: es lo que la caja 3 necesita
+        para empezar a hablar antes de que el modelo termine
+  - [x] Historial propio, recortado por los más viejos, con el prompt del
+        sistema fuera del recorte
+  - [x] Diagnóstico con la mediana y el peor caso hasta la primera frase
+  - [x] 45 tests, sin GPU ni red
+  - [x] Benchmark con entrada sucia de verdad —dicha por la caja 3 y transcrita
+        por la caja 2— midiendo espera, disciplina de formato y decibilidad
+  - [x] Configuración por defecto elegida midiendo (ver RESULTS.md)
+- [ ] Simulador de dos actores: cada uno con su voz y su cerebro, hablándose por
+      las cajas 2 y 3. No necesita la caja 1 ni micrófono, así que se puede
+      montar ya y sirve de banco de pruebas del bucle entero
+- [ ] Unión con la caja 1 para conversar de verdad
 - [ ] Envoltorio de red, si hace falta. HTTP y WebSocket antes que gRPC: los
       navegadores no hablan gRPC sin un proxy delante, y a escala de localhost
       la ventaja de rendimiento no se nota
@@ -91,3 +115,14 @@ código:
 - La huella de voz depende del micrófono: cambiar de micro obliga a reenrolar
 - En GPU, `large-v3-turbo` es más rápido que los modelos pequeños en CPU y
   además acierta. Medido: 0,3 s frente a 1,3 s de `small` en CPU
+- El tiempo hasta el primer audio de edge-tts es tiempo de red, no una
+  propiedad de la voz: la misma frase varía más entre repeticiones que entre
+  voces distintas. No sirve para desempatar dentro de ese motor
+- El `initial_prompt` del transcriptor le sopla el vocabulario, así que medir
+  una voz con él puesto mide la tubería entera y no la voz. Una persona no
+  lleva `initial_prompt`
+- Los modelos con razonamiento (qwen3) tardan entre 4 y 7 s en empezar a
+  contestar, y `"think": false` no lo apaga: solo deja de separar el monólogo
+  interno del texto que se va a pronunciar
+- Un `.load("config/...")` que no encuentra el fichero devuelve los valores por
+  defecto sin decir nada. `config/` va montado en el contenedor por eso

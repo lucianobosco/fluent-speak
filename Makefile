@@ -7,7 +7,7 @@ MAX_WER ?= 0.10
 MAX_WER_VOZ ?= 0.05
 
 .DEFAULT_GOAL := help
-.PHONY: help data voces build up down logs bench bench-voice save winner test lint fmt shell clean
+.PHONY: help data voces modelos build up down logs bench bench-voice bench-brain simulate save winner test lint fmt shell clean
 
 help: ## Muestra esta ayuda
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) \
@@ -36,7 +36,7 @@ bench: .env data ## Mide todas las combinaciones (SAMPLES=20 MAX_WER=0.10)
 save: ## Versiona el último benchmark en benchmarks/
 	@mkdir -p benchmarks
 	@gpu=$$(nvidia-smi --query-gpu=name --format=csv,noheader 2>/dev/null | head -1 | tr ' ' '-' | tr -d '()' | tr 'A-Z' 'a-z' || echo cpu); \
-	for origen in data/benchmark.json data/benchmark-voz.json; do \
+	for origen in data/benchmark.json data/benchmark-voz.json data/benchmark-cerebro.json; do \
 		test -f "$$origen" || continue; \
 		fecha=$$(python3 -c "import json,sys;print(json.load(open(sys.argv[1]))['fecha'][:10])" "$$origen"); \
 		nombre=$$(basename "$$origen" .json); \
@@ -44,9 +44,22 @@ save: ## Versiona el último benchmark en benchmarks/
 		echo "==> Guardado benchmarks/$$fecha-$$nombre-$$gpu.json"; \
 	done
 
-voces: ## Comprueba que esté la voz Daniela recuperada de la copia anterior
-	@test -f data/voces/es_AR-daniela-high.onnx || { \
-		echo "==> Falta data/voces/es_AR-daniela-high.onnx (ver README)"; exit 1; }
+MODELOS := qwen3.5:0.8b qwen3.5:2b qwen3.5:4b qwen3.5:9b gemma4:e2b-it-qat gemma4:e4b-it-qat gemma4:12b-it-qat gemma3:12b aya-expanse:8b jobautomation/OpenEuroLLM-Spanish qwen3:4b qwen3:8b qwen3:14b qwen2.5:7b-instruct gemma3:4b llama3.1:8b phi4-mini
+
+PIPER_BASE := https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES
+PIPER_VOCES := carlfm/x_low/es_ES-carlfm-x_low davefx/medium/es_ES-davefx-medium \
+	sharvard/medium/es_ES-sharvard-medium mls_9972/low/es_ES-mls_9972-low
+
+voces: ## Descarga las voces locales que mide el benchmark
+	@mkdir -p data/voces
+	@for v in $(PIPER_VOCES); do \
+		n=$$(basename $$v); \
+		for ext in onnx onnx.json; do \
+			test -f data/voces/$$n.$$ext || { \
+				echo "==> Bajando $$n.$$ext"; \
+				curl -sfL -o data/voces/$$n.$$ext "$(PIPER_BASE)/$$v.$$ext"; }; \
+		done; \
+	done
 	@echo "==> Voces: $$(ls data/voces | tr '\n' ' ')"
 
 bench-voice: .env voces ## Mide los motores de voz (MAX_WER_VOZ=0.05)
@@ -54,10 +67,30 @@ bench-voice: .env voces ## Mide los motores de voz (MAX_WER_VOZ=0.05)
 		bench-voice --max-wer $(MAX_WER_VOZ)
 	@$(MAKE) --no-print-directory save
 
+modelos: .env ## Descarga en Ollama los modelos que mide el barrido del cerebro
+	@docker compose up -d ollama
+	@for m in $(MODELOS); do \
+		echo "==> $$m"; \
+		docker compose exec -T ollama ollama pull "$$m" >/dev/null 2>&1 || \
+			echo "    no se pudo bajar $$m"; \
+	done
+	@docker compose exec -T ollama ollama list
+
+bench-brain: .env modelos ## Mide los modelos que razonan
+	@docker compose --profile bench run --rm --entrypoint fluent-speak bench bench-brain
+	@$(MAKE) --no-print-directory save
+
+simulate: .env ## Dos agentes conversando (APERTURA="..." TURNOS=10)
+	@test -n '$(APERTURA)' || { \
+		echo '==> Falta la apertura: make simulate APERTURA="lo que querés decirles"'; exit 1; }
+	@docker compose up -d redis >/dev/null
+	@docker compose --profile bench run --rm --entrypoint fluent-speak bench \
+		simulate $(if $(TURNOS),--turnos $(TURNOS),) '$(APERTURA)'
+
 winner: .env ## Aplica la regla de decisión a lo ya medido
 	@docker compose --profile bench run --rm --entrypoint fluent-speak bench winner --max-wer $(MAX_WER)
 
-up: .env ## Abre el benchmark en el navegador
+up: .env ## Levanta todo y abre la interfaz en el navegador
 	@docker compose up -d
 	@echo "==> http://localhost:$(PORT)"
 

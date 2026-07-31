@@ -18,19 +18,54 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from fluent_speak.benchmark.runner import vram_used_mb
-from fluent_speak.benchmark.wer import word_error_rate
+from fluent_speak.benchmark.wer import normalize, word_error_rate
 from fluent_speak.transcriber import Transcriber, TranscriberConfig
 from fluent_speak.voice import Voice, VoiceConfig
 
 # Frases con vocabulario técnico y voseo: es lo que se va a decir de verdad
+# Mitad afirmaciones con vocabulario técnico, que es donde se rompe el WER, y
+# mitad preguntas, que el WER no juzga pero el oído sí: una voz que no levanta
+# la entonación al final suena a robot aunque se la entienda perfecto.
 FRASES = [
-    "Hola, ¿me escuchás bien?",
     "Explicame qué es una lista por comprensión en Python.",
     "Revisá los logs del deploy y decime si hay errores.",
     "El pull request de ayer ya está mergeado en la rama principal.",
     "Necesito consultar el bucket de BigQuery antes de cerrar el sprint.",
     "Mirá el ticket del backlog, creo que está mal estimado.",
+    "Hola, ¿me escuchás bien?",
+    "¿Querés que le pase los tests antes de mergear?",
+    "¿Y si en vez de tocar la caché arreglamos la consulta?",
 ]
+
+# Los términos en inglés se cuentan aparte del WER porque son los que separan a
+# unas voces de otras: una voz que lee "Python" como si fuera castellano hunde
+# justo las palabras que más importan en una conversación de programación.
+TERMINOS_INGLES = [
+    "Python",
+    "logs",
+    "deploy",
+    "pull request",
+    "mergeado",
+    "bucket",
+    "BigQuery",
+    "sprint",
+    "ticket",
+    "backlog",
+    "tests",
+    "mergear",
+]
+
+
+def _ingles_en(frase: str) -> list[str]:
+    """Qué términos en inglés contiene una frase."""
+    dicho = normalize(frase)
+    return [t for t in TERMINOS_INGLES if normalize(t) in dicho]
+
+
+def _ingles_perdido(frase: str, entendido: str) -> list[str]:
+    """De los términos en inglés de la frase, los que no sobrevivieron."""
+    devuelto = normalize(entendido)
+    return [t for t in _ingles_en(frase) if normalize(t) not in devuelto]
 
 
 @dataclass
@@ -39,6 +74,7 @@ class VoiceResult:
 
     engine: str
     voice: str
+    speaker: int = 0
     wer: float = 0.0
     phrases: int = 0
     audio_s: float = 0.0
@@ -47,13 +83,24 @@ class VoiceResult:
     load_s: float = 0.0
     vram_mb: int = 0
     sample_path: str = ""
+    question_sample_path: str = ""
     error: str | None = None
     samples: list[dict] = field(default_factory=list)
+    english_total: int = 0
+    english_ok: int = 0
+    english_lost: list[str] = field(default_factory=list)
 
     @property
     def label(self) -> str:
         nombre = Path(self.voice).stem if "/" in self.voice else self.voice
+        if self.speaker:
+            nombre = f"{nombre}#{self.speaker}"
         return f"{self.engine} · {nombre}"
+
+    @property
+    def english_ratio(self) -> float:
+        """Proporción de términos en inglés que se entendieron."""
+        return self.english_ok / self.english_total if self.english_total else 0.0
 
     @property
     def speed_ratio(self) -> float:
@@ -78,7 +125,7 @@ def run_voice(
     import time
 
     frases = phrases or FRASES
-    resultado = VoiceResult(engine=config.engine, voice=config.voice)
+    resultado = VoiceResult(engine=config.engine, voice=config.voice, speaker=config.speaker)
     vram_antes = vram_used_mb()
 
     try:
@@ -94,6 +141,11 @@ def run_voice(
             devuelto = asyncio.run(transcriber.transcribe(habla.audio))
             medida = word_error_rate(frase, devuelto.text)
 
+            perdidos = _ingles_perdido(frase, devuelto.text)
+            resultado.english_total += len(_ingles_en(frase))
+            resultado.english_ok += len(_ingles_en(frase)) - len(perdidos)
+            resultado.english_lost.extend(perdidos)
+
             errores += medida.wer
             resultado.phrases += 1
             resultado.audio_s += habla.duration_s
@@ -105,16 +157,27 @@ def run_voice(
                     "entendido": devuelto.text,
                     "wer": round(medida.wer, 4),
                     "primer_audio_s": round(habla.first_chunk_s, 3),
+                    "ingles_perdido": perdidos,
                 }
             )
 
-            # La primera frase se guarda para poder escuchar cada voz
-            if indice == 0:
+            # Se guardan dos muestras por voz: una frase con extranjerismos, que
+            # es donde se oye si pronuncia el inglés, y una pregunta, que es
+            # donde se oye si levanta la entonación o la lee plana
+            es_pregunta = "?" in frase
+            if indice == 0 or (es_pregunta and not resultado.question_sample_path):
                 destino = Path(samples_dir)
                 destino.mkdir(parents=True, exist_ok=True)
-                fichero = destino / f"{config.engine}-{Path(config.voice).stem}.{habla.format}"
+                sufijo = "-pregunta" if indice else ""
+                locutor = f"-{config.speaker}" if config.speaker else ""
+                fichero = destino / (
+                    f"{config.engine}-{Path(config.voice).stem}{locutor}{sufijo}.{habla.format}"
+                )
                 fichero.write_bytes(habla.audio)
-                resultado.sample_path = str(fichero)
+                if indice == 0:
+                    resultado.sample_path = str(fichero)
+                else:
+                    resultado.question_sample_path = str(fichero)
 
         if resultado.phrases:
             resultado.wer = errores / resultado.phrases

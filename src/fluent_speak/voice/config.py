@@ -16,8 +16,16 @@ class VoiceConfig:
         voice: Qué significa depende del motor. En Piper y XTTS es una ruta a
             fichero; en edge, un nombre de catálogo como "es-AR-TomasNeural".
         speed: 1.0 es la velocidad natural de la voz.
-        device: Solo para XTTS: "auto", "cuda" o "cpu".
+        device: Para los motores locales: "auto", "cuda" o "cpu".
         language: Necesario en los motores multilingües.
+        pitch_hz: Sube o baja el tono. Solo en edge; ±50 Hz ya se nota mucho.
+        volume_pct: Sube o baja el volumen, en porcentaje relativo.
+        speaker: Qué locutor usar en las voces de Piper que traen varios.
+        variation: Cuánto varía la entonación entre repeticiones de Piper. Por
+            debajo de lo normal suena plano; por encima, inestable.
+        cadence: Cuánto varía la duración de cada sonido en Piper. Es lo que
+            hace que una pregunta no suene igual que una afirmación.
+        pause_s: Silencio que Piper deja entre frases.
     """
 
     engine: str = "piper"
@@ -25,6 +33,13 @@ class VoiceConfig:
     speed: float = 1.0
     device: str = "auto"
     language: str = "es"
+    pitch_hz: int = 0
+    volume_pct: int = 0
+    speaker: int = 0
+    # Los valores por defecto de Piper, para que no cambie nada si no se tocan
+    variation: float = 0.667
+    cadence: float = 0.8
+    pause_s: float = 0.2
 
     def to_dict(self) -> dict:
         return asdict(self)

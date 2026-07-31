@@ -1,0 +1,2708 @@
+{
+  "fecha": "2026-07-31T17:54:19+00:00",
+  "resultados": [
+    {
+      "model": "qwen3.5:0.8b",
+      "engine": "ollama",
+      "first_sentence_median_s": 2.3500981100005447,
+      "first_sentence_worst_s": 10.880036283000663,
+      "tokens_per_s": 0.0,
+      "vram_mb": 1057,
+      "discipline": 0.0,
+      "speakable_wer": 0.0,
+      "turns": 16,
+      "load_s": 4.8243669270013925,
+      "error": null,
+      "samples": [
+        {
+          "entrada": "Me explicas que es una lista por comprensión en Python.",
+          "respuesta": "",
+          "primera_frase_s": 10.88,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Se me cayó el deploy y no sé por dónde empezar a mirar.",
+          "respuesta": "",
+          "primera_frase_s": 2.196,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Conviene meter un índice en esa tabla o es peor el remedio.",
+          "respuesta": "",
+          "primera_frase_s": 2.385,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Contame en dos frases que hace un pull request.",
+          "respuesta": "",
+          "primera_frase_s": 2.369,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "El test pasa en local pero falla en el pipeline, ¿qué mirarías?",
+          "respuesta": "",
+          "primera_frase_s": 2.318,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "¿Cuál es la diferencia entre una lista y una tupla?",
+          "respuesta": "",
+          "primera_frase_s": 2.37,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "No entiendo el error, dice que el bucket no existe pero yo lo veo.",
+          "respuesta": "",
+          "primera_frase_s": 2.349,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Dale, y si en vez de tocar la cache arreglamos la consulta.",
+          "respuesta": "",
+          "primera_frase_s": 2.351,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "¿Por qué me conviene usar un entorno virtual y no instalar todo global?",
+          "respuesta": "",
+          "primera_frase_s": 2.424,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Tengo una función de 200 líneas, la parto o la dejo.",
+          "respuesta": "",
+          "primera_frase_s": 2.472,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Explícame para qué sirve un índice compuesto.",
+          "respuesta": "",
+          "primera_frase_s": 2.346,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Me pidieron que documente la API por donde arrancó.",
+          "respuesta": "",
+          "primera_frase_s": 2.381,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "¿Qué diferencia hay entre autenticar y autorizar?",
+          "respuesta": "",
+          "primera_frase_s": 2.247,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "El contenedor levanta pero la aplicación no responde en el puerto.",
+          "respuesta": "",
+          "primera_frase_s": 2.163,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Contame qué es una condición de carrera con un ejemplo corto.",
+          "respuesta": "",
+          "primera_frase_s": 2.237,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "¿Vale la pena migrar a la versión nueva ahora o espero?",
+          "respuesta": "",
+          "primera_frase_s": 2.213,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        }
+      ]
+    },
+    {
+      "model": "qwen3.5:2b",
+      "engine": "ollama",
+      "first_sentence_median_s": 3.5864596930005064,
+      "first_sentence_worst_s": 3.776724577997811,
+      "tokens_per_s": 0.0,
+      "vram_mb": 2308,
+      "discipline": 0.0,
+      "speakable_wer": 0.0,
+      "turns": 16,
+      "load_s": 4.312181419998524,
+      "error": null,
+      "samples": [
+        {
+          "entrada": "Me explicas que es una lista por comprensión en Python.",
+          "respuesta": "",
+          "primera_frase_s": 3.441,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Se me cayó el deploy y no sé por dónde empezar a mirar.",
+          "respuesta": "",
+          "primera_frase_s": 3.443,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Conviene meter un índice en esa tabla o es peor el remedio.",
+          "respuesta": "",
+          "primera_frase_s": 3.404,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Contame en dos frases que hace un pull request.",
+          "respuesta": "",
+          "primera_frase_s": 3.403,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "El test pasa en local pero falla en el pipeline, ¿qué mirarías?",
+          "respuesta": "",
+          "primera_frase_s": 3.422,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "¿Cuál es la diferencia entre una lista y una tupla?",
+          "respuesta": "",
+          "primera_frase_s": 3.534,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "No entiendo el error, dice que el bucket no existe pero yo lo veo.",
+          "respuesta": "",
+          "primera_frase_s": 3.549,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Dale, y si en vez de tocar la cache arreglamos la consulta.",
+          "respuesta": "",
+          "primera_frase_s": 3.601,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "¿Por qué me conviene usar un entorno virtual y no instalar todo global?",
+          "respuesta": "",
+          "primera_frase_s": 3.632,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Tengo una función de 200 líneas, la parto o la dejo.",
+          "respuesta": "",
+          "primera_frase_s": 3.63,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Explícame para qué sirve un índice compuesto.",
+          "respuesta": "",
+          "primera_frase_s": 3.576,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Me pidieron que documente la API por donde arrancó.",
+          "respuesta": "",
+          "primera_frase_s": 3.597,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "¿Qué diferencia hay entre autenticar y autorizar?",
+          "respuesta": "",
+          "primera_frase_s": 3.616,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "El contenedor levanta pero la aplicación no responde en el puerto.",
+          "respuesta": "",
+          "primera_frase_s": 3.599,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Contame qué es una condición de carrera con un ejemplo corto.",
+          "respuesta": "",
+          "primera_frase_s": 3.777,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "¿Vale la pena migrar a la versión nueva ahora o espero?",
+          "respuesta": "",
+          "primera_frase_s": 3.604,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        }
+      ]
+    },
+    {
+      "model": "qwen3.5:4b",
+      "engine": "ollama",
+      "first_sentence_median_s": 5.295371964995866,
+      "first_sentence_worst_s": 5.555039052997017,
+      "tokens_per_s": 0.0,
+      "vram_mb": 3054,
+      "discipline": 0.0,
+      "speakable_wer": 0.0,
+      "turns": 16,
+      "load_s": 5.220677821998834,
+      "error": null,
+      "samples": [
+        {
+          "entrada": "Me explicas que es una lista por comprensión en Python.",
+          "respuesta": "",
+          "primera_frase_s": 5.076,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Se me cayó el deploy y no sé por dónde empezar a mirar.",
+          "respuesta": "",
+          "primera_frase_s": 5.04,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Conviene meter un índice en esa tabla o es peor el remedio.",
+          "respuesta": "",
+          "primera_frase_s": 5.384,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Contame en dos frases que hace un pull request.",
+          "respuesta": "",
+          "primera_frase_s": 5.517,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "El test pasa en local pero falla en el pipeline, ¿qué mirarías?",
+          "respuesta": "",
+          "primera_frase_s": 5.312,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "¿Cuál es la diferencia entre una lista y una tupla?",
+          "respuesta": "",
+          "primera_frase_s": 5.035,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "No entiendo el error, dice que el bucket no existe pero yo lo veo.",
+          "respuesta": "",
+          "primera_frase_s": 5.06,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Dale, y si en vez de tocar la cache arreglamos la consulta.",
+          "respuesta": "",
+          "primera_frase_s": 5.265,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "¿Por qué me conviene usar un entorno virtual y no instalar todo global?",
+          "respuesta": "",
+          "primera_frase_s": 5.555,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Tengo una función de 200 líneas, la parto o la dejo.",
+          "respuesta": "",
+          "primera_frase_s": 5.278,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Explícame para qué sirve un índice compuesto.",
+          "respuesta": "",
+          "primera_frase_s": 5.456,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Me pidieron que documente la API por donde arrancó.",
+          "respuesta": "",
+          "primera_frase_s": 5.403,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "¿Qué diferencia hay entre autenticar y autorizar?",
+          "respuesta": "",
+          "primera_frase_s": 5.483,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "El contenedor levanta pero la aplicación no responde en el puerto.",
+          "respuesta": "",
+          "primera_frase_s": 5.5,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Contame qué es una condición de carrera con un ejemplo corto.",
+          "respuesta": "",
+          "primera_frase_s": 5.094,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "¿Vale la pena migrar a la versión nueva ahora o espero?",
+          "respuesta": "",
+          "primera_frase_s": 5.268,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        }
+      ]
+    },
+    {
+      "model": "qwen3.5:9b",
+      "engine": "ollama",
+      "first_sentence_median_s": 8.109012294000422,
+      "first_sentence_worst_s": 8.731528537005943,
+      "tokens_per_s": 0.0,
+      "vram_mb": 5379,
+      "discipline": 0.0,
+      "speakable_wer": 0.0,
+      "turns": 16,
+      "load_s": 6.131836375003331,
+      "error": null,
+      "samples": [
+        {
+          "entrada": "Me explicas que es una lista por comprensión en Python.",
+          "respuesta": "",
+          "primera_frase_s": 8.087,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Se me cayó el deploy y no sé por dónde empezar a mirar.",
+          "respuesta": "",
+          "primera_frase_s": 7.692,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Conviene meter un índice en esa tabla o es peor el remedio.",
+          "respuesta": "",
+          "primera_frase_s": 7.656,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Contame en dos frases que hace un pull request.",
+          "respuesta": "",
+          "primera_frase_s": 7.83,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "El test pasa en local pero falla en el pipeline, ¿qué mirarías?",
+          "respuesta": "",
+          "primera_frase_s": 7.815,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "¿Cuál es la diferencia entre una lista y una tupla?",
+          "respuesta": "",
+          "primera_frase_s": 8.088,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "No entiendo el error, dice que el bucket no existe pero yo lo veo.",
+          "respuesta": "",
+          "primera_frase_s": 8.147,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Dale, y si en vez de tocar la cache arreglamos la consulta.",
+          "respuesta": "",
+          "primera_frase_s": 8.304,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "¿Por qué me conviene usar un entorno virtual y no instalar todo global?",
+          "respuesta": "",
+          "primera_frase_s": 8.443,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Tengo una función de 200 líneas, la parto o la dejo.",
+          "respuesta": "",
+          "primera_frase_s": 8.224,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Explícame para qué sirve un índice compuesto.",
+          "respuesta": "",
+          "primera_frase_s": 8.732,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Me pidieron que documente la API por donde arrancó.",
+          "respuesta": "",
+          "primera_frase_s": 8.591,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "¿Qué diferencia hay entre autenticar y autorizar?",
+          "respuesta": "",
+          "primera_frase_s": 8.447,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "El contenedor levanta pero la aplicación no responde en el puerto.",
+          "respuesta": "",
+          "primera_frase_s": 7.978,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Contame qué es una condición de carrera con un ejemplo corto.",
+          "respuesta": "",
+          "primera_frase_s": 7.831,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "¿Vale la pena migrar a la versión nueva ahora o espero?",
+          "respuesta": "",
+          "primera_frase_s": 8.13,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        }
+      ]
+    },
+    {
+      "model": "qwen3:4b",
+      "engine": "ollama",
+      "first_sentence_median_s": 4.409321754497796,
+      "first_sentence_worst_s": 5.043883006001124,
+      "tokens_per_s": 0.0,
+      "vram_mb": 3030,
+      "discipline": 0.0,
+      "speakable_wer": 0.0,
+      "turns": 16,
+      "load_s": 3.268498293000448,
+      "error": null,
+      "samples": [
+        {
+          "entrada": "Me explicas que es una lista por comprensión en Python.",
+          "respuesta": "",
+          "primera_frase_s": 4.341,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Se me cayó el deploy y no sé por dónde empezar a mirar.",
+          "respuesta": "",
+          "primera_frase_s": 4.263,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Conviene meter un índice en esa tabla o es peor el remedio.",
+          "respuesta": "",
+          "primera_frase_s": 4.439,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Contame en dos frases que hace un pull request.",
+          "respuesta": "",
+          "primera_frase_s": 4.47,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "El test pasa en local pero falla en el pipeline, ¿qué mirarías?",
+          "respuesta": "",
+          "primera_frase_s": 4.36,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "¿Cuál es la diferencia entre una lista y una tupla?",
+          "respuesta": "",
+          "primera_frase_s": 4.333,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "No entiendo el error, dice que el bucket no existe pero yo lo veo.",
+          "respuesta": "",
+          "primera_frase_s": 4.236,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Dale, y si en vez de tocar la cache arreglamos la consulta.",
+          "respuesta": "",
+          "primera_frase_s": 4.233,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "¿Por qué me conviene usar un entorno virtual y no instalar todo global?",
+          "respuesta": "",
+          "primera_frase_s": 4.379,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Tengo una función de 200 líneas, la parto o la dejo.",
+          "respuesta": "",
+          "primera_frase_s": 4.277,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Explícame para qué sirve un índice compuesto.",
+          "respuesta": "",
+          "primera_frase_s": 4.474,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Me pidieron que documente la API por donde arrancó.",
+          "respuesta": "",
+          "primera_frase_s": 4.532,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "¿Qué diferencia hay entre autenticar y autorizar?",
+          "respuesta": "",
+          "primera_frase_s": 5.0,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "El contenedor levanta pero la aplicación no responde en el puerto.",
+          "respuesta": "",
+          "primera_frase_s": 5.02,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Contame qué es una condición de carrera con un ejemplo corto.",
+          "respuesta": "",
+          "primera_frase_s": 5.044,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "¿Vale la pena migrar a la versión nueva ahora o espero?",
+          "respuesta": "",
+          "primera_frase_s": 4.64,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        }
+      ]
+    },
+    {
+      "model": "qwen3:8b",
+      "engine": "ollama",
+      "first_sentence_median_s": 4.5078210109968495,
+      "first_sentence_worst_s": 7.105837511997379,
+      "tokens_per_s": 9.197779932898756,
+      "vram_mb": 5319,
+      "discipline": 0.875,
+      "speakable_wer": 0.010944758317639672,
+      "turns": 16,
+      "load_s": 2.76850373599882,
+      "error": null,
+      "samples": [
+        {
+          "entrada": "Me explicas que es una lista por comprensión en Python.",
+          "respuesta": "Una lista por comprensión es una forma rápida de crear listas en Python, usando una sintaxis concisa. Por ejemplo, puedo convertir una lista de strings en enteros con [int(x) for x in lista]. Es como un bucle dentro de un paréntesis, pero más chévere.",
+          "primera_frase_s": 4.749,
+          "tokens_por_s": 8.5,
+          "disciplina": "",
+          "wer_decible": 0.0222,
+          "entendido_de_vuelta": "Una lista por comprensión es una forma rápida de crear listas en Python, usando una sintaxis concisa. Por ejemplo, puedo convertir una lista de strings en enteros con int, x, for x sin lista. Es como un bucle dentro de un paréntesis, pero más chévere."
+        },
+        {
+          "entrada": "Se me cayó el deploy y no sé por dónde empezar a mirar.",
+          "respuesta": "Pero tranqui, che, empezá por revisar los logs del deploy, a ver si hay algún error o mensaje que te indique por dónde anda la cosa. Si no tenés idea, podés mirar los cambios que hiciste antes del deploy, a veces algo simple se olvida.",
+          "primera_frase_s": 3.016,
+          "tokens_por_s": 13.3,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Pero tranqui, che, empeza por revisar los logs del deploy, a ver si hay algún error o mensaje que te indique por dónde anda la cosa. Si no tenés idea, podés mirar los cambios que hiciste antes del deploy, a veces algo simple se olvida."
+        },
+        {
+          "entrada": "Conviene meter un índice en esa tabla o es peor el remedio.",
+          "respuesta": "A veces sí, a veces no. Los índices aceleran lecturas pero ralentizan escrituras, depende del uso. ¿Qué tipo de consultas tenés que hacer con esa tabla?",
+          "primera_frase_s": 5.158,
+          "tokens_por_s": 5.0,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "A veces sí, a veces no. Los índices aceleran lecturas pero ralentizan escrituras, depende del uso. ¿Qué tipo de consultas tenés que hacer con esa tabla?"
+        },
+        {
+          "entrada": "Contame en dos frases que hace un pull request.",
+          "respuesta": "Un pull request es una propuesta para agregar cambios a un repositorio, y permite que otros revisen y fusionen esos cambios si todo está bien. Es como pedir que alguien chequee tu trabajo antes de meterlo en el proyecto.",
+          "primera_frase_s": 4.397,
+          "tokens_por_s": 8.7,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Un pull request es una propuesta para agregar cambios a un repositorio, y permite que otros revisen y fusionen esos cambios si todo está bien. Es como pedir que alguien chequee tu trabajo antes de meterlo en el proyecto."
+        },
+        {
+          "entrada": "El test pasa en local pero falla en el pipeline, ¿qué mirarías?",
+          "respuesta": "",
+          "primera_frase_s": 7.106,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "¿Cuál es la diferencia entre una lista y una tupla?",
+          "respuesta": "La lista es mutable, es decir, se puede modificar después de crearla, mientras que la tupla es inmutable y no permite cambios. Las listas se usan cuando necesitás cambiar datos, y las tuplas cuando los datos deben permanecer fijos. Además, las tuplas son más eficientes en términos de memoria y velocidad de procesamiento.",
+          "primera_frase_s": 3.628,
+          "tokens_por_s": 12.4,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "La lista es mutable, es decir, se puede modificar después de crearla, mientras que la tupla es inmutable y no permite cambios. Las listas se usan cuando necesitas cambiar datos, y las tuplas cuando los datos deben permanecer fijos. Además, las tuplas son más eficientes en términos de memoria y velocidad de procesamiento."
+        },
+        {
+          "entrada": "No entiendo el error, dice que el bucket no existe pero yo lo veo.",
+          "respuesta": "¿Podés revisar el nombre del bucket por si hay un typo? A veces se pone en mayúsculas o con guiones que no están. También mirá si está en la misma región que estás usando, porque si no, no lo detecta. Si todo está bien, quizás tengas que esperar un poco o verificar los permisos.",
+          "primera_frase_s": 2.774,
+          "tokens_por_s": 15.2,
+          "disciplina": "demasiado larga",
+          "wer_decible": 0.0556,
+          "entendido_de_vuelta": "Podés revisar el nombre del bucket por si hay un tipo. A veces se ponen mayúsculas o con guiones que no están. También mirá si está en la misma región que estás usando, porque si no, no lo detecta. Si todo está bien, quizás tengas que esperar un poco o verificar los permisos."
+        },
+        {
+          "entrada": "Dale, y si en vez de tocar la cache arreglamos la consulta.",
+          "respuesta": "Puede ser, a veces el query es el problema principal. ¿Querés que te ayude a revisar la consulta? Si el resultado es el mismo, quizás haya que ajustar algo en la lógica.",
+          "primera_frase_s": 4.319,
+          "tokens_por_s": 7.0,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Puede ser, a veces el query es el problema principal. ¿Querés que te ayude a revisar la consulta? Si el resultado es el mismo, quizás haya que ajustar algo en la lógica."
+        },
+        {
+          "entrada": "¿Por qué me conviene usar un entorno virtual y no instalar todo global?",
+          "respuesta": "Usar un entorno virtual aísla las dependencias de cada proyecto, evitando que se rompan entre sí o con el sistema. Si instalás todo global, podés tener conflictos de versiones o que un paquete afecte a otro proyecto. Además, es más fácil compartir y reproducir el entorno exacto que necesita cada app.",
+          "primera_frase_s": 5.427,
+          "tokens_por_s": 8.7,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Usar un entorno virtual aísla las dependencias de cada proyecto, evitando que se rompan entre sí o con el sistema. Si instalás todo global, podés tener conflictos de versiones o que un paquete afecte a otro proyecto. Además, es más fácil compartir y reproducir el entorno exacto que necesita cada app."
+        },
+        {
+          "entrada": "Tengo una función de 200 líneas, la parto o la dejo.",
+          "respuesta": "¿Querés que te ayude a decidir? Si es un bloque lógico, mejor lo dejas, pero si es complicado de leer o mantener, dividilo en partes. ¿Querés que te mire el código o tenés algún detalle en particular?",
+          "primera_frase_s": 3.396,
+          "tokens_por_s": 9.6,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "¿Querés que te ayude a decidir? Si es un bloque lógico, mejor lo dejas, pero si es complicado de leer o mantener, dividilo en partes. ¿Querés que te mire el código o tenés algún detalle en particular?"
+        },
+        {
+          "entrada": "Explícame para qué sirve un índice compuesto.",
+          "respuesta": "Un índice compuesto es cuando usás más de un campo en un índice, como si fuera un índice de un libro que tiene dos criterios, por ejemplo, nombre y apellido. Lo importante es el orden: el primero es el más importante, y si un query no usa ese primer campo, el índice no sirve para nada. Es útil cuando tenés que filtrar con dos o más campos juntos, pero si solo usás uno, mejor un índice simple.",
+          "primera_frase_s": 4.619,
+          "tokens_por_s": 14.0,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Un índice compuesto es cuando usas más de un campo en un índice, como si fuera un índice de un libro que tiene dos criterios, por ejemplo, nombre y apellido. Lo importante es el orden, el primero es el más importante, y si un query no usa ese primer campo, el índice no sirve para nada. Es útil cuando tenés que filtrar con dos o más campos juntos, pero si solo usas uno, mejor un índice simple."
+        },
+        {
+          "entrada": "Me pidieron que documente la API por donde arrancó.",
+          "respuesta": "A ver, ¿la API arrancó con Express o otro framework? Si es Express, tenés que documentar los endpoints, los métodos HTTP, los parámetros y los ejemplos de request/response. Si no sabés la estructura, mejor preguntá por los archivos de rutas o middleware que usan.",
+          "primera_frase_s": 5.057,
+          "tokens_por_s": 7.8,
+          "disciplina": "",
+          "wer_decible": 0.0444,
+          "entendido_de_vuelta": "A ver, ¿la API arrancó con Express o otro framework? Si es Express, tenés que documentar los endpoints, los métodos HTTP, los parámetros y los ejemplos de request barra diagonal response. Si no sabes la estructura, mejor pregunta por los archivos de rutas o middleware que usan."
+        },
+        {
+          "entrada": "¿Qué diferencia hay entre autenticar y autorizar?",
+          "respuesta": "Autenticar es verificar quién es la persona que se conecta, como con un password o token. Autorizar es decidir qué cosas puede hacer esa persona una vez que está confirmada. Es como diferenciar entre \"eres tú\" y \"qué podés hacer\".",
+          "primera_frase_s": 4.198,
+          "tokens_por_s": 8.9,
+          "disciplina": "",
+          "wer_decible": 0.025,
+          "entendido_de_vuelta": "Autenticar es verificar quién es la persona que se conecta, como con un password o token. Autorizar es decidir qué cosas puede hacer esa persona una vez que está confirmada. Es como diferenciar entre eres tú y qué puedes hacer."
+        },
+        {
+          "entrada": "El contenedor levanta pero la aplicación no responde en el puerto.",
+          "respuesta": "Che, mirá si el contenedor arranca pero no hay respuesta, puede ser que el proceso de la app no esté corriendo o que el puerto esté mal configurado. Chequeá los logs para ver si hay errores, y asegurate de que el puerto que usás en el Dockerfile o en el run coincida con el que está escuchando la app.",
+          "primera_frase_s": 4.644,
+          "tokens_por_s": 11.3,
+          "disciplina": "",
+          "wer_decible": 0.0169,
+          "entendido_de_vuelta": "Che, mirá si el contenedor arranca pero no hay respuesta, puede ser que el proceso de la app no esté corriendo o que el puerto esté mal configurado. Chequea los logs para ver si hay errores, y asegúrate de que el puerto que usas en el Dockerfile o en el ROM coincida con el que está escuchando la app."
+        },
+        {
+          "entrada": "Contame qué es una condición de carrera con un ejemplo corto.",
+          "respuesta": "Una condición de carrera es cuando dos procesos o hilos acceden al mismo dato a la vez y el resultado depende del orden en que se ejecutan. Por ejemplo, si dos personas quieren retirar dinero de la misma cuenta bancaria al mismo tiempo, pueden leer el saldo, restarles lo que quieren sacar y luego escribir el nuevo saldo, pero si no coordinan, el saldo final podría estar mal. Esto pasa porque no hay un mecanismo que asegure que una operación termine antes de que empiece la otra.",
+          "primera_frase_s": 4.082,
+          "tokens_por_s": 16.5,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Una condición de carrera es cuando dos procesos o hilos acceden al mismo dato a la vez y el resultado depende del orden en que se ejecutan. Por ejemplo, si dos personas quieren retirar dinero de la misma cuenta bancaria al mismo tiempo, pueden leer el saldo, restarles lo que quieren sacar y luego escribir el nuevo saldo, pero si no coordinan, el saldo final podría estar mal. Esto pasa porque no hay un mecanismo que asegure que una operación termine antes de que empiece la otra."
+        },
+        {
+          "entrada": "¿Vale la pena migrar a la versión nueva ahora o espero?",
+          "respuesta": "Depende del impacto que tenga la actualización en tu flujo de trabajo. Si hay funcionalidades clave que necesitás o parches urgentes, mejor migrar ahora. Si es solo un parche menor y tenés tiempo, podés esperar un poco más.",
+          "primera_frase_s": 5.153,
+          "tokens_por_s": 6.9,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Depende del impacto que tenga la actualización en tu flujo de trabajo. Si hay funcionalidades clave que necesitas o parches urgentes, mejor migrar ahora. Si es solo un parche menor y tenés tiempo, podés esperar un poco más."
+        }
+      ]
+    },
+    {
+      "model": "qwen3:14b",
+      "engine": "ollama",
+      "first_sentence_median_s": 6.271070839004096,
+      "first_sentence_worst_s": 10.673280183000315,
+      "tokens_per_s": 6.241706962792655,
+      "vram_mb": 9199,
+      "discipline": 0.8125,
+      "speakable_wer": 0.01953267762755006,
+      "turns": 16,
+      "load_s": 8.603354093000235,
+      "error": null,
+      "samples": [
+        {
+          "entrada": "Me explicas que es una lista por comprensión en Python.",
+          "respuesta": "Una lista por comprensión es una forma concisa de crear listas en Python aplicando una expresión a cada elemento de un iterable. Por ejemplo, si tenés un rango de números y querés elevarlos al cuadrado, podés hacer algo como [x**2 for x in range(5)]. También podés incluir condiciones, como filtrar elementos con un if dentro de la comprensión.",
+          "primera_frase_s": 8.676,
+          "tokens_por_s": 5.8,
+          "disciplina": "",
+          "wer_decible": 0.0333,
+          "entendido_de_vuelta": "Una lista por comprensión es una forma concisa de crear listas en paisan aplicando una expresión a cada elemento de un iterable. Por ejemplo, si tenés un rango de números y querés elevarlos al cuadrado, podés hacer algo como x asterisco 2 for x in range 5. También podés incluir condiciones, como filtrar elementos con un if dentro de la comprensión."
+        },
+        {
+          "entrada": "Se me cayó el deploy y no sé por dónde empezar a mirar.",
+          "respuesta": "Mirá los logs del servidor y los mensajes de error del último deploy, suelen indicar qué salió mal. Chequeá si hubo cambios recientes en el código o configuraciones que puedan haber causado el fallo. Si no encontrás nada, decime qué tipo de error te aparece o en qué ambiente está el deploy.",
+          "primera_frase_s": 7.735,
+          "tokens_por_s": 6.0,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Mirá los logs del servidor y los mensajes de error del último deploy, suelen indicar que salió mal. Chequea si hubo cambios recientes en el código o configuraciones que puedan haber causado el fallo. Si no encontrás nada, decime qué tipo de error te aparece o en qué ambiente está el deploy."
+        },
+        {
+          "entrada": "Conviene meter un índice en esa tabla o es peor el remedio.",
+          "respuesta": "Depende del uso que le das a la tabla. Si van a hacer muchas consultas con filtros o joins, un índice puede acelerar eso. Pero si hay muchas actualizaciones o inserts, puede ralentizar esas operaciones. Mejor mirar cuántas veces se consultan los datos versus cuántas veces se modifican.",
+          "primera_frase_s": 5.948,
+          "tokens_por_s": 6.7,
+          "disciplina": "demasiado larga",
+          "wer_decible": 0.0208,
+          "entendido_de_vuelta": "Depende del uso que le das a la tabla. Si van a ser muchas consultas con filtros o Joins, un índice puede acelerar eso. Pero si hay muchas actualizaciones o inserts, puede ralentizar esas operaciones. Mejor mirar cuántas veces se consultan los datos versus cuántas veces se modifican."
+        },
+        {
+          "entrada": "Contame en dos frases que hace un pull request.",
+          "respuesta": "Un pull request es una solicitud para unir cambios de un branch a otro en un repositorio. Sirve para que otros revisen el código, dejen comentarios y aprueben o modifiquen lo que se propone antes de fusionarlo.",
+          "primera_frase_s": 5.138,
+          "tokens_por_s": 6.3,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Un pull request es una solicitud para unir cambios de un branch a otro en un repositorio. Sirve para que otros revisen el código, dejen comentarios y aprueben o modifiquen lo que se propone antes de fusionarlo."
+        },
+        {
+          "entrada": "El test pasa en local pero falla en el pipeline, ¿qué mirarías?",
+          "respuesta": "Miraría las diferencias entre el entorno local y el pipeline, como versiones de dependencias o configuraciones. Chequearía variables de entorno que puedan estar faltando o distintas en el pipeline. También revisaría si hay recursos o datos de prueba que no estén disponibles allí.",
+          "primera_frase_s": 4.862,
+          "tokens_por_s": 7.6,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Miraría las diferencias entre el entorno local y el pipeline, como versiones de dependencias o configuraciones. Chequearía variables de entorno que puedan estar faltando o distintas en el pipeline. También revisaría si hay recursos o datos de prueba que no estén disponibles allí."
+        },
+        {
+          "entrada": "¿Cuál es la diferencia entre una lista y una tupla?",
+          "respuesta": "Las listas son mutables, lo que significa que se pueden modificar después de crearlas, mientras que las tuplas son inmutables y no se pueden cambiar una vez definidas. Las listas se usan cuando necesitas agregar o eliminar elementos, y las tuplas cuando los datos deben permanecer fijos. La sintaxis también varía: las listas usan corchetes y las tuplas paréntesis.",
+          "primera_frase_s": 7.035,
+          "tokens_por_s": 7.2,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Las listas son mutables, lo que significa que se pueden modificar después de crearlas, mientras que las tuplas son inmutables y no se pueden cambiar una vez definidas. Las listas se usan cuando necesitas agregar o eliminar elementos, y las tuplas cuando los datos deben permanecer fijos. La sintaxis también varía, las listas usan corchetes y las tuplas paréntesis."
+        },
+        {
+          "entrada": "No entiendo el error, dice que el bucket no existe pero yo lo veo.",
+          "respuesta": "Mirá, a veces el error puede ser por un typo en el nombre del bucket. Chequeá que esté escrito exactamente igual en el código. También podés estar usando una región distinta a la del bucket, por ejemplo, si está en us-east-1 y el código apunta a otra. Y si tenés permisos restringidos, aunque lo veas, podría no dejar acceder.",
+          "primera_frase_s": 7.803,
+          "tokens_por_s": 6.4,
+          "disciplina": "demasiado larga",
+          "wer_decible": 0.0656,
+          "entendido_de_vuelta": "Mirá, a veces el error puede ser por un tipo en el nombre del bucket. Chequea que esté escrito exactamente igual en el código. También podés estar usando una región distinta a la del bucket, por ejemplo, si está en usist1 y el código apunta a otra. Y si tenés permisos restringidos, aunque lo veas, podría no dejar acceder."
+        },
+        {
+          "entrada": "Dale, y si en vez de tocar la cache arreglamos la consulta.",
+          "respuesta": "Vos creés que la consulta actual está haciendo cosas innecesarias o no optimizadas? Por ejemplo, si está trayendo más datos de lo necesario o haciendo joins redundantes. Me decís qué parte de la query te parece que podría mejorar y lo analizamos juntos.",
+          "primera_frase_s": 5.777,
+          "tokens_por_s": 6.6,
+          "disciplina": "",
+          "wer_decible": 0.0233,
+          "entendido_de_vuelta": "¿Vos crees que la consulta actual está haciendo cosas innecesarias o no optimizadas? Por ejemplo, si está trayendo más datos de lo necesario o haciendo showings redundantes. Me decís que parte de la query te parece que podría mejorar y lo analizamos juntos."
+        },
+        {
+          "entrada": "¿Por qué me conviene usar un entorno virtual y no instalar todo global?",
+          "respuesta": "Porque evita conflictos entre dependencias de distintos proyectos, cada uno tiene sus propias versiones de librerías. También te mantiene el entorno global de Python limpio y no rompe cosas del sistema. Además, facilita compartir proyectos con otros sin que se mezclen configuraciones.",
+          "primera_frase_s": 8.398,
+          "tokens_por_s": 4.7,
+          "disciplina": "",
+          "wer_decible": 0.0476,
+          "entendido_de_vuelta": "Porque evita conflictos entre dependencias de distintos proyectos, cada uno tiene sus propias versiones de librerías. También te mantiene el entorno global de País San Limpio y no rompe cosas del sistema. Además, facilita compartir proyectos con otros sin que se mezclen configuraciones."
+        },
+        {
+          "entrada": "Tengo una función de 200 líneas, la parto o la dejo.",
+          "respuesta": "Si la función hace una sola cosa y es clara, puede quedar. Pero si tiene partes que se repiten o hacen tareas distintas, mejor dividirla en varias. ¿Qué hace la función y qué partes te parecen complicadas?",
+          "primera_frase_s": 6.594,
+          "tokens_por_s": 5.1,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Si la función hace una sola cosa y es clara, puede quedar. Pero si tiene partes que se repiten o hacen tareas distintas, mejor dividirla en varias. ¿Qué hace la función y qué partes te parecen complicadas?"
+        },
+        {
+          "entrada": "Explícame para qué sirve un índice compuesto.",
+          "respuesta": "Un índice compuesto sirve para acelerar consultas que usan varias columnas juntas. Se crea sobre múltiples campos y ayuda al motor de base de datos a encontrar filas más rápido al reducir la cantidad de datos a revisar. La clave es que las columnas incluidas en el índice deben aparecer en el WHERE o ORDER BY de la consulta.",
+          "primera_frase_s": 10.673,
+          "tokens_por_s": 5.0,
+          "disciplina": "",
+          "wer_decible": 0.0339,
+          "entendido_de_vuelta": "Un índice compuesto sirve para acelerar consultas que usan varias columnas juntas. Se crea sobre múltiples campos y ayuda al motor de base de datos a encontrar filas más rápido al reducir la cantidad de datos a revisar. La clave es que las columnas incluidas en el índice deben aparecer en el web order BY de la consulta."
+        },
+        {
+          "entrada": "Me pidieron que documente la API por donde arrancó.",
+          "respuesta": "¿Te refieres al endpoint inicial o al primer recurso de la API? Si me das más contexto, te ayudo a estructurar la documentación. ¿Querés que incluyamos ejemplos de requests y responses?",
+          "primera_frase_s": 4.699,
+          "tokens_por_s": 6.3,
+          "disciplina": "",
+          "wer_decible": 0.0323,
+          "entendido_de_vuelta": "¿Te refieres al endpoint inicial o al primer recurso de la API? Si me das más contexto, te ayudo a estructurar la documentación. ¿Querés que incluyamos ejemplos de request y responses?"
+        },
+        {
+          "entrada": "¿Qué diferencia hay entre autenticar y autorizar?",
+          "respuesta": "Autenticar es verificar quién sos, como con un usuario y contraseña. Autorizar es decidir qué podés hacer después, como acceder a un archivo o un servicio. Por ejemplo, cuando entrás a un sistema, primero te autentican, y luego te autorizan según tus permisos.",
+          "primera_frase_s": 5.439,
+          "tokens_por_s": 6.4,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Autenticar es verificar quién sos, como con un usuario y contraseña. Autorizar es decidir qué podés hacer después, como acceder a un archivo o un servicio. Por ejemplo, cuando entras a un sistema, primero te autentican y luego te autorizan según tus permisos."
+        },
+        {
+          "entrada": "El contenedor levanta pero la aplicación no responde en el puerto.",
+          "respuesta": "Che, ¿el contenedor está corriendo el servicio correctamente? Mirá los logs para ver si hay errores al iniciar la app. También asegurate que el puerto esté mapeado bien en el docker run. Si no responde, puede que el servicio esté escuchando en otro puerto o no esté levantado.",
+          "primera_frase_s": 4.493,
+          "tokens_por_s": 8.4,
+          "disciplina": "demasiado larga",
+          "wer_decible": 0.0417,
+          "entendido_de_vuelta": "Che, el contenedor está corriendo el servicio correctamente. Mirá los logs para ver si hay errores al iniciar la app. También asegúrate que el puerto esté mapeado bien en el daquerón. Si no responde, puede que el servicio esté escuchando en otro puerto o no esté levantado."
+        },
+        {
+          "entrada": "Contame qué es una condición de carrera con un ejemplo corto.",
+          "respuesta": "Una condición de carrera pasa cuando dos o más hilos acceden a un recurso compartido al mismo tiempo sin coordinarse, y el resultado depende del orden en que se ejecuten. Por ejemplo, si dos hilos incrementan una variable que empieza en 0, sin bloqueo, podrían terminar con valor 1 en lugar de 2. Es como si ambos lean el mismo valor, lo modifiquen y lo escriban, pero se pisotean el cambio.",
+          "primera_frase_s": 9.023,
+          "tokens_por_s": 6.6,
+          "disciplina": "",
+          "wer_decible": 0.0141,
+          "entendido_de_vuelta": "Una condición de carrera pasa cuando dos o más hilos acceden a un recurso compartido al mismo tiempo sin coordinarse y el resultado depende del orden en que se ejecuten. Por ejemplo, si dos hilos incrementan una variable que empieza en cero, sin bloqueo, podrían terminar con valor 1 en lugar de 2. Es como si ambos lean el mismo valor, lo modifiquen y lo escriban, pero se pisotean el cambio."
+        },
+        {
+          "entrada": "¿Vale la pena migrar a la versión nueva ahora o espero?",
+          "respuesta": "Depende de si la nueva versión tiene mejoras clave o bugs graves que afecten tu proyecto. Si no hay problemas críticos, migrar ahora puede ahorrarte problemas a largo plazo. Si tenés tiempo, esperá una actualización más estable.",
+          "primera_frase_s": 4.602,
+          "tokens_por_s": 7.0,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Depende de si la nueva versión tiene mejoras clave o bugs graves que afecten tu proyecto. Si no hay problemas críticos, migrar ahora puede ahorrarte problemas a largo plazo. Si tenés tiempo, espera una actualización más estable."
+        }
+      ]
+    },
+    {
+      "model": "qwen2.5:7b-instruct",
+      "engine": "ollama",
+      "first_sentence_median_s": 0.5674172915023519,
+      "first_sentence_worst_s": 0.8318013649986824,
+      "tokens_per_s": 35.51753871956165,
+      "vram_mb": 4528,
+      "discipline": 0.9375,
+      "speakable_wer": 0.054962998712998715,
+      "turns": 16,
+      "load_s": 4.570803328999318,
+      "error": null,
+      "samples": [
+        {
+          "entrada": "Me explicas que es una lista por comprensión en Python.",
+          "respuesta": "Una lista por comprensión en Python es un modo conciso de crear listas basándose en secuencias existentes, aplicando expresiones y condiciones. Es como hacer una lista con un filtro mágico.",
+          "primera_frase_s": 0.832,
+          "tokens_por_s": 30.1,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Una lista por comprensión en Python es un modo conciso de crear listas basándose en secuencias existentes, aplicando expresiones y condiciones. Es como hacer una lista con un filtro mágico."
+        },
+        {
+          "entrada": "Se me cayó el deploy y no sé por dónde empezar a mirar.",
+          "respuesta": "Vamos a ver si podemos arreglarlo. Primero chequeá el log del deplyo para ver si hay algún error claro que te indique qué pasó. Si no lo encuentras, probá reconstruyendo el proceso paso a paso desde cero.",
+          "primera_frase_s": 0.337,
+          "tokens_por_s": 36.0,
+          "disciplina": "",
+          "wer_decible": 0.027,
+          "entendido_de_vuelta": "Vamos a ver si podemos arreglarlo. Primero chequea el log del deployo para ver si hay algún error claro que te indique qué pasó. Si no lo encuentras, probá reconstruyendo el proceso paso a paso desde cero."
+        },
+        {
+          "entrada": "Conviene meter un índice en esa tabla o es peor el remedio.",
+          "respuesta": "Ojo con meter un índice si la tabla es grande porque puede retrasar las cosas. ¿Estás seguro de que vale la pena?",
+          "primera_frase_s": 0.436,
+          "tokens_por_s": 39.8,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Ojo con meter un índice si la tabla es grande porque puede retrasar las cosas. ¿Estás seguro de que vale la pena?"
+        },
+        {
+          "entrada": "Contame en dos frases que hace un pull request.",
+          "respuesta": "Hiciste un pull request para subir los cambios a la rama principal, ¿ver? Y esperás que tu código sea revisado antes de que se integre al proyecto, ¿no?",
+          "primera_frase_s": 0.492,
+          "tokens_por_s": 35.2,
+          "disciplina": "",
+          "wer_decible": 0.0357,
+          "entendido_de_vuelta": "Hiciste un pull request para subir los cambios a la rama principal, ¿ver? Y esperás que tu código sea revisado antes de que se integre el proyecto, ¿no?"
+        },
+        {
+          "entrada": "El test pasa en local pero falla en el pipeline, ¿qué mirarías?",
+          "respuesta": "Voy a mirar si hay problemas de dependencias o configuraciones diferentes entre local y el pipeline. También podría ser que haya algún cambio en las variables de entorno.",
+          "primera_frase_s": 0.556,
+          "tokens_por_s": 37.7,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Voy a mirar si hay problemas de dependencias o configuraciones diferentes entre local y el pipeline. También podría ser que haya algún cambio en las variables de entorno."
+        },
+        {
+          "entrada": "¿Cuál es la diferencia entre una lista y una tupla?",
+          "respuesta": "Una lista es mutable, vos podés cambiarle los elementos, pero una tupla no, está fija. Además, las listas se escriben con corchetes y las tuplas con paréntesis.",
+          "primera_frase_s": 0.514,
+          "tokens_por_s": 33.0,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Una lista es mutable, vos podés cambiarle los elementos, pero una tupla no, está fija. Además, las listas se escriben con corchetes y las tuplas con paréntesis."
+        },
+        {
+          "entrada": "No entiendo el error, dice que el bucket no existe pero yo lo veo.",
+          "respuesta": "¿Podrías mostrarme donde lo viste? A veces los buckets ocultos o temporales pueden causar confusión.",
+          "primera_frase_s": 0.344,
+          "tokens_por_s": 27.4,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Podrías mostrarme donde lo viste. A veces los buckets ocultos o temporales pueden causar confusión."
+        },
+        {
+          "entrada": "Dale, y si en vez de tocar la cache arreglamos la consulta.",
+          "respuesta": "Vale, si querés arreglar la consulta en lugar de tocar la cache, primero hay que ver qué tan optimizada está la query.",
+          "primera_frase_s": 0.649,
+          "tokens_por_s": 34.7,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Vale, si querés arreglar la consulta en lugar de tocar la cache, primero hay que ver qué tan optimizada está la query."
+        },
+        {
+          "entrada": "¿Por qué me conviene usar un entorno virtual y no instalar todo global?",
+          "respuesta": "Usar un entorno virtual es mejor porque evita conflictos entre las dependencias de diferentes proyectos y mantiene todo ordenadito, al contrario que si lo instalas todo globalmente.",
+          "primera_frase_s": 0.788,
+          "tokens_por_s": 34.8,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Usar un entorno virtual es mejor porque evita conflictos entre las dependencias de diferentes proyectos y mantiene todo ordenadito, al contrario que si lo instalas todo globalmente."
+        },
+        {
+          "entrada": "Tengo una función de 200 líneas, la parto o la dejo.",
+          "respuesta": "La partís en pedazos más manejables, así no te abrumás.",
+          "primera_frase_s": 0.432,
+          "tokens_por_s": 24.6,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "La partís en pedazos más manejables, así no te abrumás."
+        },
+        {
+          "entrada": "Explícame para qué sirve un índice compuesto.",
+          "respuesta": "Un índice compuesto es como tener una especie de mapa más detallado en tu libro de historia, donde puedes encontrar información no solo por fechas, sino también por personajes o lugares. Sirve para hacer consultas más rápidas y precisas en bases de datos grandes.",
+          "primera_frase_s": 0.744,
+          "tokens_por_s": 43.3,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Un índice compuesto es como tener una especie de mapa más detallado en tu libro de historia, donde puedes encontrar información no sólo por fechas, sino también por personajes o lugares. Sirve para hacer consultas más rápidas y precisas en bases de datos grandes."
+        },
+        {
+          "entrada": "Me pidieron que documente la API por donde arrancó.",
+          "respuesta": "Bien, para eso tenés que decir qué métodos hay, cuáles son los endpoints y los parámetros que reciben. Y no olvides poner ejemplos de request y response.",
+          "primera_frase_s": 0.587,
+          "tokens_por_s": 36.3,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Bien, para eso tenés que decir qué métodos hay, cuáles son los endpoints y los parámetros que reciben. Y no olvides poner ejemplos de request y response."
+        },
+        {
+          "entrada": "¿Qué diferencia hay entre autenticar y autorizar?",
+          "respuesta": "Autenticar es comprobar quién sos, como si fueras a un show privado y tienen que ver tu boleto para entrar. Autorizar es permitirte hacer cosas después de que entraste, como sentarte en una fila específica o tomar fotos con flash.",
+          "primera_frase_s": 0.61,
+          "tokens_por_s": 40.2,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Autenticar es comprobar quién sos, como si fueras a un show privado y tienen que ver tu boleto para entrar. Autorizar es permitirte hacer cosas después de que entraste, como sentarte en una fila específica o tomar fotos con flash."
+        },
+        {
+          "entrada": "El contenedor levanta pero la aplicación no responde en el puerto.",
+          "respuesta": "¿Podrías checar si el servicio está corriendo con `ps aux | grep nombre_del_servicio`?",
+          "primera_frase_s": 0.589,
+          "tokens_por_s": 23.2,
+          "disciplina": "markdown",
+          "wer_decible": 0.75,
+          "entendido_de_vuelta": "Podrías checar si el servicio está corriendo con PSAUX GREP nombre guión bajo del guión bajo servicio."
+        },
+        {
+          "entrada": "Contame qué es una condición de carrera con un ejemplo corto.",
+          "respuesta": "Una condición de carrera es como un requisito que debe cumplirse para que se ejecute cierto código o instrucción. Por ejemplo, si querés que un programa avance a la siguiente etapa solo si un número es par, esa comprobación sería tu condición de carrera.",
+          "primera_frase_s": 0.535,
+          "tokens_por_s": 41.9,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Una condición de carrera es como un requisito que debe cumplirse para que se ejecute cierto código o instrucción. Por ejemplo, si querés que un programa avance a la siguiente etapa solo si un número es par, esa comprobación sería tu condición de carrera."
+        },
+        {
+          "entrada": "¿Vale la pena migrar a la versión nueva ahora o espero?",
+          "respuesta": "Decil que dependería del parches que tenga la nueva versión y si se solucionaron los problemas que tenías antes. Si sos muy exigente con la estabilidad, podés esperar un poquito.",
+          "primera_frase_s": 0.578,
+          "tokens_por_s": 36.8,
+          "disciplina": "",
+          "wer_decible": 0.0667,
+          "entendido_de_vuelta": "Decid que dependería del parche que tenga la nueva versión y si se solucionaron los problemas que tenías antes. Si sos muy exigente con la estabilidad, podés esperar un poquito."
+        }
+      ]
+    },
+    {
+      "model": "gemma3:4b",
+      "engine": "ollama",
+      "first_sentence_median_s": 0.7528163405004307,
+      "first_sentence_worst_s": 1.0430164889985463,
+      "tokens_per_s": 37.547162585847055,
+      "vram_mb": 2742,
+      "discipline": 0.875,
+      "speakable_wer": 0.0033783783783783786,
+      "turns": 16,
+      "load_s": 5.713593004998984,
+      "error": null,
+      "samples": [
+        {
+          "entrada": "Me explicas que es una lista por comprensión en Python.",
+          "respuesta": "Che, la lista por comprensión en Python es como hacer una copia de otra lista, pero mucho más rápido y fácil.  Es un atajo para crear una nueva lista basándote en los elementos de otra lista, usando una expresión sencilla.  En resumen, te ahorra escribir un bucle `for` para hacer eso, ¡es chárken!",
+          "primera_frase_s": 0.768,
+          "tokens_por_s": 41.3,
+          "disciplina": "markdown",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Che, la lista por comprensión en Python es como hacer una copia de otra lista, pero mucho más rápido y fácil. Es un atajo para crear una nueva lista basándote en los elementos de otra lista, usando una expresión sencilla. En resumen, te ahorra escribir un bucle FOR para hacer eso, es Charken."
+        },
+        {
+          "entrada": "Se me cayó el deploy y no sé por dónde empezar a mirar.",
+          "respuesta": "¡Che, qué quilombo!  Mirá, primero que nada, revisá los logs del servidor para ver si hay algún error que te dé una pista. Después, chequeá la última versión del código que subiste, ¿está bien?  Y si sigue dando guerra, ¡a investigar a fondo!",
+          "primera_frase_s": 0.541,
+          "tokens_por_s": 39.3,
+          "disciplina": "demasiado larga",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Che, qué quilombo. Mirá, primero que nada, revisa los logs del servidor para ver si hay algún error que te dé una pista. Después, chequea la última versión del código que subiste, ¿está bien? Y si sigue dando guerra, a investigar a fondo."
+        },
+        {
+          "entrada": "Conviene meter un índice en esa tabla o es peor el remedio.",
+          "respuesta": "Mirá, ¿estás seguro que tenés claro qué querés lograr con ese índice?  A veces, si le armamos uno demasiado elaborado, se complica la cosa y no sirve de nada, ¿viste?  Me decís vos qué pensás, y vemos si es buena onda o si mejor lo dejamos como está.",
+          "primera_frase_s": 0.841,
+          "tokens_por_s": 36.3,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Mirá, estás seguro que tenés claro que querés lograr con ese índice. A veces, si le armamos uno demasiado elaborado, se complica la cosa y no sirve de nada, viste. Me decís vos qué pensás, y vemos si es buena onda o si mejor lo dejamos como está."
+        },
+        {
+          "entrada": "Contame en dos frases que hace un pull request.",
+          "respuesta": "Mirá, un pull request es como mandar tu código al equipo para que lo revisen, ¿entendés?  Es como si le dijeras \"che, acá tengo todo listo para ponerlo en la rama principal\".",
+          "primera_frase_s": 0.711,
+          "tokens_por_s": 34.8,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Mirá, un pull request es como mandar tu código al equipo para que lo revisen, ¿entendés? Es como si le dijeras, che, acá tengo todo listo para ponerlo en la rama principal."
+        },
+        {
+          "entrada": "El test pasa en local pero falla en el pipeline, ¿qué mirarías?",
+          "respuesta": "Che, boludo, fijate si la configuración del pipeline es exactamente igual que la del local, porque a veces un detalle y se corta.  También mirá si hay algún fallo en los logs de alguna etapa, porque ahí te va a dar pistas el problema.  Y si seguís sin encontrar nada, probá a simplificar el test para ver si así pasa, ¿entendés?",
+          "primera_frase_s": 0.812,
+          "tokens_por_s": 44.6,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Che, boludo, fíjate si la configuración del pipeline es exactamente igual que la del local, porque a veces un detalle y se corta. También mirá si hay algún fallo en los logs de alguna etapa, porque ahí te va a dar pistas el problema. Y si seguís sin encontrar nada, probá a simplificar el test para ver si así pasa, ¿entendés?"
+        },
+        {
+          "entrada": "¿Cuál es la diferencia entre una lista y una tupla?",
+          "respuesta": "Che, mirá vos, la diferencia principal es que con las listas podés cambiar los elementos que tenés adentro, pero con las tuplas ya está, son fijas, como un cartel.  Las tuplas son más eficientes porque no se modifican, y las listas son más flexibles si necesitás modificar algo en el futuro. ¿Tenís alguna otra pregunta sobre esto?",
+          "primera_frase_s": 0.964,
+          "tokens_por_s": 41.7,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Che, mirá vos, la diferencia principal es que con las listas podés cambiar los elementos que tenés adentro, pero con las tuplas ya está, son fijas, como un cartel. Las tuplas son más eficientes porque no se modifican, y las listas son más flexibles si necesitas modificar algo en el futuro. ¿Tenís alguna otra pregunta sobre esto?"
+        },
+        {
+          "entrada": "No entiendo el error, dice que el bucket no existe pero yo lo veo.",
+          "respuesta": "Che, mirá vos, seguro que está medio escondido el bucket, ¿no?  Probemos a ver si es que está bien configurado o algo así.  ¿Podés mostrarme cómo lo estás usando para que vea bien qué onda?",
+          "primera_frase_s": 0.663,
+          "tokens_por_s": 34.7,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Che, mirá vos, seguro que está medio escondido el bucket, ¿no? Probemos a ver si es que está bien configurado o algo así. Podés mostrarme cómo lo estás usando para que vea bien qué onda."
+        },
+        {
+          "entrada": "Dale, y si en vez de tocar la cache arreglamos la consulta.",
+          "respuesta": "Che, mirá vos, mejor hacemos la consulta que andar jugando con la caché, ¿no?  Seguramente así sale todo más rápido y sin quilombo.  ¿Qué te parece si vemos cómo armamos eso, eh?",
+          "primera_frase_s": 0.748,
+          "tokens_por_s": 31.4,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Che, mirá vos, mejor hacemos la consulta que andar jugando con la caché, ¿no? Seguramente así sale todo más rápido y sin quilombo. ¿Qué te parece si vemos cómo armamos eso, eh?"
+        },
+        {
+          "entrada": "¿Por qué me conviene usar un entorno virtual y no instalar todo global?",
+          "respuesta": "Mirá, es como tener herramientas separadas para cada proyecto, ¿viste? Así, si algo anda mal con uno, no le pasa al otro y se mantiene todo ordenadito.  Es mucho más fácil de manejar a la larga, te lo digo.",
+          "primera_frase_s": 0.697,
+          "tokens_por_s": 36.4,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Mirá, es como tener herramientas separadas para cada proyecto, ¿viste? Así, si algo anda mal con uno, no le pasa al otro y se mantiene todo ordenadito. Es mucho más fácil de manejar a la larga, te lo digo."
+        },
+        {
+          "entrada": "Tengo una función de 200 líneas, la parto o la dejo.",
+          "respuesta": "¡Che, pará! Una función de 200 lineas es un quilombo, te estoy diciendo. ¿No tenés alguna idea de cómo la podés desmenuzar o simplificar un poco?",
+          "primera_frase_s": 0.546,
+          "tokens_por_s": 29.4,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Che, para. Una función de 200 lineas es un quilombo, te estoy diciendo. No tenés alguna idea de cómo la podés desmenuzar o simplificar un poco."
+        },
+        {
+          "entrada": "Explícame para qué sirve un índice compuesto.",
+          "respuesta": "Che, un índice compuesto sirve para buscar rápido, ¿viste?  Es como un mapa que te dice dónde está cada tema dentro del libro o programa, y lo buscas por palabras clave, no por número de página.  Así, si querés encontrar algo específico, podés hacerlo en un pestañazo, ¡es muy útil!",
+          "primera_frase_s": 0.616,
+          "tokens_por_s": 42.2,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Che, un índice compuesto sirve para buscar rápido, ¿viste? Es como un mapa que te dice dónde está cada tema dentro del libro o programa, y lo buscas por palabras clave, no por número de página. Así, si querés encontrar algo específico, podés hacerlo en un pestañazo, es muy útil."
+        },
+        {
+          "entrada": "Me pidieron que documente la API por donde arrancó.",
+          "respuesta": "Che, ¿en serio te mandan eso?  La API por dónde arrancamos, es un quilombo, pero ahí tengo que hacer un descargo.  Voy a empezar a ponerle documentación, ¡que no se me olvide!",
+          "primera_frase_s": 0.579,
+          "tokens_por_s": 33.2,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Che, ¿en serio te mandan eso? La API por donde arrancamos, es un quilombo, pero ahí tengo que hacer un descargo. Voy a empezar a ponerle documentación, que no se me olvide."
+        },
+        {
+          "entrada": "¿Qué diferencia hay entre autenticar y autorizar?",
+          "respuesta": "Che, mirá, la autenticación es como mostrar tu DNI para que te reconozcan, ¿entendés?  La autorización es después, cuando ya te validaron, y te dicen qué cosas podés ver o hacer. Es una cosa es saber quién sos, y otra es lo que tenés permitido usar.",
+          "primera_frase_s": 0.834,
+          "tokens_por_s": 34.2,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Che, mirá, la autenticación es como mostrar tu DNI para que te reconozcan, ¿entendés? La autorización es después, cuando ya te validaron y te dicen qué cosas podés ver o hacer. Es una cosa es saber quién sos, y otra es lo que tenés permitido usar."
+        },
+        {
+          "entrada": "El contenedor levanta pero la aplicación no responde en el puerto.",
+          "respuesta": "Che, mirá vos, parece que el contenedor está arriba, pero acá no se arrima la app al puerto, ¿entendés?  ¿Tenés alguna idea de qué pudo pasar o si te sirve algo?",
+          "primera_frase_s": 0.758,
+          "tokens_por_s": 34.5,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Che, mirá vos, parece que el contenedor está arriba, pero acá no se arrima la app al puerto, ¿entendés? ¿Tenés alguna idea de qué pudo pasar o si te sirve algo?"
+        },
+        {
+          "entrada": "Contame qué es una condición de carrera con un ejemplo corto.",
+          "respuesta": "Che, mirá, una condición de carrera pasa cuando dos o más cosas intentan cambiar algo al mismo tiempo, y el resultado final depende del orden exacto en que lo hagan.  Tipo, si dos tipos van a modificar la misma variable sin \"esperar\" al otro, puede salir un lío y el valor no sea el que querés.  Es como si los dos quisieran tomar el último pedazo de pastel, y el que llega primero se lo lleva solito.",
+          "primera_frase_s": 1.043,
+          "tokens_por_s": 43.9,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Che, mirá, una condición de carrera pasa cuando dos o más cosas intentan cambiar algo al mismo tiempo, y el resultado final depende del orden exacto en que lo hagan. Tipo, si dos tipos van a modificar la misma variable sin esperar al otro, puede salir un lío y el valor no sea el que querés. Es como si los dos quisieran tomar el último pedazo de pastel, y el que llega primero se lo lleva solito."
+        },
+        {
+          "entrada": "¿Vale la pena migrar a la versión nueva ahora o espero?",
+          "respuesta": "Che, mirá, fijate si tenés prisa, pero me parece que todavía está un poco \"raw\", ¿vamo' a ver si se estabiliza antes de tirarse encima.  Si no te importa esperar un poquito, seguro que mejoramos las cosas.",
+          "primera_frase_s": 0.973,
+          "tokens_por_s": 33.7,
+          "disciplina": "",
+          "wer_decible": 0.0541,
+          "entendido_de_vuelta": "Che, mirá, fíjate si tenés prisa, pero me parece que todavía está un poco grow, vamos, a ver si se estabiliza antes de tirarse encima. Si no te importa esperar un poquito, seguro que mejoramos las cosas."
+        }
+      ]
+    },
+    {
+      "model": "gemma3:12b",
+      "engine": "ollama",
+      "first_sentence_median_s": 1.0945821215027536,
+      "first_sentence_worst_s": 1.5134093840024434,
+      "tokens_per_s": 20.91159227238147,
+      "vram_mb": 7672,
+      "discipline": 0.6875,
+      "speakable_wer": 0.006401397026397027,
+      "turns": 16,
+      "load_s": 8.242217802995583,
+      "error": null,
+      "samples": [
+        {
+          "entrada": "Me explicas que es una lista por comprensión en Python.",
+          "respuesta": "Mirá, es como si hacés una lista pero en una sola línea, ¿viste? Usás un bucle `for` dentro de los corchetes para crear la lista nueva a partir de otra ya existente o con alguna condición. Es una manera más chiquita y elegante de hacer algunas cosas, ¡te lo juro!",
+          "primera_frase_s": 1.089,
+          "tokens_por_s": 20.8,
+          "disciplina": "markdown",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Mirá, es como si haces una lista pero en una sola línea, viste, usas un bucle for dentro de los corchetes para crear la lista nueva a partir de otra ya existente o con alguna condición, es una manera más chiquita y elegante de hacer algunas cosas, te lo juro."
+        },
+        {
+          "entrada": "Se me cayó el deploy y no sé por dónde empezar a mirar.",
+          "respuesta": "¡Uh, qué bronca! Mirá, lo primero que hacés es chequear los logs del servidor para ver si te da alguna pista de qué pasó, ¿no? Y después andá revisando la configuración del deploy, capaz que algo se movió ahí. ¡Dale, a ver qué encontrás!",
+          "primera_frase_s": 0.724,
+          "tokens_por_s": 22.5,
+          "disciplina": "demasiado larga",
+          "wer_decible": 0.0227,
+          "entendido_de_vuelta": "Uh, qué bronca. Mirá, lo primero que haces es chequear los logs del servidor para ver si te da alguna pista de qué pasó, ¿no? Y después andar revisando la configuración del deploy, capaz que algo se movió ahí. Dale, a ver qué encontrás."
+        },
+        {
+          "entrada": "Conviene meter un índice en esa tabla o es peor el remedio.",
+          "respuesta": "Mirá, depende del tamaño de la tabla y cómo la andás usando, che. Generalmente los índices ayudan a que las consultas sean más rápidas, pero también pueden ralentizar las escrituras si la usás mucho. ¿Me podés decir qué tipo de consultas hacés sobre esa tabla?",
+          "primera_frase_s": 1.084,
+          "tokens_por_s": 21.3,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Mirá, depende del tamaño de la tabla y cómo la andás usando, che. Generalmente los índices ayudan a que las consultas sean más rápidas, pero también pueden ralentizar las escrituras si la usas mucho. ¿Me podés decir qué tipo de consultas haces sobre esa tabla?"
+        },
+        {
+          "entrada": "Contame en dos frases que hace un pull request.",
+          "respuesta": "Mirá, es cuando vos terminás tu trabajito en la rama de código y lo proponés para juntarlo con la versión principal del proyecto, ¿viste? Es como decir: \"Che, acá tenés mis cambios, miralos y si están bien, los incorporamos\".",
+          "primera_frase_s": 1.513,
+          "tokens_por_s": 18.8,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Mirá, es cuando vos terminás tu trabajito en la rama de código y lo propones para juntarlo con la versión principal del proyecto, ¿viste? Es como decir, che, acá tenés mis cambios, míralos y si están bien, los incorporamos."
+        },
+        {
+          "entrada": "El test pasa en local pero falla en el pipeline, ¿qué mirarías?",
+          "respuesta": "Mirá, eso es re común, che. Lo primero que haría sería revisar bien las variables de entorno, porque ahí se suelen romper los bichos; después, miraría la versión de las dependencias, capaz que hay un problema de compatibilidad. Si seguís sin encontrar nada, ¿podés pasarme el error exacto que te tira el pipeline?",
+          "primera_frase_s": 0.847,
+          "tokens_por_s": 21.8,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Mirá, eso es re común, che. Lo primero que haría sería revisar bien las variables de entorno, porque ahí se suelen romper los bichos. Después, miraría la versión de las dependencias, capaz que hay un problema de compatibilidad. Si seguís sin encontrar nada, podés pasarme el error exacto que te tira el pipeline."
+        },
+        {
+          "entrada": "¿Cuál es la diferencia entre una lista y una tupla?",
+          "respuesta": "Mirá, una lista es como un changuito que podés modificar cuando querés, agregándole o quitándole cosas. Una tupla, en cambio, es más bien como una foto fija, una vez que la creaste no podés tocarla ni cambiar nada de lo que tiene adentro. ¿Querés que te explique algo más sobre cómo se usan?",
+          "primera_frase_s": 1.323,
+          "tokens_por_s": 21.3,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Mirá, una lista es como un changuito que podés modificar cuando querés, agregándole o quitándole cosas. Una tupla, en cambio, es más bien como una foto fija, una vez que la creaste no podés tocarla ni cambiar nada de lo que tiene adentro. ¿Querés que te explique algo más sobre cómo se usan?"
+        },
+        {
+          "entrada": "No entiendo el error, dice que el bucket no existe pero yo lo veo.",
+          "respuesta": "Mirá, a veces pasa... ¿Te podés fijar bien cómo se llama el bucket?  Asegúrate de que estás usando la región correcta porque ahí se complica todo. Decime, ¿el nombre del bucket es exactamente como lo ves en la consola?",
+          "primera_frase_s": 0.839,
+          "tokens_por_s": 19.0,
+          "disciplina": "demasiado larga",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Mirá, a veces pasa, te podés fijar bien cómo se llama el bucket, asegúrate de que estás usando la región correcta porque ahí se complica todo, decime, el nombre del bucket es exactamente como lo ves en la consola."
+        },
+        {
+          "entrada": "Dale, y si en vez de tocar la cache arreglamos la consulta.",
+          "respuesta": "¡Ea! Dale che, me parece genial, vamos a ver cómo hacemos esa consulta bien piola entonces. ¿Me podés explicar un poco más qué querés lograr con eso? A veces el transcripter se manda y necesito entender bien para ayudarte.",
+          "primera_frase_s": 0.744,
+          "tokens_por_s": 19.1,
+          "disciplina": "demasiado larga",
+          "wer_decible": 0.0256,
+          "entendido_de_vuelta": "¡Ea! Dale che, me parece genial, vamos a ver cómo hacemos esa consulta bien piola entonces. ¿Me podés explicar un poco más qué querés lograr con eso? A veces el transcripte se manda y necesito entender bien para ayudarte."
+        },
+        {
+          "entrada": "¿Por qué me conviene usar un entorno virtual y no instalar todo global?",
+          "respuesta": "Mirá, che, es que así evitas quilombos con las versiones de los paquetes, ¿viste? Cada proyecto tiene sus cosas y se aísla del resto, ¡es más limpio y seguro! Si lo hacés global, te podés mandar cuatro caramelos.",
+          "primera_frase_s": 1.345,
+          "tokens_por_s": 17.0,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Mirá, che, es que así evitas quilombos con las versiones de los paquetes, viste. Cada proyecto tiene sus cosas y se aísla del resto, es más limpio y seguro. Si lo haces global, te podés mandar cuatro caramelos."
+        },
+        {
+          "entrada": "Tengo una función de 200 líneas, la parto o la dejo.",
+          "respuesta": "Mirá, che, con 200 líneas ya es medio complicado, ¿no? A veces conviene cortarla en partes más chiquitas para que sea más fácil entenderla y mantenerla, pero depende del tema, ¿qué hace esa función exactamente?",
+          "primera_frase_s": 1.077,
+          "tokens_por_s": 18.9,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Mirá, che, con 200 líneas ya es medio complicado, ¿no? A veces conviene cortarla en partes más chiquitas para que sea más fácil entenderla y mantenerla, pero depende del tema, que hace esa función exactamente."
+        },
+        {
+          "entrada": "Explícame para qué sirve un índice compuesto.",
+          "respuesta": "Mirá, un índice compuesto es como cuando tenés varias columnas en tu tabla y querés buscar datos combinando esas columnas, ¿me entendés? Entonces, el índice lo hace más rápido la búsqueda, porque ya está ordenado por esos campos que usás para filtrar. ¡Es útil cuando hacés consultas complejas!",
+          "primera_frase_s": 1.391,
+          "tokens_por_s": 21.9,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Mirá, un índice compuesto es como cuando tenés varias columnas en tu tabla y querés buscar datos combinando esas columnas, ¿me entendés? Entonces, el índice lo hace más rápido la búsqueda, porque ya está ordenado por esos campos que usás para filtrar. Es útil cuando haces consultas complejas."
+        },
+        {
+          "entrada": "Me pidieron que documente la API por donde arrancó.",
+          "respuesta": "Mirá, che, eso es laburo pero también una oportunidad de dejar todo clarito para los demás. ¿Te referís a la documentación del punto de entrada principal de la API o a algo más específico?",
+          "primera_frase_s": 1.1,
+          "tokens_por_s": 21.2,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Mirá, che, eso es laburo pero también una oportunidad de dejar todo clarito para los demás. ¿Te referís a la documentación del punto de entrada principal de la API o a algo más específico?"
+        },
+        {
+          "entrada": "¿Qué diferencia hay entre autenticar y autorizar?",
+          "respuesta": "Mirá, la autenticación es como demostrar quién sos, vos le das tus datos para que verifiquen si son tuyos. La autorización, en cambio, es una vez que te confirmaron quién sos, qué cosas podés hacer o a dónde tenés permiso de entrar, ¿me estás preguntando sobre el manejo de usuarios en un sistema?",
+          "primera_frase_s": 1.221,
+          "tokens_por_s": 23.4,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Mirá, la autenticación es como demostrar quién sos, vos le das tus datos para que verifiquen si son tuyos. La autorización, en cambio, es una vez que te confirmaron quién sos, qué cosas podés hacer o a dónde tenés permiso de entrar, me estás preguntando sobre el manejo de usuarios en un sistema."
+        },
+        {
+          "entrada": "El contenedor levanta pero la aplicación no responde en el puerto.",
+          "respuesta": "Mirá, che, qué raro... ¿Estás seguro que el proceso dentro del container está escuchando bien ese puerto? Revisá los logs de la aplicación para ver si te da alguna pista, a veces ahí aparece algo loco. Si no, decime, ¿qué app es y cómo la estás corriendo?",
+          "primera_frase_s": 0.755,
+          "tokens_por_s": 23.2,
+          "disciplina": "demasiado larga",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Mirá, che, qué raro. ¿Estás seguro que el proceso dentro del container está escuchando bien ese puerto? Revisá los logs de la aplicación para ver si te da alguna pista, a veces ahí aparece algo loco. Si no, decime, qué app es y cómo la estás corriendo."
+        },
+        {
+          "entrada": "Contame qué es una condición de carrera con un ejemplo corto.",
+          "respuesta": "Mirá, una condición de carrera pasa cuando varios hilos o procesos intentan acceder a los mismos datos al mismo tiempo, ¿viste? Y si la secuencia de operaciones no está bien definida, puede que el resultado final sea inesperado y dependa del orden en que lleguen los hilos, como un quilombo. Imaginá dos tipos modificando el mismo archivo sin coordinarse, ¡el desastre!",
+          "primera_frase_s": 1.284,
+          "tokens_por_s": 23.7,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Mirá, una condición de carrera pasa cuando varios hilos o procesos intentan acceder a los mismos datos al mismo tiempo, ¿viste? Y si la secuencia de operaciones no está bien definida, puede que el resultado final sea inesperado y dependa del orden en que lleguen los hilos, como un quilombo. Imaginá dos tipos modificando el mismo archivo sin coordinarse el desastre."
+        },
+        {
+          "entrada": "¿Vale la pena migrar a la versión nueva ahora o espero?",
+          "respuesta": "Mirá, depende mucho de qué versión estés usando y qué querés hacer, ¿no? Te recomiendo que evalúes bien los cambios y si te afectan al proyecto, sino podés esperar un poco más. Contame, ¿qué versión tenés actualmente?",
+          "primera_frase_s": 1.104,
+          "tokens_por_s": 20.0,
+          "disciplina": "",
+          "wer_decible": 0.0541,
+          "entendido_de_vuelta": "Mirá, depende mucho de qué versión estés usando y qué querés hacer, ¿no? Te recomiendo que evalúes bien los cambios y si te afectan al proyecto, si no podés esperar un poco más. Contame, ¿qué versión tenés actualmente?"
+        }
+      ]
+    },
+    {
+      "model": "gemma4:e2b-it-qat",
+      "engine": "ollama",
+      "first_sentence_median_s": 3.6266214339993894,
+      "first_sentence_worst_s": 14.1258903429989,
+      "tokens_per_s": 3.3354095884096306,
+      "vram_mb": 1573,
+      "discipline": 0.375,
+      "speakable_wer": 0.026596279537456007,
+      "turns": 16,
+      "load_s": 12.022956806002185,
+      "error": null,
+      "samples": [
+        {
+          "entrada": "Me explicas que es una lista por comprensión en Python.",
+          "respuesta": "",
+          "primera_frase_s": 14.126,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Se me cayó el deploy y no sé por dónde empezar a mirar.",
+          "respuesta": "",
+          "primera_frase_s": 3.569,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Conviene meter un índice en esa tabla o es peor el remedio.",
+          "respuesta": "",
+          "primera_frase_s": 3.603,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Contame en dos frases que hace un pull request.",
+          "respuesta": "Un pull request es como si vos le estuvieras diciendo al equipo que ya hiciste unos cambios en el código y querés que los integren a la rama principal. Sirve para proponer ese cambio, abrir un debate sobre cómo está y que otros program",
+          "primera_frase_s": 3.578,
+          "tokens_por_s": 12.4,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Un pull request es como si vos le estuvieras diciendo al equipo que ya hiciste unos cambios en el código y querés que los integren a la rama principal. Sirve para proponer ese cambio, abrir un debate sobre cómo está y qué otros program."
+        },
+        {
+          "entrada": "El test pasa en local pero falla en el pipeline, ¿qué mirarías?",
+          "respuesta": "",
+          "primera_frase_s": 3.601,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "¿Cuál es la diferencia entre una lista y una tupla?",
+          "respuesta": "",
+          "primera_frase_s": 3.648,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "No entiendo el error, dice que el bucket no existe pero yo lo veo.",
+          "respuesta": "Mirá, a veces el problema es la sensibilidad a mayúsculas y minúsculas",
+          "primera_frase_s": 3.839,
+          "tokens_por_s": 3.4,
+          "disciplina": "",
+          "wer_decible": 0.0833,
+          "entendido_de_vuelta": "Mirá, a veces el problema es la sensibilidad a mayúsculas y griega minúsculas."
+        },
+        {
+          "entrada": "Dale, y si en vez de tocar la cache arreglamos la consulta.",
+          "respuesta": "Dale, me parece una buena idea. A veces el problema no es la cache sino cómo se arma la consulta en sí. Si arreglamos eso, nos ahorramos el lío.",
+          "primera_frase_s": 3.307,
+          "tokens_por_s": 8.9,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Dale, me parece una buena idea. A veces el problema no es la cache sino cómo se arma la consulta en sí. Si arreglamos eso, nos ahorramos el lío."
+        },
+        {
+          "entrada": "¿Por qué me conviene usar un entorno virtual y no instalar todo global?",
+          "respuesta": "Mirá, lo principal es que cada proyecto tiene sus propias dependencias y versiones de librerías distintas, así no se pelean entre sí cuando trabajás en algo nuevo. Con un entorno virtual te mantenés todo limpio y aislado, para que la instalación global no se ensucie con cosas que solo usaste una vez. Además, es mucho más fácil compartir ese proyecto con otros porque sabés exactamente qué versiones necesit",
+          "primera_frase_s": 3.486,
+          "tokens_por_s": 18.2,
+          "disciplina": "",
+          "wer_decible": 0.0147,
+          "entendido_de_vuelta": "Mirá, lo principal es que cada proyecto tiene sus propias dependencias y versiones de librerías distintas, así no se pelean entre sí cuando trabajas en algo nuevo. Con un entorno virtual te mantenes todo limpio y aislado, para que la instalación global no se ensucie con cosas que solo usaste una vez. Además, es mucho más fácil compartir ese proyecto con otros porque sabes exactamente qué versiones necesitas."
+        },
+        {
+          "entrada": "Tengo una función de 200 líneas, la parto o la dejo.",
+          "respuesta": "",
+          "primera_frase_s": 3.751,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Explícame para qué sirve un índice compuesto.",
+          "respuesta": "",
+          "primera_frase_s": 3.646,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Me pidieron que documente la API por donde arrancó.",
+          "respuesta": "",
+          "primera_frase_s": 3.608,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "¿Qué diferencia hay entre autenticar y autorizar?",
+          "respuesta": "",
+          "primera_frase_s": 3.866,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "El contenedor levanta pero la aplicación no responde en el puerto.",
+          "respuesta": "",
+          "primera_frase_s": 4.032,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Contame qué es una condición de carrera con un ejemplo corto.",
+          "respuesta": "Mira, una condición de carrera es básicamente un requisito o una habilidad que tenés que cumplir para poder acceder a ese puesto o camino profesional. Por ejemplo, si querés ser desarrollador back-end, una condición podría ser dominar bien algún lenguaje como Java o Python y tener experiencia con bases de datos. Es como el pre-requisito antes de empezar a hacer el código complejo.",
+          "primera_frase_s": 3.332,
+          "tokens_por_s": 17.5,
+          "disciplina": "",
+          "wer_decible": 0.0615,
+          "entendido_de_vuelta": "Mira, una condición de carrera es básicamente un requisito o una habilidad que tenés que cumplir para poder acceder a ese puesto o camino profesional. Por ejemplo, si querés ser desarrollador backend, una condición podría ser dominar bien algún lenguaje como Java o Python y tener experiencia con bases de datos. Es como el prerequisito antes de empezar a hacer el código complejo."
+        },
+        {
+          "entrada": "¿Vale la pena migrar a la versión nueva ahora o espero?",
+          "respuesta": "Che, no te puedo decir",
+          "primera_frase_s": 3.91,
+          "tokens_por_s": 1.5,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Che, no te puedo decir."
+        }
+      ]
+    },
+    {
+      "model": "gemma4:e4b-it-qat",
+      "engine": "ollama",
+      "first_sentence_median_s": 5.811720035995677,
+      "first_sentence_worst_s": 6.432130496999889,
+      "tokens_per_s": 1.525967914165721,
+      "vram_mb": 2943,
+      "discipline": 0.25,
+      "speakable_wer": 0.02458471760797342,
+      "turns": 16,
+      "load_s": 7.031609163997928,
+      "error": null,
+      "samples": [
+        {
+          "entrada": "Me explicas que es una lista por comprensión en Python.",
+          "respuesta": "Mirá, una lista por comprensión es como una forma más corta y elegante de crear listas en Python a partir de otra colección o con alguna condición. Es un atajo para escribir bucles for tradicionales.",
+          "primera_frase_s": 0.976,
+          "tokens_por_s": 33.1,
+          "disciplina": "",
+          "wer_decible": 0.0286,
+          "entendido_de_vuelta": "Mirá, una lista por comprensión es como una forma más corta y elegante de crear listas en Paizan a partir de otra colección o con alguna condición. Es un atajo para escribir bucles for tradicionales."
+        },
+        {
+          "entrada": "Se me cayó el deploy y no sé por dónde empezar a mirar.",
+          "respuesta": "Dale, tranqui, primero chequeá los logs del servidor o de la plataforma donde desplegaste para ver qué error específico te tiró. Fijate si hiciste algún cambio brusco en el código o las dependencias justo antes de que se caiga todo. Si me dec",
+          "primera_frase_s": 5.326,
+          "tokens_por_s": 8.1,
+          "disciplina": "",
+          "wer_decible": 0.0698,
+          "entendido_de_vuelta": "Dale, tranqui, primero chequea los logs del servidor o de la plataforma donde desplegaste para ver qué error específico te tiró. Fíjate si hiciste algún cambio brusco en el código o las dependencias justo antes de que se caiga todo. SIMEDEC"
+        },
+        {
+          "entrada": "Conviene meter un índice en esa tabla o es peor el remedio.",
+          "respuesta": "",
+          "primera_frase_s": 5.705,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Contame en dos frases que hace un pull request.",
+          "respuesta": "Mirá, un pull request",
+          "primera_frase_s": 5.867,
+          "tokens_por_s": 0.9,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Mirá, un pull request."
+        },
+        {
+          "entrada": "El test pasa en local pero falla en el pipeline, ¿qué mirarías?",
+          "respuesta": "",
+          "primera_frase_s": 5.798,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "¿Cuál es la diferencia entre una lista y una tupla?",
+          "respuesta": "",
+          "primera_frase_s": 5.826,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "No entiendo el error, dice que el bucket no existe pero yo lo veo.",
+          "respuesta": "",
+          "primera_frase_s": 5.895,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Dale, y si en vez de tocar la cache arreglamos la consulta.",
+          "respuesta": "",
+          "primera_frase_s": 6.432,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "¿Por qué me conviene usar un entorno virtual y no instalar todo global?",
+          "respuesta": "",
+          "primera_frase_s": 5.775,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Tengo una función de 200 líneas, la parto o la dejo.",
+          "respuesta": "",
+          "primera_frase_s": 6.17,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Explícame para qué sirve un índice compuesto.",
+          "respuesta": "",
+          "primera_frase_s": 5.914,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Me pidieron que documente la API por donde arrancó.",
+          "respuesta": "",
+          "primera_frase_s": 5.981,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "¿Qué diferencia hay entre autenticar y autorizar?",
+          "respuesta": "",
+          "primera_frase_s": 5.866,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "El contenedor levanta pero la aplicación no responde en el puerto.",
+          "respuesta": "Mirá, che, ¿le diste una revisada a los logs del contenedor para ver si se está cayendo algo? A veces es un tema de configuración o que el puerto no esté bien expuesto. Contame si después de eso sigue sin responder.",
+          "primera_frase_s": 3.063,
+          "tokens_por_s": 13.0,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Mirá, che, le diste una revisada a los logs del contenedor para ver si se está cayendo algo, a veces es un tema de configuración o que el puerto no esté bien expuesto, contame si después de eso sigue sin responder."
+        },
+        {
+          "entrada": "Contame qué es una condición de carrera con un ejemplo corto.",
+          "respuesta": "",
+          "primera_frase_s": 5.503,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "¿Vale la pena migrar a la versión nueva ahora o espero?",
+          "respuesta": "",
+          "primera_frase_s": 5.602,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        }
+      ]
+    },
+    {
+      "model": "gemma4:12b-it-qat",
+      "engine": "ollama",
+      "first_sentence_median_s": 10.903858790497907,
+      "first_sentence_worst_s": 12.314974747998349,
+      "tokens_per_s": 0.22868904447739427,
+      "vram_mb": 7303,
+      "discipline": 0.125,
+      "speakable_wer": 0.0,
+      "turns": 16,
+      "load_s": 9.017148254002677,
+      "error": null,
+      "samples": [
+        {
+          "entrada": "Me explicas que es una lista por comprensión en Python.",
+          "respuesta": "",
+          "primera_frase_s": 10.779,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Se me cayó el deploy y no sé por dónde empezar a mirar.",
+          "respuesta": "",
+          "primera_frase_s": 11.122,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Conviene meter un índice en esa tabla o es peor el remedio.",
+          "respuesta": "",
+          "primera_frase_s": 11.646,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Contame en dos frases que hace un pull request.",
+          "respuesta": "",
+          "primera_frase_s": 10.881,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "El test pasa en local pero falla en el pipeline, ¿qué mirarías?",
+          "respuesta": "",
+          "primera_frase_s": 11.219,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "¿Cuál es la diferencia entre una lista y una tupla?",
+          "respuesta": "",
+          "primera_frase_s": 12.315,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "No entiendo el error, dice que el bucket no existe pero yo lo veo.",
+          "respuesta": "",
+          "primera_frase_s": 10.439,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Dale, y si en vez de tocar la cache arreglamos la consulta.",
+          "respuesta": "Me parece perfecto porque así atacamos la raíz del problema en vez de poner un parche.",
+          "primera_frase_s": 10.493,
+          "tokens_por_s": 1.6,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Me parece perfecto porque así atacamos la raíz del problema en vez de poner un parche."
+        },
+        {
+          "entrada": "¿Por qué me conviene usar un entorno virtual y no instalar todo global?",
+          "respuesta": "",
+          "primera_frase_s": 11.05,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Tengo una función de 200 líneas, la parto o la dejo.",
+          "respuesta": "",
+          "primera_frase_s": 11.83,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Explícame para qué sirve un índice compuesto.",
+          "respuesta": "",
+          "primera_frase_s": 10.066,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Me pidieron que documente la API por donde arrancó.",
+          "respuesta": "",
+          "primera_frase_s": 10.075,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "¿Qué diferencia hay entre autenticar y autorizar?",
+          "respuesta": "",
+          "primera_frase_s": 10.216,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "El contenedor levanta pero la aplicación no responde en el puerto.",
+          "respuesta": "",
+          "primera_frase_s": 10.927,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "Contame qué es una condición de carrera con un ejemplo corto.",
+          "respuesta": "",
+          "primera_frase_s": 11.405,
+          "tokens_por_s": 0.0,
+          "disciplina": "vacía",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": ""
+        },
+        {
+          "entrada": "¿Vale la pena migrar a la versión nueva ahora o espero?",
+          "respuesta": "Depende mucho de qué tan estable esté la nueva versión y cuánto tiempo tengas para testearla. Pasame un poco más de",
+          "primera_frase_s": 10.295,
+          "tokens_por_s": 2.2,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Depende mucho de que tan estable esté la nueva versión y cuanto tiempo tengas para testearla. Pásame un poco más de..."
+        }
+      ]
+    },
+    {
+      "model": "llama3.1:8b",
+      "engine": "ollama",
+      "first_sentence_median_s": 0.750849386498885,
+      "first_sentence_worst_s": 0.9643324979988392,
+      "tokens_per_s": 36.67439901936136,
+      "vram_mb": 5027,
+      "discipline": 0.9375,
+      "speakable_wer": 0.004024390243902439,
+      "turns": 16,
+      "load_s": 5.306251739006257,
+      "error": null,
+      "samples": [
+        {
+          "entrada": "Me explicas que es una lista por comprensión en Python.",
+          "respuesta": "Una lista por comprensión es una forma de crear listas en Python sin tener que iterar manualmente con un bucle for o while. Es como si la lista se creara solo con una línea de código, más rápido y menos trabajo.",
+          "primera_frase_s": 0.775,
+          "tokens_por_s": 37.8,
+          "disciplina": "",
+          "wer_decible": 0.0244,
+          "entendido_de_vuelta": "Una lista por comprensión es una forma de crear listas en Python sin tener que iterar manualmente con un bucle for a while. Es como si la lista se creara sólo con una línea de código, más rápido y menos trabajo."
+        },
+        {
+          "entrada": "Se me cayó el deploy y no sé por dónde empezar a mirar.",
+          "respuesta": "¿Qué hubo? ¿Fue un error de configuración o qué pasó exactamente?",
+          "primera_frase_s": 0.275,
+          "tokens_por_s": 23.5,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "¿Qué hubo? ¿Fue un error de configuración o qué pasó exactamente?"
+        },
+        {
+          "entrada": "Conviene meter un índice en esa tabla o es peor el remedio.",
+          "respuesta": "No me parece que sea buena idea, la verdad. Un índice puede complicarle a la gente leerla y entender los datos. ¿Querés que lo probemos?",
+          "primera_frase_s": 0.371,
+          "tokens_por_s": 34.5,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "No me parece que sea buena idea, la verdad. Un índice puede complicarle a la gente leerla y entender los datos. ¿Querés que lo probemos?"
+        },
+        {
+          "entrada": "Contame en dos frases que hace un pull request.",
+          "respuesta": "Un pull request es cuando alguien sube su código a mi repositorio de GitHub para que yo lo revise antes de que se pueda utilizar en producción y así evitar errores o problemas. Es como si me estuviera pidiendo permiso para agregar algo nuevo al proyecto.",
+          "primera_frase_s": 0.752,
+          "tokens_por_s": 44.3,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Un pull request es cuando alguien sube su código a mi repositorio de GitHub para que yo lo revise antes de que se pueda utilizar en producción y así evitar errores o problemas. Es como si me estuviera pidiendo permiso para agregar algo nuevo al proyecto."
+        },
+        {
+          "entrada": "El test pasa en local pero falla en el pipeline, ¿qué mirarías?",
+          "respuesta": "Bueno, si el test pasa en mi máquina pero falla en el pipeline, primero miro el log del build y veo qué error está saliendo. Luego, si no sale nada claro, reviso los cambios que se hicieron en el código y si alguien modificó algo relacionado con la configuración del test o con la base de datos.",
+          "primera_frase_s": 0.756,
+          "tokens_por_s": 40.8,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Bueno, si el test pasa en mi máquina pero falla en el pipeline, primero miro el log del build y veo qué error está saliendo. Luego, si no sale nada claro, reviso los cambios que se hicieron en el código y si alguien modificó algo relacionado con la configuración del test o con la base de datos."
+        },
+        {
+          "entrada": "¿Cuál es la diferencia entre una lista y una tupla?",
+          "respuesta": "En Python las listas son mutables mientras que las tuplas son inmutables, lo que significa que si intentás modificar una tupla vas a tener problemas.",
+          "primera_frase_s": 0.738,
+          "tokens_por_s": 34.5,
+          "disciplina": "",
+          "wer_decible": 0.04,
+          "entendido_de_vuelta": "En Paísan las listas son mutables mientras que las tuplas son inmutables, lo que significa que si intentas modificar una tupla vas a tener problemas."
+        },
+        {
+          "entrada": "No entiendo el error, dice que el bucket no existe pero yo lo veo.",
+          "respuesta": "¿Vos andás mirando con la consola de AWS o algo así? ¿O es un error del lado del código?",
+          "primera_frase_s": 0.465,
+          "tokens_por_s": 33.5,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "¿Vos andás mirando con la consola de AWS o algo así? ¿O es un error del lado del código?"
+        },
+        {
+          "entrada": "Dale, y si en vez de tocar la cache arreglamos la consulta.",
+          "respuesta": "Sí, eso sería mucho más fácil, solo tenemos que revisar la query y ver si está mal formulada o si falta algún parámetro.",
+          "primera_frase_s": 0.71,
+          "tokens_por_s": 33.1,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Sí, eso sería mucho más fácil, solo tenemos que revisar la query y ver si está mal formulada o si falta algún parámetro."
+        },
+        {
+          "entrada": "¿Por qué me conviene usar un entorno virtual y no instalar todo global?",
+          "respuesta": "Bueno, si instalás todo global, esto es que cada proyecto tiene sus propias dependencias, entonces si vas a tener varios proyectos con diferentes versiones de las mismas librerías, te pueden conflictuar las cosas.",
+          "primera_frase_s": 0.964,
+          "tokens_por_s": 34.7,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Bueno, si instalás todo global, esto es que cada proyecto tiene sus propias dependencias, entonces si vas a tener varios proyectos con diferentes versiones de las mismas librerías, te pueden conflictuar las cosas."
+        },
+        {
+          "entrada": "Tengo una función de 200 líneas, la parto o la dejo.",
+          "respuesta": "La dejo, pero mejor que la arregles un poco, está un poco desorganizada. ¿Y qué pasa si siguen agregando cosas a esta función?",
+          "primera_frase_s": 0.544,
+          "tokens_por_s": 31.9,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "La dejo, pero mejor que la arregles un poco, está un poco desorganizada. ¿Y qué pasa si siguen agregando cosas a esta función?"
+        },
+        {
+          "entrada": "Explícame para qué sirve un índice compuesto.",
+          "respuesta": "Un índice compuesto es una herramienta que se utiliza para medir la volatilidad de los precios de las acciones, es decir, su riesgo de subir y bajar en valor. Se calcula combinando el precio de cierre de dos o más días anteriores, lo que permite evaluar mejor el comportamiento del mercado.",
+          "primera_frase_s": 0.856,
+          "tokens_por_s": 38.5,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Un índice compuesto es una herramienta que se utiliza para medir la volatilidad de los precios de las acciones, es decir, su riesgo de subir y bajar en valor. Se calcula combinando el precio de cierre de dos o más días anteriores, lo que permite evaluar mejor el comportamiento del mercado."
+        },
+        {
+          "entrada": "Me pidieron que documente la API por donde arrancó.",
+          "respuesta": "Eso es un problema, porque mi jefe me pidió que escriba la documentación pero yo solo tengo una idea de como funciona la API, no sé que métodos tiene ni como se conecta a la base de datos. ¿Cómo puedo hacer para saber más sobre eso?",
+          "primera_frase_s": 0.953,
+          "tokens_por_s": 41.7,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Eso es un problema, porque mi jefe me pidió que escriba la documentación pero yo solo tengo una idea de cómo funciona la API, no sé qué métodos tiene ni cómo se conecta a la base de datos. ¿Cómo puedo hacer para saber más sobre eso?"
+        },
+        {
+          "entrada": "¿Qué diferencia hay entre autenticar y autorizar?",
+          "respuesta": "Bueno, la autenticación es como si tuvieras que pasar un control de seguridad para demostrar quién eres, ¿no? Es como cuando vas a hacer una compra en el supermercado y te piden que muestres tu DNI.\n\nLa autorización, en cambio, es como si ya estuvieras dentro del supermercado y querías comprar algo, pero todavía no saben si puedes comprarlo o no. Es como si tuvieran un sistema de seguridad que verifica tus permisos para hacer esa compra específica.\n\nAsí que la autenticación es más sobre demostrar quién eres, mientras que la autorización es sobre qué cosas puedes hacer una vez que estás dentro del sistema.",
+          "primera_frase_s": 0.749,
+          "tokens_por_s": 40.0,
+          "disciplina": "demasiado larga",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Bueno, la autenticación es como si tuvieras que pasar un control de seguridad para demostrar quién eres, ¿no? Es como cuando vas a hacer una compra en el supermercado y te piden que muestres tu DNI. La autorización, en cambio, es como si ya estuvieras dentro del supermercado y querías comprar algo, pero todavía no saben si puedes comprarlo o no. Es como si tuvieran un sistema de seguridad que verifica tus permisos para hacer esa compra específica. Así que la autenticación es más sobre demostrar quién eres, mientras que la autorización es sobre qué cosas puedes hacer una vez que estás dentro del sistema."
+        },
+        {
+          "entrada": "El contenedor levanta pero la aplicación no responde en el puerto.",
+          "respuesta": "Pero mirá, acá está la consola del container y dice que se está ejecutando en ese puerto, ¿no debería estar atendiendo las peticiones?",
+          "primera_frase_s": 0.958,
+          "tokens_por_s": 24.7,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Pero mirá, acá está la consola del container y dice que se está ejecutando en ese puerto, no debería estar atendiendo las peticiones."
+        },
+        {
+          "entrada": "Contame qué es una condición de carrera con un ejemplo corto.",
+          "respuesta": "Una condición de carrera en programación es cuando se necesita que algo suceda antes de que otro evento ocurra, como si la carrera entre dos procesos o hilos del programa. Un ejemplo simple es que primero debes pagar tus facturas y luego puedas comprar un nuevo juego para el ordenador.",
+          "primera_frase_s": 0.932,
+          "tokens_por_s": 38.3,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Una condición de carrera en programación es cuando se necesita que algo suceda antes de que otro evento ocurra, como si la carrera entre dos procesos o hilos del programa. Un ejemplo simple es que primero debes pagar tus facturas y luego puedas comprar un nuevo juego para el ordenador."
+        },
+        {
+          "entrada": "¿Vale la pena migrar a la versión nueva ahora o espero?",
+          "respuesta": "Migra ahora, porque si hay algún problema, entonces es un poco más complicado solucionarlo. Además, siempre se van agregando nuevas características y cosas así, entonces no te vas a perder nada importante si lo haces de inmediato.",
+          "primera_frase_s": 0.656,
+          "tokens_por_s": 34.6,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Migra ahora, porque si hay algún problema, entonces es un poco más complicado solucionarlo. Además, siempre se van agregando nuevas características y cosas así, entonces no te vas a perder nada importante si lo haces de inmediato."
+        }
+      ]
+    },
+    {
+      "model": "phi4-mini",
+      "engine": "ollama",
+      "first_sentence_median_s": 0.43584003699652385,
+      "first_sentence_worst_s": 0.6721707050019177,
+      "tokens_per_s": 67.51730903206801,
+      "vram_mb": 2944,
+      "discipline": 0.875,
+      "speakable_wer": 0.011071221509147909,
+      "turns": 16,
+      "load_s": 4.031356940999103,
+      "error": null,
+      "samples": [
+        {
+          "entrada": "Me explicas que es una lista por comprensión en Python.",
+          "respuesta": "En Puthon, una \"lista comprehension\" es una manera corta de crear una lista con base en otra lista existente, aplicando alguna operación a cada elemento o seleccionando elementos bajo ciertas condiciones. Es más concisa y legible en comparación con usar un bucle tradicional para lograr lo mismo.",
+          "primera_frase_s": 0.672,
+          "tokens_por_s": 56.5,
+          "disciplina": "",
+          "wer_decible": 0.0426,
+          "entendido_de_vuelta": "En Python, una lista comprensión es una manera corta de crear una lista con base en otra lista existente, aplicando alguna operación a cada elemento o seleccionando elementos bajo ciertas condiciones. Es más concisa y legible en comparación con usar un bucle tradicional para lograr lo mismo."
+        },
+        {
+          "entrada": "Se me cayó el deploy y no sé por dónde empezar a mirar.",
+          "respuesta": "Qué tal si revisamos juntos lo último que hiciste antes del despliegue? Podríamos ver si hay algún paso específico donde podrías encontrar el problema. ¿Recuerdas haber hecho algo diferente esta vez?",
+          "primera_frase_s": 0.383,
+          "tokens_por_s": 52.7,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "¿Qué tal si revisamos juntos lo último que hiciste antes del despliegue? Podríamos ver si hay algún paso específico donde podrías encontrar el problema. ¿Recuerdas haber hecho algo diferente esta vez?"
+        },
+        {
+          "entrada": "Conviene meter un índice en esa tabla o es peor el remedio.",
+          "respuesta": "Bueno, lo del índice depende del caso específico. Si la información está muy bien organizada con las columnas ya claras, añadir otro podría confundir al lector. Pero si falta estructura y encontrar algo por página se convierte en una tarea difícil, sí que puede ayudar un poco de índice para navegar mejor. Es cuestión de balancear entre sobrecargarlo más el documento o facilitar su uso.",
+          "primera_frase_s": 0.31,
+          "tokens_por_s": 72.9,
+          "disciplina": "demasiado larga",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Bueno, lo del índice depende del caso específico. Si la información está muy bien organizada con las columnas ya claras, añadir otro podría confundir al lector. Pero si falta estructura y encontrar algo por página se convierte en una tarea difícil, sí que puede ayudar un poco de índice para navegar mejor. Es cuestión de balancear entre sobrecargarlo más el documento o facilitar su uso."
+        },
+        {
+          "entrada": "Contame en dos frases que hace un pull request.",
+          "respuesta": "He realizado un cambio en el código del repositorio e implanto una nueva rama con las modificaciones.\n\nAhora voy a enviar este pull request para que otros puedan revisar y fusionar sus cambios al proyecto principal.",
+          "primera_frase_s": 0.387,
+          "tokens_por_s": 64.5,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "He realizado un cambio en el código del repositorio e implanto una nueva rama con las modificaciones. Ahora voy a enviar este pull request para que otros puedan revisar y fusionar sus cambios al proyecto principal."
+        },
+        {
+          "entrada": "El test pasa en local pero falla en el pipeline, ¿qué mirarías?",
+          "respuesta": "Primero, verifiqué si hay diferencias entre las versiones del entorno local y el ambiente de pipeline. Luego, revisé los permisos de archivos y carpetas para asegurarme de que tengan acceso suficiente. Finalmente, chequeé la conexión a servicios externos o APIs para confirmar que no haya problemas de conectividad.",
+          "primera_frase_s": 0.397,
+          "tokens_por_s": 65.0,
+          "disciplina": "",
+          "wer_decible": 0.0417,
+          "entendido_de_vuelta": "Primero, verifiqué si hay diferencias entre las versiones del entorno local y el ambiente de PyPlan. Luego, revisé los permisos de archivos y carpetas para asegurarme de que tengan acceso suficiente. Finalmente, chequé la conexión a servicios externos o APIs para confirmar que no haya problemas de conectividad."
+        },
+        {
+          "entrada": "¿Cuál es la diferencia entre una lista y una tupla?",
+          "respuesta": "La principal diferencia es que las listas son ordenadas con valores duplicados permitidos mientras que las tuplas también lo están pero se usan para almacenar datos relacionados de diferentes tipos juntos. En resumen, las listas son más flexibles en cuanto al almacenamiento de elementos.",
+          "primera_frase_s": 0.539,
+          "tokens_por_s": 66.2,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "La principal diferencia es que las listas son ordenadas con valores duplicados permitidos mientras que las tuplas también lo están pero se usan para almacenar datos relacionados de diferentes tipos juntos. En resumen, las listas son más flexibles en cuanto al almacenamiento de elementos."
+        },
+        {
+          "entrada": "No entiendo el error, dice que el bucket no existe pero yo lo veo.",
+          "respuesta": "Está bien, ¿podrías decirme qué comando o código estás usando para ver si el bucket existe? Tal vez haya habido un pequeño malentendido del nombre de la variable o algo así.",
+          "primera_frase_s": 0.403,
+          "tokens_por_s": 57.2,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Está bien, podrías decirme qué comando o código estás usando para ver si el bucket existe. Tal vez haya habido un pequeño malentendido del nombre de la variable o algo así."
+        },
+        {
+          "entrada": "Dale, y si en vez de tocar la cache arreglamos la consulta.",
+          "respuesta": "Supongo que estás refiriéndote a optimizar una consulta databases para mejorar su rendimiento. En lugar de limpiar la caché, podemos revisar los índices existentes o modificar la consulta misma para ser más eficiente.\n\n¿Te gustaría ayuda con el análisis específico y la mejora de tu consulta?",
+          "primera_frase_s": 0.39,
+          "tokens_por_s": 65.7,
+          "disciplina": "",
+          "wer_decible": 0.0217,
+          "entendido_de_vuelta": "Supongo que estás refiriéndote a optimizar una consulta datebosis para mejorar su rendimiento. En lugar de limpiar la caché, podemos revisar los índices existentes o modificar la consulta misma para ser más eficiente. ¿Te gustaría ayuda con el análisis específico y la mejora de tu consulta?"
+        },
+        {
+          "entrada": "¿Por qué me conviene usar un entorno virtual y no instalar todo global?",
+          "respuesta": "Usar un entorno virtual nos permite tener varias versiones de lenguajes de programación o bibliotecas sin interferencia entre ellas. Así, podemos mantener proyectos con diferentes requisitos aislados y evitar conflictos entre dependencias del sistema. Es más organizado y evita problemas al actualizar paquetes globales que podrían afectar otros trabajos en curso.",
+          "primera_frase_s": 0.428,
+          "tokens_por_s": 68.4,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Usar un entorno virtual nos permite tener varias versiones de lenguajes de programación o bibliotecas sin interferencia entre ellas. Así, podemos mantener proyectos con diferentes requisitos aislados y evitar conflictos entre dependencias del sistema. Es más organizado y evita problemas al actualizar paquetes globales que podrían afectar otros trabajos en curso."
+        },
+        {
+          "entrada": "Tengo una función de 200 líneas, la parto o la dejo.",
+          "respuesta": "Bueno, primero deberías evaluar si esta función es crucial para tu programa o si tiene algún problema que necesite ser corregido directamente. Si lo es, podrías intentar refactorizarla en partes más pequeñas y manejables. De lo contrario, considera si se puede integrar con otra función existente u optimizarse de alguna manera antes de decidir si la vas a partir completamente o dejarla como está.",
+          "primera_frase_s": 0.443,
+          "tokens_por_s": 70.6,
+          "disciplina": "",
+          "wer_decible": 0.0156,
+          "entendido_de_vuelta": "Bueno, primero deberías evaluar si esta función es crucial para tu programa o si tiene algún problema que necesite ser corregido directamente. Si lo es, podrías intentar refactorizarla en partes más pequeñas y manejables. De lo contrario, considera si se puede integrar con otra función existente o optimizarse de alguna manera antes de decidir si la vas a partir completamente o dejarla como está."
+        },
+        {
+          "entrada": "Explícame para qué sirve un índice compuesto.",
+          "respuesta": "Un índice compuesto es útil porque permite buscar información más rápidamente al tener una lista ordenada de los elementos del conjunto que se está indexando. Esto puede ayudar a encontrar datos con mayor eficiencia, especialmente cuando se trata de bases de datos o archivos grandes.",
+          "primera_frase_s": 0.457,
+          "tokens_por_s": 70.9,
+          "disciplina": "",
+          "wer_decible": 0.0222,
+          "entendido_de_vuelta": "Un índice compuesto es útil porque permite buscar información más rápidamente al tener una lista ordenada en los elementos del conjunto que se está indexando. Esto puede ayudar a encontrar datos con mayor eficiencia, especialmente cuando se trata de bases de datos o archivos grandes."
+        },
+        {
+          "entrada": "Me pidieron que documente la API por donde arrancó.",
+          "respuesta": "Vale, le pediste a toparse con los detalles del papiro de programación para armar una documentación pa' esa API desde la cual se inicia nuestro rollo? ¿En serio o qué onda? Dale ya, nos vamos metiendo en el código y sacamos lo que podemos sobre ese tema. ¡Vamos allá!",
+          "primera_frase_s": 0.508,
+          "tokens_por_s": 66.6,
+          "disciplina": "demasiado larga",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Vale, le pediste a toparse con los detalles del papiro de programación para armar una documentación pa, esa API desde la cual se inicia nuestro rollo. ¿En serio o qué onda? Dale ya, nos vamos metiendo en el código y sacamos lo que podemos sobre ese tema. Vamos allá."
+        },
+        {
+          "entrada": "¿Qué diferencia hay entre autenticar y autorizar?",
+          "respuesta": "La autenticación es el proceso de verificar la identidad de una persona o sistema para asegurarse de que son quienes dicen ser; mientras que la autorización se refiere a otorgar permisos específicos para acceder o realizar ciertas acciones dentro del sistema, después de confirmar su identidad. En resumen, la autenticación verifica quién eres y la autorización determina lo que puedes hacer una vez confirmado tu identidad.",
+          "primera_frase_s": 0.667,
+          "tokens_por_s": 76.7,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "La autenticación es el proceso de verificar la identidad de una persona o sistema para asegurarse de que son quienes dicen ser, mientras que la autorización se refiere a otorgar permisos específicos para acceder o realizar ciertas acciones dentro del sistema, después de confirmar su identidad. En resumen, la autenticación verifica quién eres y la autorización determina lo que puedes hacer una vez confirmado tu identidad."
+        },
+        {
+          "entrada": "El contenedor levanta pero la aplicación no responde en el puerto.",
+          "respuesta": "Hola compañero, parece que estamos teniendo problemas con una app o servicio porque el container está corriendo sin embargo se desconecta del puerto. ¿Podríamos revisar los logs para ver si hay algún mensaje de error? Podría ser un problema de configuración de red u otro tipo de impedimento.",
+          "primera_frase_s": 0.447,
+          "tokens_por_s": 68.2,
+          "disciplina": "",
+          "wer_decible": 0.0208,
+          "entendido_de_vuelta": "Hola compañero, parece que estamos teniendo problemas con un app o servicio porque el container está corriendo sin embargo se desconecta del puerto. Podríamos revisar los logs para ver si hay algún mensaje de error. Podría ser un problema de configuración de red u otro tipo de impedimento."
+        },
+        {
+          "entrada": "Contame qué es una condición de carrera con un ejemplo corto.",
+          "respuesta": "Una condición de carrera ocurre cuando dos o más procesos acceden a los mismos recursos simultáneamente sin control adecuado, lo que lleva a inconsistencias o corrupción del estado del sistema.\n\nEjemplo: Imagina dos aplicaciones que acceden para actualizar el mismo registro en una base de datos al mismo tiempo. Sin mecanismos adecuados de sincronización, la primera aplicación podría leer el registro, modificarlo y guardarlo, mientras que la segunda aplica cambios sobre los mismos valores, resultando en datos desordenados o incorrectos.",
+          "primera_frase_s": 0.529,
+          "tokens_por_s": 70.8,
+          "disciplina": "",
+          "wer_decible": 0.0125,
+          "entendido_de_vuelta": "Una condición de carrera ocurre cuando dos o más procesos acceden a los mismos recursos simultáneamente sin control adecuado, lo que lleva a inconsistencias o corrupción del estado del sistema. Ejemplo, imagina dos aplicaciones que acceden para actualizar el mismo registro en una base de datos al mismo tiempo. Sin mecanismos adecuados de sincronización, la primera aplicación podría leer el registro, modificarlo y guardarlo, mientras que la segunda aplica cambios sobre los mismos valores, resultando en datos desordenados o incorrectos. Gracias."
+        },
+        {
+          "entrada": "¿Vale la pena migrar a la versión nueva ahora o espero?",
+          "respuesta": "Bueno, depende del tipo de software con lo que estás lidiando. Si es una actualización importante con mejoras significativas y seguridad mejorada, podría valer la pena moverse hacia la versión más reciente. Sin embargo, si aún eres cómodo con tu versión actual y no has encontrado problemas importantes, tal vez puedas esperar un poco para ver si hay alguna necesidad inmediata de actualizar o si surgen algún problema conocido con el nuevo lanzamiento que podrían resolverse antes de hacer la transición.",
+          "primera_frase_s": 0.341,
+          "tokens_por_s": 74.9,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Bueno, depende del tipo de software con lo que estás lidiando. Si es una actualización importante con mejoras significativas y seguridad mejorada, podría valer la pena moverse hacia la versión más reciente. Sin embargo, si aún eres cómodo con tu versión actual y no has encontrado problemas importantes, tal vez puedas esperar un poco para ver si hay alguna necesidad inmediata de actualizar o si surgen algún problema conocido con el nuevo lanzamiento que podrían resolverse antes de hacer la transición."
+        }
+      ]
+    },
+    {
+      "model": "aya-expanse:8b",
+      "engine": "ollama",
+      "first_sentence_median_s": 0.746602390496264,
+      "first_sentence_worst_s": 1.0476758029981283,
+      "tokens_per_s": 37.04184950918587,
+      "vram_mb": 5436,
+      "discipline": 0.875,
+      "speakable_wer": 0.0028722426470588237,
+      "turns": 16,
+      "load_s": 6.917168852996838,
+      "error": null,
+      "samples": [
+        {
+          "entrada": "Me explicas que es una lista por comprensión en Python.",
+          "respuesta": "Che, una lista por comprensión en Python es como una forma más chiquita y linda de crear una lista nueva a partir de otra existente. \nSe usa una sintaxis que te permite filtrar o transformar cada elemento de una lista en uno solo paso, ¡muy útil para simplificar el código!\nPor ejemplo, si tenés una lista de números y querés solo los pares, con una comprensión de lista podés hacerlo rápido y claro.",
+          "primera_frase_s": 0.981,
+          "tokens_por_s": 36.2,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Che, una lista por comprensión en Python es como una forma más chiquita y linda de crear una lista nueva a partir de otra existente. Se usa una sintaxis que te permite filtrar o transformar cada elemento de una lista en uno solo paso, muy útil para simplificar el código. Por ejemplo, si tenés una lista de números y querés solo los pares, con una comprensión de lista podés hacerlo rápido y claro."
+        },
+        {
+          "entrada": "Se me cayó el deploy y no sé por dónde empezar a mirar.",
+          "respuesta": "¡Tranquilo, che! Primero, revisa los logs del servidor para ver si hay algún mensaje de error que dé una pista. Después, verifica si todas las dependencias están actualizadas y si la configuración del deploy es la correcta. Si aún así no sabés qué pasa, podemos revisar el código juntos para encontrar el problema.",
+          "primera_frase_s": 0.378,
+          "tokens_por_s": 40.3,
+          "disciplina": "demasiado larga",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Tranquilo, che. Primero, revisa los logs del servidor para ver si hay algún mensaje de error que dé una pista. Después, verifica si todas las dependencias están actualizadas y si la configuración del deploy es la correcta. Si aún así no sabes qué pasa, podemos revisar el código juntos para encontrar el problema."
+        },
+        {
+          "entrada": "Conviene meter un índice en esa tabla o es peor el remedio.",
+          "respuesta": "Che, yo creo que meter un índice podría complicar más las cosas, mejor dejamos la tabla tal como está, ¿no? \nEsos datos necesitan fluir sueltos pa' que sea fácil de leer.\n\n¿Te sirve esta respuesta o necesitas que profundice?",
+          "primera_frase_s": 0.715,
+          "tokens_por_s": 31.7,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Che, yo creo que meter un índice podría complicar más las cosas, mejor dejamos la tabla tal como está, ¿no? Esos datos necesitan fluir sueltos pa, que sea fácil de leer. ¿Te sirve esta respuesta o necesitas que profundice?"
+        },
+        {
+          "entrada": "Contame en dos frases que hace un pull request.",
+          "respuesta": "Un pull request, che, es cuando alguien te envía un cambio que hizo en un proyecto de código y te pide que lo revises y, si está bien, lo aceptes para integrarlo al código base. Es como una propuesta de mejora, donde se muestra el trabajo hecho y se espera tu aprobación antes de agregar esos cambios al proyecto.",
+          "primera_frase_s": 1.048,
+          "tokens_por_s": 40.0,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Un pull request, che, es cuando alguien te envía un cambio que hizo en un proyecto de código y te pide que lo revises y, si está bien, lo aceptes para integrarlo al código base. Es como una propuesta de mejora, donde se muestra el trabajo hecho y se espera tu aprobación antes de agregar esos cambios al proyecto."
+        },
+        {
+          "entrada": "El test pasa en local pero falla en el pipeline, ¿qué mirarías?",
+          "respuesta": "Yo revisaría primero los registros del pipeline para ver si hay algún mensaje de error que dé una pista, che. Después, me aseguraría de que las variables y configuraciones sean iguales entre el entorno local y el pipeline. Y si todo lo demás falla, podría ser útil comparar los resultados esperados con los obtenidos en local.",
+          "primera_frase_s": 0.686,
+          "tokens_por_s": 40.3,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Yo revisaría primero los registros del pipeline para ver si hay algún mensaje de error que dé una pista, che. Después, me aseguraría de que las variables y configuraciones sean iguales entre el entorno local y el pipeline. Y si todo lo demás falla, podría ser útil comparar los resultados esperados con los obtenidos en local."
+        },
+        {
+          "entrada": "¿Cuál es la diferencia entre una lista y una tupla?",
+          "respuesta": "Che, una lista es como un grupo de cosas que podés cambiar o modificar, ya sea agregando, quitando o actualizando elementos. En cambio, una tupla es más fija, no se pueden cambiar los valores una vez que se armó. Es como si fueran un par de pasantes que agarraron las mismas cosas para siempre.",
+          "primera_frase_s": 0.745,
+          "tokens_por_s": 38.3,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Che, una lista es como un grupo de cosas que podés cambiar o modificar, ya sea agregando, quitando o actualizando elementos. En cambio, una tupla es más fija, no se pueden cambiar los valores una vez que se armó. Es como si fueran un par de pasantes que agarraron las mismas cosas para siempre."
+        },
+        {
+          "entrada": "No entiendo el error, dice que el bucket no existe pero yo lo veo.",
+          "respuesta": "Che, parece que el problema es que la herramienta no puede encontrar el \"bucket\" (almacén) aunque vos afirmás que está ahí. Verifiquemos si el nombre está bien escrito y si tenés los permisos necesarios para acceder a él. ¿Quizás falte alguna configuración?",
+          "primera_frase_s": 0.775,
+          "tokens_por_s": 33.6,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Che, parece que el problema es que la herramienta no puede encontrar el, bucket, almacén, aunque vos afirmás que está ahí. Verifiquemos si el nombre está bien escrito y si tenés los permisos necesarios para acceder a él. Quizás falte alguna configuración."
+        },
+        {
+          "entrada": "Dale, y si en vez de tocar la cache arreglamos la consulta.",
+          "respuesta": "¡Ah, pero si en lugar de buscarle la vuelta al problema, lo resolvemos directamente! Así se hace más fácil y rápido, ¿no? Cambiamos la forma de preguntarle al código y listo, solucionado.",
+          "primera_frase_s": 0.608,
+          "tokens_por_s": 32.1,
+          "disciplina": "",
+          "wer_decible": 0.0312,
+          "entendido_de_vuelta": "Ah, pero si en lugar de buscarle la vuelta al problema, lo resolvemos directamente. Así se hace más fácil y rápido, ¿no? Cambiamos la forma de preguntarle el código y listo, solucionado."
+        },
+        {
+          "entrada": "¿Por qué me conviene usar un entorno virtual y no instalar todo global?",
+          "respuesta": "Che, usar un entorno virtual es una buena práctica porque te permite aislar las dependencias de tus proyectos, así evitás conflictos entre diferentes proyectos que usen librerías distintas.\n\nAdemás, con un entorno virtual podés crear un espacio limpio y específico para cada proyecto, lo que facilita la gestión y el mantenimiento del código.\n\nEn resumen, es una forma de mantener tu sistema más ordenado y evitar dolores de cabeza a la hora de programar.",
+          "primera_frase_s": 0.865,
+          "tokens_por_s": 40.8,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Che, usar un entorno virtual es una buena práctica porque te permite aislar las dependencias de tus proyectos, así evitas conflictos entre diferentes proyectos que usen librerías distintas. Además, con un entorno virtual podés crear un espacio limpio y específico para cada proyecto, lo que facilita la gestión y el mantenimiento del código. En resumen, es una forma de mantener tu sistema más ordenado y evitar dolores de cabeza a la hora de programar."
+        },
+        {
+          "entrada": "Tengo una función de 200 líneas, la parto o la dejo.",
+          "respuesta": "Mirá, si tenés una función de 200 líneas, lo ideal sería partirla en partes más pequeñas y manejables. Así se facilita el mantenimiento y la lectura, y si surge un problema, es más fácil rastrearlo. Podés dividirla en funciones más cortas, cada una con una tarea específica, y así ganás claridad y organización.",
+          "primera_frase_s": 0.87,
+          "tokens_por_s": 33.2,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Mirá, si tenés una función de 200 líneas, lo ideal sería partirla en partes más pequeñas y manejables. Así se facilita el mantenimiento y la lectura, y si surge un problema, es más fácil rastrearlo. Podés dividirla en funciones más cortas, cada una con una tarea específica, y así ganás claridad y organización."
+        },
+        {
+          "entrada": "Explícame para qué sirve un índice compuesto.",
+          "respuesta": "Un índice compuesto es como un mapa que te ayuda a encontrar información rápidamente en un documento o base de datos. Sirve para organizar y acceder a datos complejos, permitiendo buscar y filtrar de manera eficiente entre muchas entradas. Es útil cuando tenés una gran cantidad de información y querés encontrarla sin perder tiempo.",
+          "primera_frase_s": 0.657,
+          "tokens_por_s": 41.1,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Un índice compuesto es como un mapa que te ayuda a encontrar información rápidamente en un documento o base de datos. Sirve para organizar y acceder a datos complejos, permitiendo buscar y filtrar de manera eficiente entre muchas entradas. Es útil cuando tenés una gran cantidad de información y querés encontrarla sin perder tiempo."
+        },
+        {
+          "entrada": "Me pidieron que documente la API por donde arrancó.",
+          "respuesta": "¡Che, te voy a contar! La API es como una interfaz, un medio de comunicación entre dos sistemas, ¿viste? Empezó como un conjunto de funciones y rutas para interactuar con un software, facilitando el acceso a sus datos y funcionalidades. Así que, documentarla implica describir cada ruta, método y parámetro para que otros programadores puedan usarla sin problemas.",
+          "primera_frase_s": 0.406,
+          "tokens_por_s": 36.9,
+          "disciplina": "demasiado larga",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Che, te voy a contar. La API es como una interfaz, un medio de comunicación entre dos sistemas, ¿viste? Empezó como un conjunto de funciones y rutas para interactuar con un software, facilitando el acceso a sus datos y funcionalidades. Así que, documentarla implica describir cada ruta, método y parámetro para que otros programadores puedan usarla sin problemas."
+        },
+        {
+          "entrada": "¿Qué diferencia hay entre autenticar y autorizar?",
+          "respuesta": "Che, la autenticación es cuando verificás la identidad de alguien, como cuando ponés tu contraseña para entrar a una cuenta. La autorización, en cambio, es después, cuando se decide qué podés hacer una vez que ya estás adentro, ¿me seguís? Es como si te permitieran acceder al correo pero no a las fotos de los amigos.",
+          "primera_frase_s": 0.748,
+          "tokens_por_s": 36.7,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Che, la autenticación es cuando verificas la identidad de alguien, como cuando pones tu contraseña para entrar a una cuenta. La autorización, en cambio, es después, cuando se decide qué podés hacer una vez que ya estás adentro, ¿me seguís? Es como si te permitieran acceder al correo pero no a las fotos de los amigos."
+        },
+        {
+          "entrada": "El contenedor levanta pero la aplicación no responde en el puerto.",
+          "respuesta": "Che, parece que el contenedor se inicia sin problemas, pero la aplicación no está respondiendo en el puerto que definiste. Podría ser un tema de configuración o quizás algo bloqueando la conexión. ¿Probaste reiniciar tanto el contenedor como el servicio de la app?",
+          "primera_frase_s": 0.709,
+          "tokens_por_s": 35.6,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Che, parece que el contenedor se inicia sin problemas, pero la aplicación no está respondiendo en el puerto que definiste. Podría ser un tema de configuración o quizás algo bloqueando la conexión. Probaste reiniciar tanto el contenedor como el servicio de la app."
+        },
+        {
+          "entrada": "Contame qué es una condición de carrera con un ejemplo corto.",
+          "respuesta": "Che, una condición de carrera es cuando dos o más procesos compiten por acceder a un recurso compartido al mismo tiempo, lo que puede causar resultados impredecibles o errores. Por ejemplo, imagínate dos programas que intentan actualizar el mismo archivo simultáneamente; uno podría sobrescribir el trabajo del otro y perjudicarse mutuamente.\n\nEs como si dos personas intentaran tomar las últimas galletas del almuerzo al mismo tiempo, ¡caos asegurado!",
+          "primera_frase_s": 0.858,
+          "tokens_por_s": 36.8,
+          "disciplina": "",
+          "wer_decible": 0.0147,
+          "entendido_de_vuelta": "Che, una condición de carrera es cuando dos o más procesos compiten por acceder a un recurso compartido al mismo tiempo, lo que puede causar resultados impredecibles o errores. Por ejemplo, imagínate dos programas que intentan actualizar el mismo archivo simultáneamente, uno podría sobreescribir el trabajo del otro y perjudicarse mutuamente. Es como si dos personas intentaran tomar las últimas galletas del almuerzo al mismo tiempo, caos asegurado."
+        },
+        {
+          "entrada": "¿Vale la pena migrar a la versión nueva ahora o espero?",
+          "respuesta": "Mirá, yo te diría que si tenés tiempo y ganas, vale la pena revisar las novedades de la última versión. A veces, los cambios son más beneficiosos de lo que parecen y podés descubrir mejoras que te hagan la vida más fácil. Pero si estás apurado, esperar un poco no hace mal, ¡así te aseguras de tomar una decisión informada!",
+          "primera_frase_s": 0.764,
+          "tokens_por_s": 36.9,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Mirá, yo te diría que si tenés tiempo y ganas, vale la pena revisar las novedades de la última versión. A veces, los cambios son más beneficiosos de lo que parecen y podés descubrir mejoras que te hagan la vida más fácil. Pero si estás apurado, esperar un poco no hace mal, así te aseguras de tomar una decisión informada."
+        }
+      ]
+    },
+    {
+      "model": "jobautomation/OpenEuroLLM-Spanish",
+      "engine": "ollama",
+      "first_sentence_median_s": 5.053729890500108,
+      "first_sentence_worst_s": 6.565757588999986,
+      "tokens_per_s": 3.6826030971988857,
+      "vram_mb": 918,
+      "discipline": 0.75,
+      "speakable_wer": 0.006427158866183257,
+      "turns": 16,
+      "load_s": 10.769996989001811,
+      "error": null,
+      "samples": [
+        {
+          "entrada": "Me explicas que es una lista por comprensión en Python.",
+          "respuesta": "Mirá, una lista por compresión es como hacer una lista de manera más corta, ¿viste? Usás un \"for\" y una condición adentro de corchetes para crearla al instante, ¡es re útil! Necesitás que te ponga un ejemplo concreto para entenderlo mejor?",
+          "primera_frase_s": 5.612,
+          "tokens_por_s": 3.5,
+          "disciplina": "",
+          "wer_decible": 0.0488,
+          "entendido_de_vuelta": "Mirá, una lista por compresión es como hacer una lista de manera más corta, ¿viste? Usas un FOR y una condición adentro de corchetes para crearla al instante, es reútil. Necesitas que te ponga un ejemplo concreto para entenderlo mejor."
+        },
+        {
+          "entrada": "Se me cayó el deploy y no sé por dónde empezar a mirar.",
+          "respuesta": "¡Uf, qué quilombo! Mirá, lo primero que hacés es chequear los logs del servidor para ver si te da alguna pista de qué pasó, ¿no? Después podés ir viendo las dependencias o la base de datos, capaz ahí está el problema.",
+          "primera_frase_s": 3.064,
+          "tokens_por_s": 3.7,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Uf, qué quilombo. Mira, lo primero que haces es chequear los logs del servidor para ver si te da alguna pista de qué pasó, ¿no? Después podés ir viendo las dependencias o la base de datos, capaz ahí está el problema."
+        },
+        {
+          "entrada": "Conviene meter un índice en esa tabla o es peor el remedio.",
+          "respuesta": "Mirá, depende del tamaño de la tabla y cómo la uses, che. A veces ayuda a que las consultas sean más rápidas, pero puede ser una molestia si la modificás mucho, ¿a qué te referís con \"tabla\"?",
+          "primera_frase_s": 4.496,
+          "tokens_por_s": 3.7,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Mirá, depende del tamaño de la tabla y cómo la uses, che. A veces ayuda a que las consultas sean más rápidas, pero puede ser una molestia si la modificas mucho, a que te referís con tabla."
+        },
+        {
+          "entrada": "Contame en dos frases que hace un pull request.",
+          "respuesta": "Mirá, un pull request es como una propuesta para juntar tu código con el proyecto principal, ¿viste? Así los demás pueden verlo, comentarlo y aprobarlo antes de que se lo incorpore al programa.",
+          "primera_frase_s": 5.932,
+          "tokens_por_s": 3.6,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Mirá, un pull request es como una propuesta para juntar tu código con el proyecto principal, ¿viste? Así los demás pueden verlo, comentarlo y aprobarlo antes de que se lo incorpore al programa."
+        },
+        {
+          "entrada": "El test pasa en local pero falla en el pipeline, ¿qué mirarías?",
+          "respuesta": "Mirá, lo primero que chequearía es el entorno del pipeline, a ver si hay alguna diferencia con tu máquina local. Después, revisaría las dependencias y versiones de los paquetes, porque ahí puede andar la bronca. Si seguís sin encontrar nada, ¿podés pasarme el error completo para verlo?",
+          "primera_frase_s": 6.369,
+          "tokens_por_s": 3.7,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Mirá, lo primero que chequearía es el entorno del pipeline, a ver si hay alguna diferencia con tu máquina local. Después, revisaría las dependencias y versiones de los paquetes, porque ahí puede andar la bronca. Si seguís sin encontrar nada, podés pasarme el error completo para verlo."
+        },
+        {
+          "entrada": "¿Cuál es la diferencia entre una lista y una tupla?",
+          "respuesta": "Mirá, una lista es como una canasta donde podés agregar o sacar cosas cuando querés, ¿viste? Una tupla es más bien como un paquete sellado, que una vez que lo creaste, no se puede modificar. Entonces, la principal diferencia está en si son mutables o inmutables, ¡capricho!",
+          "primera_frase_s": 6.002,
+          "tokens_por_s": 3.5,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Mirá, una lista es como una canasta donde podés agregar o sacar cosas cuando querés, ¿viste? Una tupla es más bien como un paquete sellado, que una vez que lo creaste, no se puede modificar. Entonces, la principal diferencia está en si son mutables o inmutables, capricho."
+        },
+        {
+          "entrada": "No entiendo el error, dice que el bucket no existe pero yo lo veo.",
+          "respuesta": "Mirá, a veces pasa... ¿Te podés fijar bien cómo se llama el bucket, con mayúsculas y minúsculas? A veces un detalle así puede hacer que la cosa no ande, che. Y si seguís teniendo problemas, mostráme el código donde usás ese bucket para ver qué onda.",
+          "primera_frase_s": 2.801,
+          "tokens_por_s": 3.7,
+          "disciplina": "demasiado larga",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Mirá, a veces pasa, te podés fijar bien cómo se llama el bucket, con mayúsculas y minúsculas, a veces un detalle así puede hacer que la cosa no ande, che, y si seguís teniendo problemas, mostrame el código donde usas ese bucket para ver qué onda."
+        },
+        {
+          "entrada": "Dale, y si en vez de tocar la cache arreglamos la consulta.",
+          "respuesta": "¡Ea! Dale, ¡me parece una idea buenísima, che! Así le damos más rápido al cliente lo que necesita, ¿no? Contame cómo pensás encarar esa consulta para darle una mano.",
+          "primera_frase_s": 2.382,
+          "tokens_por_s": 3.5,
+          "disciplina": "demasiado larga",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Ea. Dale, me parece una idea buenísima, che. Así le damos más rápido al cliente lo que necesita, ¿no? Contame cómo pensás encarar esa consulta para darle una mano."
+        },
+        {
+          "entrada": "¿Por qué me conviene usar un entorno virtual y no instalar todo global?",
+          "respuesta": "Mirá, che, es que así evitas quilombos con las versiones de los paquetes, ¿viste? Cada proyecto tiene sus gustitos y si lo instalás todo en el sistema, te puede andar bien complicado. ¡Es mucho más limpio y organizado así!",
+          "primera_frase_s": 6.003,
+          "tokens_por_s": 3.5,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Mirá, che, es que así evitas quilombos con las versiones de los paquetes, viste, cada proyecto tiene sus gustitos y si lo instalas todo en el sistema, te puede andar bien complicado, es mucho más limpio y organizado así."
+        },
+        {
+          "entrada": "Tengo una función de 200 líneas, la parto o la dejo.",
+          "respuesta": "Mirá, depende... ¿Qué hace esa función, che? Si es para algo complicado, quizás conviene cortarla en pedacitos más chiquitos para que sea más fácil entenderla y mantenerla después.",
+          "primera_frase_s": 2.572,
+          "tokens_por_s": 3.4,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Mirá, depende. ¿Qué hace esa función, che? Si es para algo complicado, quizás conviene cortarla en pedacitos más chiquitos para que sea más fácil entenderla y mantenerla después."
+        },
+        {
+          "entrada": "Explícame para qué sirve un índice compuesto.",
+          "respuesta": "Mirá, un índice compuesto es como cuando querés buscar algo rápido pero por dos cosas a la vez, ¿me entendés? Te ayuda a ordenar los datos de forma más eficiente si buscás usando varias condiciones en tu consulta, tipo \"apellido y nombre\". ¿Querés que te ponga algún ejemplo con código para que veas cómo se usa?",
+          "primera_frase_s": 6.436,
+          "tokens_por_s": 4.0,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Mirá, un índice compuesto es como cuando querés buscar algo rápido pero por dos cosas a la vez, ¿me entendés? Te ayuda a ordenar los datos de forma más eficiente si buscas usando varias condiciones en tu consulta, tipo, apellido y nombre. ¿Querés que te ponga algún ejemplo con código para que veas cómo se usa?"
+        },
+        {
+          "entrada": "Me pidieron que documente la API por donde arrancó.",
+          "respuesta": "Ah, mirá... ¡Qué laburo! Primero hacé un esquema general de los endpoints principales, ¿eh? Y después podés ir detallando cada uno con sus parámetros y qué devuelve.",
+          "primera_frase_s": 2.588,
+          "tokens_por_s": 3.4,
+          "disciplina": "demasiado larga",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "¡Ah, mira! ¡Qué laburo! Primero hace un esquema general de los endpoints principales, ¿eh? Y después podés ir detallando cada uno con sus parámetros y que devuelve."
+        },
+        {
+          "entrada": "¿Qué diferencia hay entre autenticar y autorizar?",
+          "respuesta": "Mirá, che, la autenticación es como demostrar quién sos, con tu usuario y contraseña, ¿me entendés? Y la autorización ya después es decidir qué podés hacer una vez que te confirmamos que sos quien decís ser.  ¿Querés que te ponga un ejemplo en código para que veas mejor?",
+          "primera_frase_s": 6.127,
+          "tokens_por_s": 3.7,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Mirá, che, la autenticación es como demostrar quién sos, con tu usuario y contraseña, ¿me entendés?, y la autorización ya después es decidir qué podés hacer una vez que te confirmamos que sos quien decís ser, querés que te ponga un ejemplo en código para que veas mejor."
+        },
+        {
+          "entrada": "El contenedor levanta pero la aplicación no responde en el puerto.",
+          "respuesta": "Ah, mirá... ¿el container anduvo bien al arrancar, eh? Dale, chequéate los logs de la aplicación para ver si hay algún problema que te pueda decir qué onda con ese puerto. ¡A ver si lo logramos resolver juntos!",
+          "primera_frase_s": 2.759,
+          "tokens_por_s": 3.7,
+          "disciplina": "demasiado larga",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Ah, mirá, el container anduvo bien al arrancar, eh? Dale, chequéate los logs de la aplicación para ver si hay algún problema que te pueda decir qué onda con ese puerto. A ver si lo logramos resolver juntos."
+        },
+        {
+          "entrada": "Contame qué es una condición de carrera con un ejemplo corto.",
+          "respuesta": "Mirá, una condición de carrera pasa cuando varios hilos o procesos andan modificando los mismos datos al mismo tiempo, ¿viste? Imaginate que dos tipos quieren sacar plata del banco a la vez, y el saldo se ve afectado por ambos, dando un resultado inesperado en el final. Es medio complicado de evitar, pero hay técnicas para darle prioridad a uno u otro proceso.",
+          "primera_frase_s": 6.566,
+          "tokens_por_s": 4.3,
+          "disciplina": "",
+          "wer_decible": 0.0,
+          "entendido_de_vuelta": "Mirá, una condición de carrera pasa cuando varios hilos o procesos andan modificando los mismos datos al mismo tiempo, ¿viste? Imagínate que dos tipos quieren sacar plata del banco a la vez, y el saldo se ve afectado por ambos, dando un resultado inesperado en el final. Es medio complicado de evitar, pero hay técnicas para darle prioridad a uno u otro proceso."
+        },
+        {
+          "entrada": "¿Vale la pena migrar a la versión nueva ahora o espero?",
+          "respuesta": "Mirá, depende mucho del proyecto che. Si es algo que usás seguido, quizás probarla nomás para ver qué onda, pero si está estable y no te urge, esperaría un toque más. ¿A cuál versión te referís exactamente?",
+          "primera_frase_s": 3.239,
+          "tokens_por_s": 3.7,
+          "disciplina": "",
+          "wer_decible": 0.0541,
+          "entendido_de_vuelta": "Mirá, depende mucho del proyecto Che. Si es algo que usas seguido, quizás probarla no más para ver qué onda, pero si está estable y no te urge, esperaría un toque más. ¿A cuál versión te referís exactamente?"
+        }
+      ]
+    }
+  ]
+}

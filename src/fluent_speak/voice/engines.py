@@ -67,11 +67,22 @@ class PiperEngine(Engine):
         inicio = time.monotonic()
         self.load()
 
+        from piper import SynthesisConfig
+
+        # length_scale es lo inverso de la velocidad: estira o encoge cada sonido
+        ajustes = SynthesisConfig(
+            speaker_id=self._config.speaker or None,
+            length_scale=1.0 / self._config.speed if self._config.speed else 1.0,
+            noise_scale=self._config.variation,
+            noise_w_scale=self._config.cadence,
+            volume=1.0 + self._config.volume_pct / 100,
+        )
+
         # Piper escribe WAV directamente; no entrega en trozos, así que el
         # primer audio y el total coinciden
         buffer = io.BytesIO()
         with wave.open(buffer, "wb") as salida:
-            self._voz.synthesize_wav(text, salida)
+            self._voz.synthesize_wav(text, salida, syn_config=ajustes)
 
         transcurrido = time.monotonic() - inicio
         return Speech(
@@ -112,9 +123,14 @@ class EdgeEngine(Engine):
             ) from exc
 
         inicio = time.monotonic()
-        # edge-tts quiere el ajuste como porcentaje relativo
-        rate = f"{int(self._config.speed * 100) - 100:+d}%"
-        communicate = edge_tts.Communicate(text, self._config.voice, rate=rate)
+        # edge-tts quiere los ajustes como desvíos relativos, no absolutos
+        communicate = edge_tts.Communicate(
+            text,
+            self._config.voice,
+            rate=f"{int(self._config.speed * 100) - 100:+d}%",
+            volume=f"{self._config.volume_pct:+d}%",
+            pitch=f"{self._config.pitch_hz:+d}Hz",
+        )
 
         trozos: list[bytes] = []
         primero = 0.0

@@ -1,11 +1,12 @@
 # fluent-speak
 
 Asistente de programación por voz, en construcción. Ver [PLAN.md](PLAN.md) para
-el diseño en tres cajas y el estado de cada una.
+el diseño en cajas y el estado de cada una.
 
-Montadas la **caja 2, el transcriptor** (audio a texto) y la **caja 3, la voz**
-(texto a audio). Ninguna toca hardware ni guarda estado de conversación, y
-ninguna sabe que la otra existe. Falta la caja 1, el grabador.
+Montadas tres: la **caja 2, el transcriptor** (audio a texto), la **caja 3, la
+voz** (texto a audio) y la **caja 4, el cerebro** (texto a texto, con memoria).
+Ninguna toca hardware y ninguna sabe que las otras existen. Falta la caja 1, el
+grabador.
 
 ## Empezar
 
@@ -16,6 +17,7 @@ make            # lista lo que se puede hacer
 make data       # descarga las muestras de audio con su transcripción (~530 MB)
 make bench        # mide los modelos de transcripción, uno a uno
 make bench-voice  # mide los motores de voz
+make bench-brain  # mide los modelos que razonan (descarga los de Ollama)
 make up           # abre los benchmarks en http://localhost:8501
 ```
 
@@ -122,6 +124,57 @@ original. Si el transcriptor no la entiende, una persona tampoco.
 
 Lo que eso no dice es si suena natural. Para eso el benchmark deja una muestra
 de cada motor y se escuchan en la interfaz.
+
+## La caja 4 por dentro
+
+```
+brain/
+  config.py        motor, modelo y el prompt de sistema
+  engines.py       Ollama por HTTP, tras un protocolo
+  models.py        Message y Reply, con la primera frase aparte del total
+  text.py          cortar en frases y comprobar que se pueda pronunciar
+  diagnostics.py   contadores, mediana y peor caso
+  module.py        Brain: la caja
+```
+
+```python
+from fluent_speak.brain import Brain, BrainConfig
+
+cerebro = Brain(BrainConfig(model="qwen2.5:7b-instruct"))
+respuesta = await cerebro.think("se me cayó el deploy")
+print(respuesta.text, respuesta.first_sentence_s)
+
+# o, para ir hablando mientras el modelo todavía escribe
+async for frase in cerebro.think_aloud("contame algo"):
+    await voz.say(frase)
+```
+
+Es la única con estado: se acuerda de lo que se dijo antes. El historial es
+suyo, lo que permite tener dos cerebros distintos conversando sobre el mismo
+motor.
+
+Entrega **frases enteras**, no tokens sueltos, porque es lo que la caja 3
+necesita para empezar a sintetizar. Por eso el número que importa es
+`first_sentence_s` y no el primer token: un modelo que suelta palabras durante
+dos segundos todavía no dijo nada que se pueda pronunciar.
+
+### Cómo se mide un cerebro
+
+"Qué tan inteligente es" no tiene métrica. Tres cosas sí:
+
+- **Cuándo se puede empezar a hablar**, mediana y peor caso.
+- **Si la respuesta se puede pronunciar**: sin markdown, viñetas, bloques de
+  código ni emojis, en castellano y en tres frases. Una respuesta correcta con
+  viñetas es inservible dicha en voz alta.
+- **Si sobrevive al viaje de vuelta**: se sintetiza con la caja 3, se transcribe
+  con la caja 2 y se compara. Caza al que contesta con identificadores en código.
+
+La entrada del banco no es texto limpio: son frases dichas por la caja 3 y
+transcritas por la caja 2, con los errores que eso deja. Es lo que va a recibir.
+
+El motor vive en un contenedor aparte (`ollama`) y se queda cargado entre
+llamadas: cargar un modelo de 8B cuesta segundos, y pagarlos en cada turno haría
+la conversación inservible.
 
 ## Desarrollo
 

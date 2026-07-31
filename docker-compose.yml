@@ -12,12 +12,26 @@ x-comun: &comun
       GID: "${GID:-1000}"
   image: fluent-speak:latest
   environment:
+    # El código va montado (ver volumes) y esto lo pone por delante del paquete
+    # instalado en la imagen, para no reconstruir por cada cambio
+    PYTHONPATH: /app/src
+    OLLAMA_HOST: http://ollama:11434
+    REDIS_HOST: redis
     HF_HOME: /models/huggingface
     TTS_HOME: /models/coqui
     COQUI_TOS_AGREED: "1"
     NUMBA_CACHE_DIR: /models/numba
     MPLCONFIGDIR: /models/matplotlib
   volumes:
+    # Montado, no copiado en la imagen: tocar un TOML tiene que surtir efecto
+    # sin reconstruir. Sin esto, los .load("config/...") de dentro del
+    # contenedor caen silenciosamente a los valores por defecto.
+    - ./config:/app/config:ro
+    # El código, montado: Streamlit ya recarga solo al detectar el cambio, así
+    # que editar un fichero se ve en el navegador sin reconstruir la imagen. La
+    # imagen sigue trayendo su copia, para que el contenedor funcione suelto.
+    # Sin :ro a propósito: `make fmt` escribe aquí dentro.
+    - ./src:/app/src
     # Muestras y resultados, para poder mirarlos desde fuera
     - ./data:/app/data
     # Caché de modelos: sin esto se redescargan en cada arranque
@@ -46,5 +60,39 @@ services:
     profiles: ["bench"]
     entrypoint: ["fluent-speak", "bench"]
 
+  # El motor de la caja 4. Vive aparte porque sirve modelos por HTTP y conviene
+  # que siga levantado entre barridos: cargar uno de 8B cuesta segundos.
+  ollama:
+    image: ollama/ollama:latest
+    volumes:
+      - ollama:/root/.ollama
+    ports:
+      - "11434:11434"
+    restart: unless-stopped
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+  # El que levanta las conversaciones que encarga la interfaz. Vive aparte
+  # porque necesita la GPU y los modelos, y la página no debe tener ninguno.
+  simulador:
+    <<: *comun
+    entrypoint: ["fluent-speak", "simulate-serve"]
+    restart: unless-stopped
+    depends_on: [redis, ollama]
+
+  # Canal entre el simulador y la interfaz. El simulador corre en su proceso,
+  # con los modelos; la interfaz lee los turnos según se publican. Sin esto
+  # habría que elegir entre escribir a disco o cargar los modelos en la página.
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    restart: unless-stopped
+
 volumes:
   models:
+  ollama:

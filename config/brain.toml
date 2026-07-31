@@ -1,0 +1,36 @@
+# Configuración por defecto del cerebro.
+#
+# Elegida midiendo, no a ojo: `make bench-brain` hace conversar a cada modelo
+# con entrada sucia de verdad —frases dichas por la caja 3 y transcritas por la
+# caja 2, con los errores puestos— y mide tres cosas.
+# Ver RESULTS.md para la tabla completa.
+#
+# Regla aplicada: descartar lo que pase de 1 s hasta la primera frase, baje del
+# 90% de disciplina de formato o pase del 5% de WER de decibilidad. De lo que
+# quede, el más rápido en poder hablar.
+
+[brain]
+engine = "ollama"
+model = "llama3.1:8b"
+temperature = 0.6
+max_tokens = 400
+history_turns = 8
+
+# Es además el único que pasó los tres filtros en las cuatro pasadas del
+# barrido. Los otros candidatos entraban y salían entre ejecuciones: qwen2.5:7b
+# es más rápido en empezar (0,57 s) pero su WER de decibilidad cruzó el techo,
+# y gemma3:4b ocupa la mitad de VRAM pero se le va el formato.
+#
+#   model = "qwen2.5:7b-instruct"   el más rápido, 0,57 s, pero 5,5% de WER
+#   model = "gemma3:4b"             2,7 GB en vez de 5, pero 88% de disciplina
+#   model = "phi4-mini"             68 tok/s, el doble, pero 88% de disciplina
+#
+# ── Lo que NO conviene ─────────────────────────────────────────────
+# Los modelos con razonamiento —qwen3, qwen3.5 y las gemma4 "e2b/e4b/12b-qat"—
+# piensan antes de contestar, y eso cuesta entre 2 y 11 segundos hasta la
+# primera frase. Los cuatro qwen3.5 y el qwen3:4b, además, gastan el presupuesto
+# entero pensando y devuelven la respuesta VACÍA: cero de dieciséis.
+#
+# No hay forma de apagarlo desde la API de Ollama: "think": false no lo
+# desactiva, solo deja de separarlo, con lo cual el monólogo interno del modelo
+# —en inglés— acabaría saliendo por el altavoz.

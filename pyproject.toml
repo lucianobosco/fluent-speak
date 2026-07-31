@@ -13,6 +13,7 @@ requires-python = ">=3.11"
 # faster-whisper usa CTranslate2, NO torch: torch solo entra con el extra `tts-local`.
 dependencies = [
     "httpx>=0.25",      # cliente HTTP de los adapters ollama/groq
+    "redis>=5.0",       # canal entre el simulador y la interfaz
     "faster-whisper",   # STT
     "edge-tts",         # TTS por defecto
     "numpy",            # conversión de audio
