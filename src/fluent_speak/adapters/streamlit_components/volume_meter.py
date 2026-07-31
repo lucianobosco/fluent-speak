@@ -13,7 +13,7 @@ from __future__ import annotations
 import streamlit as st
 
 # Alto del iframe del componente, en píxeles. Compacto para caber en el sidebar.
-_COMPONENT_HEIGHT = 74
+_COMPONENT_HEIGHT = 60
 
 
 def render_volume_meter(key: str) -> None:
@@ -35,11 +35,22 @@ def render_volume_meter(key: str) -> None:
     st.iframe(
         f"""
 <style>
+/* El body del iframe trae 8px de margen por defecto y dejaba el recuadro más
+   estrecho que los paneles de al lado. */
+html, body {{
+    margin: 0;
+    padding: 0;
+    width: 100%;
+}}
+*, *::before, *::after {{
+    box-sizing: border-box;
+}}
 #vu-meter-box-{key} {{
     background: #1a1d2e;
     border-radius: 8px;
     padding: 8px 10px;
     margin: 0;
+    width: 100%;
     border: 1px solid #2a2d3e;
 }}
 .vu-bar-track {{

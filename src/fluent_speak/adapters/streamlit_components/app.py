@@ -1,9 +1,11 @@
-"""Streamlit UI — Interfaz conversacional con voz.
+"""Streamlit UI — la conversación por voz, con pinta de chat.
 
-Interactúa con el asistente de programación usando voz:
-- Botón para iniciar/detener la grabación
-- Grabas desde el navegador → STT transcribe → LLM responde → TTS sintetiza
-- Historial visible en tiempo real
+El contenido principal es la transcripción y nada más; los controles van en una
+línea arriba y la configuración en el panel lateral.
+
+Al empezar una conversación el micrófono **del servidor** queda escuchando (ver
+`application/mic_session.py`) y cada frase se envía sola tras la pausa de
+silencio. Cada respuesta queda con su reproductor.
 
 Ejecución: streamlit run src/fluent_speak/adapters/streamlit_components/app.py
 """
@@ -151,7 +153,9 @@ def _selector_con_texto(
 def render_sidebar(defaults: Settings) -> Settings:
     """Renderiza el panel lateral y devuelve la configuración efectiva."""
     with st.sidebar:
-        st.title("⚙️ Configuración")
+        st.title("🎙️ fluent-speak")
+        st.caption("Asistente de programación conversacional — hablá y te responde en voz")
+        st.divider()
 
         # El idioma manda sobre la transcripción y sobre qué voces se ofrecen,
         # así que se resuelve antes que ninguna de las dos.
@@ -282,35 +286,35 @@ def render_controls(conversation: Conversation) -> None:
     session = get_session()
     escuchando = session.running
 
-    with st.container(border=True):
-        boton, estado = st.columns([3, 2], vertical_alignment="center")
+    boton, estado = st.columns([2, 5], vertical_alignment="center")
 
-        with boton:
-            if escuchando:
-                if st.button("⏹️ Terminar conversación", type="primary", width="stretch"):
-                    session.stop()
-                    conversation.stop()
-                    st.rerun()
-            elif st.button("🎙️ Nueva conversación", type="primary", width="stretch"):
-                conversation = reset_conversation()
-                conversation.start()
-                session.start(
-                    st.session_state.settings_actuales,
-                    conversation,
-                    _service,
-                )
+    with boton:
+        if escuchando:
+            if st.button("⏹️ Terminar", type="secondary", width="stretch"):
+                session.stop()
+                conversation.stop()
                 st.rerun()
+        elif st.button("🎙️ Nueva conversación", type="primary", width="stretch"):
+            conversation = reset_conversation()
+            conversation.start()
+            session.start(
+                st.session_state.settings_actuales,
+                conversation,
+                _service,
+            )
+            st.rerun()
 
-        with estado:
-            etiqueta = "escuchando" if escuchando else conversation.status.value
-            st.caption(f"{STATUS_ICONS[conversation.status]} {etiqueta}")
-
-    if escuchando:
-        st.caption("Hablá cuando quieras. Cada frase se envía sola tras la pausa de silencio.")
+    with estado:
+        if escuchando:
+            st.caption("🔴 Escuchando — hablá y hacé una pausa para que te responda.")
+        else:
+            st.caption(f"{STATUS_ICONS[conversation.status]} {conversation.status.value}")
 
     error = session.snapshot().error
     if error:
         st.error(f"❌ Micrófono: {error}")
+
+    st.divider()
 
 
 # ─── Panel principal: la conversación ────────────────────────────────
@@ -324,9 +328,8 @@ def render_conversation(conversation: Conversation) -> None:
     """
     visible = [m for m in conversation.messages if m.role != "system"]
     if not visible:
-        st.info(
-            "Grabá tu primer mensaje con el micrófono de arriba. "
-            "El mensaje se envía cuando parás la grabación."
+        st.caption(
+            "Pulsá **Nueva conversación** y hablá. Cada frase se envía sola cuando hacés una pausa."
         )
         return
 
@@ -375,9 +378,6 @@ def main() -> None:
         page_icon="🎙️",
         layout="wide",
     )
-
-    st.title("🎙️ fluent-speak")
-    st.caption("Asistente de programación conversacional — habla y recibe respuestas en voz")
 
     if "defaults" not in st.session_state:
         st.session_state.defaults = load_settings()
