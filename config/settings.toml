@@ -6,10 +6,10 @@ host = "http://localhost:11434"   # Solo para ollama
 
 [stt]
 provider = "faster_whisper"
-model = "base"            # "tiny", "base", "small", "medium", "large-v3"
+model = "small"           # "tiny", "base", "small", "medium", "large-v3"
 language = "es"
 device = "auto"           # "auto", "cpu", "cuda"
-compute_type = "auto"
+compute_type = "int8"     # En CPU va ~2x más rápido que float32, misma transcripción
 
 [tts]
 provider = "edge_tts"     # "edge_tts", "coqui_tts"
