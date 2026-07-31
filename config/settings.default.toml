@@ -1,0 +1,40 @@
+# Perfil recomendado: conversación fluida antes que respuestas brillantes.
+# Es a donde vuelve el botón «Restablecer». Tiempos medidos en una RTX A5000:
+#   transcripción 0,3 s · modelo 0,8 s · voz 0,9 s  ->  ~2 s por turno
+#
+# El fichero que se usa es settings.toml; este es solo la referencia.
+
+[llm]
+provider = "ollama"
+model = "llama3.1"        # 8B basta para conversar; 14B casi dobla la espera
+api_key = ""
+host = "http://localhost:11434"
+
+[stt]
+provider = "faster_whisper"
+model = "large-v3-turbo"  # en GPU es más rápido que los pequeños en CPU, y acierta
+language = "es"
+device = "cuda"           # "auto" si no hay tarjeta
+compute_type = "float16"  # int8 en CPU
+initial_prompt = "Charla técnica en español rioplatense con voseo (fijate, mirá, decime, andá, tenés, podés, querés, sabés, contame). Términos: Python, JavaScript, Docker, Kubernetes, Jira, SEEN, Library, ticket, backlog, sprint, pull request, deploy, bucket, BigQuery, logs, commit, merge, endpoint, staging, Sentry, Grafana."
+
+[tts]
+provider = "edge_tts"     # ~0,9 s y sin ocupar VRAM. coqui_tts clona a Daniela pero tarda más
+voice = "es-AR-TomasNeural"
+device = "cuda"
+speed = 1.15
+
+[vad]
+provider = "webrtcvad"
+silence_threshold_ms = 800   # cuanto más bajo, antes contesta; demasiado, te corta
+sensitivity = 2
+input_gain = 1.0
+
+[speaker]
+enabled = true
+model_path = "/models/speaker/spk_resnet34.onnx"
+reference_path = "/models/speaker/voz_referencia.npy"
+threshold = 0.50
+
+[keyboard]
+toggle_key = "f9"

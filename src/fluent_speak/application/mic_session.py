@@ -38,6 +38,8 @@ class SessionState:
 
     running: bool = False
     error: str | None = None
+    # Parecido del último audio con la voz enrolada, para calibrar el umbral
+    last_similarity: float | None = None
     # Nivel de entrada 0-100 de lo último que oyó el micrófono
     input_level: int = 0
     # Audio sintetizado por mensaje del asistente, con la misma clave que usa la UI
@@ -67,6 +69,7 @@ class MicSession:
             return SessionState(
                 running=self._state.running,
                 error=self._state.error,
+                last_similarity=self._state.last_similarity,
                 input_level=getattr(vad, "input_level", 0) if vad else 0,
                 audio_by_message=dict(self._state.audio_by_message),
             )
@@ -176,6 +179,10 @@ class MicSession:
                         turn.synthesis.audio_data,
                     )
 
+        def anotar_parecido(similarity: float | None) -> None:
+            with self._lock:
+                self._state.last_similarity = similarity
+
         def on_error(exc: Exception) -> None:
             with self._lock:
                 self._state.error = str(exc)
@@ -188,6 +195,7 @@ class MicSession:
             on_turn=on_turn,
             on_error=on_error,
             speaker_verifier=verificador,
+            on_speaker_match=anotar_parecido,
             language=settings.stt.language,
             model=settings.llm.model,
             voice=settings.tts.voice,

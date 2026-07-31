@@ -27,6 +27,9 @@ from fluent_speak.shared.logger_config import get_logger
 logger = get_logger(__name__)
 
 SETTINGS_ENV_VAR = "FLUENT_SPEAK_SETTINGS"
+# Perfil recomendado al que vuelve «Restablecer». Se versiona en el repo; el
+# fichero de trabajo (settings.toml) lo sobrescribe la propia interfaz.
+PERFIL_RECOMENDADO = "settings.default.toml"
 _RELATIVE_SETTINGS_PATH = Path("config") / "settings.toml"
 
 # Raíz del repo: .../src/fluent_speak/kernel/settings.py -> subir 4 niveles.
@@ -175,6 +178,21 @@ def _apply_env_overrides(settings: Settings) -> None:
         settings.llm.api_key = os.getenv(api_key_var) or settings.llm.api_key
 
     settings.llm.host = os.getenv("OLLAMA_HOST") or settings.llm.host
+
+
+def load_recommended(path: str | Path | None = None) -> Settings:
+    """Configuración recomendada de fábrica.
+
+    Si no está el fichero de referencia, caen los defaults de los dataclasses,
+    que son más conservadores (sin GPU) pero funcionan en cualquier máquina.
+    """
+    origen = (
+        Path(path) if path is not None else resolve_settings_path().with_name(PERFIL_RECOMENDADO)
+    )
+    if not origen.is_file():
+        logger.warning(f"Sin perfil recomendado en {origen}; se usan los defaults")
+        return Settings()
+    return load_settings(origen)
 
 
 def save_settings(settings: Settings, path: str | Path | None = None) -> Path:

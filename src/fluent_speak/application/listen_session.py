@@ -33,6 +33,7 @@ async def run_listen_session(
     on_turn: Callable[[VoiceTurn], Awaitable[None]] | None = None,
     on_error: Callable[[Exception], None] | None = None,
     speaker_verifier=None,
+    on_speaker_match: Callable[[float | None], None] | None = None,
     language: str | None = None,
     model: str | None = None,
     voice: str | None = None,
@@ -49,6 +50,7 @@ async def run_listen_session(
         on_turn: Corrutina a la que se le pasa cada turno completado.
         on_error: Callback síncrono para los turnos que fallan; si es None, se loguea.
         speaker_verifier: Descarta el audio que no sea del dueño. None = no filtrar.
+        on_speaker_match: Recibe el parecido de cada intento, para poder calibrar.
         silence_threshold_seconds: Silencio que cierra el turno.
         min_audio_bytes: Por debajo de esto se descarta el audio (toses, golpes).
     """
@@ -68,6 +70,8 @@ async def run_listen_session(
         try:
             if speaker_verifier is not None:
                 match = await speaker_verifier.verify(audio)
+                if on_speaker_match is not None:
+                    on_speaker_match(match.similarity)
                 if not match.accepted:
                     logger.info(f"Descartado: no parece tu voz (parecido {match.similarity:.2f})")
                     return

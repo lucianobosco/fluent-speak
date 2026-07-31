@@ -14,9 +14,11 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import replace
+from pathlib import Path
 
 import streamlit as st
 
+from fluent_speak.application.enrollment import enroll, record_reference
 from fluent_speak.application.level_monitor import get_level_monitor
 from fluent_speak.application.mic_session import get_session
 from fluent_speak.application.providers import (
@@ -29,7 +31,12 @@ from fluent_speak.application.voice_turn import DEFAULT_SYSTEM_PROMPT
 from fluent_speak.application.warmup import warm_up
 from fluent_speak.domain.model.conversation import Conversation, ConversationStatus
 from fluent_speak.domain.service.conversation_service import ConversationService
-from fluent_speak.kernel.settings import Settings, load_settings, save_settings
+from fluent_speak.kernel.settings import (
+    Settings,
+    load_recommended,
+    load_settings,
+    save_settings,
+)
 from fluent_speak.shared.logger_config import get_logger, recent_logs
 
 logger = get_logger(__name__)
@@ -104,6 +111,68 @@ def reset_conversation() -> Conversation:
     return st.session_state.conversation
 
 
+# ─── Enrolamiento de la voz ──────────────────────────────────────────
+
+SEGUNDOS_ENROLAMIENTO = 12
+
+# Un texto con variedad de sonidos y las palabras técnicas de siempre: la huella
+# sale mucho más estable leyendo algo preparado que improvisando.
+TEXTO_ENROLAMIENTO = """
+Probando el micrófono para que reconozcas mi voz. Hoy quiero repasar el ticket
+del backlog, revisar los logs del deploy y mirar si el pull request de ayer ya
+está mergeado. Después miramos el bucket, la query de BigQuery y los errores que
+salieron en Sentry. Si todo va bien, cerramos el sprint esta semana.
+""".strip()
+
+
+def render_enrolamiento(device_index: int | None, gain: float, defaults: Settings, avisos) -> None:
+    """Botón para volver a grabar la voz de referencia.
+
+    La huella depende del micrófono: la grabada con un micro de mesa no vale
+    para unos cascos bluetooth, y el sistema acaba rechazando a su propio dueño.
+    """
+    if not defaults.speaker.enabled:
+        st.caption("Reconocimiento de voz desactivado.")
+        return
+
+    if st.button("🫆 Enrolar mi voz", width="stretch", help=f"Graba {SEGUNDOS_ENROLAMIENTO} s"):
+        st.session_state.enrolando = True
+
+    if st.session_state.get("enrolando"):
+        with avisos:
+            _enrolar(device_index, gain, defaults)
+        st.session_state.enrolando = False
+
+
+def _enrolar(device_index: int | None, gain: float, defaults: Settings) -> None:
+    with st.status(f"Leé esto en voz alta ({SEGUNDOS_ENROLAMIENTO} s)…", expanded=True) as estado:
+        st.info(TEXTO_ENROLAMIENTO)
+        barra = st.progress(0.0)
+
+        # Los dos tienen el micrófono abierto y estorbarían a la grabación
+        get_level_monitor().stop()
+        if get_session().running:
+            estado.update(label="Terminá la conversación antes de enrolar", state="error")
+            return
+
+        try:
+            pcm = asyncio.run(
+                record_reference(
+                    device_index,
+                    seconds=SEGUNDOS_ENROLAMIENTO,
+                    input_gain=gain,
+                    on_progress=lambda s: barra.progress(min(1.0, s / SEGUNDOS_ENROLAMIENTO)),
+                )
+            )
+            ok, mensaje = enroll(build_speaker_verifier(defaults), pcm)
+        except Exception as exc:  # se registra y se enseña, no debe romper el panel
+            logger.exception("Falló el enrolamiento")
+            estado.update(label=f"No se pudo enrolar: {exc!r}", state="error")
+            return
+
+        estado.update(label=mensaje, state="complete" if ok else "error")
+
+
 # ─── Guardar y restaurar ─────────────────────────────────────────────
 
 # Widgets con `key`: hay que soltarlos para que vuelvan a leer del fichero
@@ -124,6 +193,23 @@ _CLAVES_WIDGET = (
 )
 
 
+def autoguardar(settings: Settings) -> None:
+    """Escribe la configuración en cuanto cambia algo.
+
+    Guardar es barato —unos pocos KB— así que no hace falta un botón. Lo que sí
+    lo necesita es *preparar*, que puede bajar gigas: si se disparara solo,
+    mover un desplegable para mirar opciones empezaría una descarga.
+    """
+    if settings.to_dict() == st.session_state.defaults.to_dict():
+        return
+    try:
+        save_settings(settings)
+    except OSError as exc:
+        st.caption(f":orange[No se pudo guardar: {exc}]")
+        return
+    st.session_state.defaults = settings
+
+
 def render_persistence(settings: Settings, avisos) -> None:
     """Guardar los cambios en el fichero, o descartarlos.
 
@@ -134,41 +220,43 @@ def render_persistence(settings: Settings, avisos) -> None:
         avisos: Contenedor de la columna derecha donde sale el progreso, para no
             apretujar la descarga de modelos dentro del panel lateral.
     """
-    guardar, restaurar = st.columns(2)
+    preparar, restaurar = st.columns(2)
 
-    with guardar:
+    with preparar:
         pulsado = st.button(
-            "💾 Guardar",
+            "⬇️ Preparar",
             width="stretch",
-            help="Guarda la configuración y descarga los modelos que falten",
+            help="Descarga y carga los modelos de esta configuración",
         )
 
     if pulsado:
-        try:
-            destino = save_settings(settings)
-        except OSError as exc:
-            st.error(f"No se pudo guardar: {exc}", icon="💾")
-        else:
-            st.session_state.defaults = load_settings()
-            with avisos:
-                _preparar_modelos(settings, destino.name)
+        with avisos:
+            _preparar_modelos(settings)
 
     with restaurar:
-        if st.button("↩️ Restaurar", width="stretch", help="Descarta los cambios sin guardar"):
+        if st.button(
+            "↩️ Restablecer",
+            width="stretch",
+            help="Vuelve al perfil recomendado, el más fluido",
+        ):
+            # Recargar el fichero ya no sirve de nada: se guarda solo en cada
+            # cambio, así que restaurar significa volver al perfil de referencia.
+            recomendado = load_recommended()
             for clave in _CLAVES_WIDGET:
                 st.session_state.pop(clave, None)
-            st.session_state.defaults = load_settings()
-            st.toast("Configuración recargada del fichero", icon="↩️")
+            save_settings(recomendado)
+            st.session_state.defaults = recomendado
+            st.toast("Perfil recomendado restablecido", icon="↩️")
             st.rerun()
 
 
-def _preparar_modelos(settings: Settings, fichero: str) -> None:
+def _preparar_modelos(settings: Settings) -> None:
     """Descarga y carga lo que haga falta para la configuración guardada.
 
     Se hace aquí y no al empezar a hablar: cambiar de modelo puede bajar varios
     GB, y esperar eso justo después de pulsar «Nueva conversación» es lo peor.
     """
-    with st.status(f"Guardado en {fichero}. Preparando modelos…", expanded=True) as estado:
+    with st.status("Preparando modelos…", expanded=True) as estado:
         linea = st.empty()
 
         def paso(nombre: str) -> None:
@@ -289,11 +377,12 @@ def _modelos_disponibles(provider: str, api_key: str, host: str) -> list[str]:
         return []
 
 
-@st.cache_data(show_spinner=False, ttl=3600)
-def _voces_disponibles(provider: str, idioma: str | None) -> list[str]:
+@st.cache_data(show_spinner=False, ttl=60)
+def _voces_disponibles(provider: str, idioma: str | None, voz_actual: str = "") -> list[str]:
     """Voces del proveedor de TTS, filtradas por idioma si se indica."""
     settings = Settings()
     settings.tts.provider = provider
+    settings.tts.voice = voz_actual
     try:
         tts = build_tts(settings)
         voces = asyncio.run(tts.list_available_voices())
@@ -301,7 +390,8 @@ def _voces_disponibles(provider: str, idioma: str | None) -> list[str]:
         logger.warning(f"No se pudieron listar voces de {provider}: {exc}")
         return []
 
-    if idioma:
+    # Los WAV de Coqui son rutas, no códigos de idioma: filtrar los aplastaría
+    if idioma and not any(v.endswith(".wav") for v in voces):
         del_idioma = [v for v in voces if v.lower().startswith(f"{idioma.lower()}-")]
         if del_idioma:
             return del_idioma
@@ -375,15 +465,11 @@ def render_sidebar(defaults: Settings, avisos) -> Settings:
             if len(micros) == 1:
                 st.caption(":orange[No se detectaron micrófonos en el servidor.]")
 
-            ganancia = st.slider(
-                "Volumen de entrada",
-                min_value=0.5,
-                max_value=4.0,
-                value=float(defaults.vad.input_gain),
-                step=0.1,
-                help="Multiplica el volumen del micrófono. Subilo si te cuesta que te detecte.",
-                key="mic_gain",
-            )
+            # Sin deslizador de ganancia: PulseAudio ya expone el volumen de la
+            # fuente y se aplica antes que nosotros. Un segundo multiplicador
+            # solo amplifica también el ruido. Queda `input_gain` en el fichero
+            # para dispositivos ALSA crudos que entran realmente bajos.
+            ganancia = float(defaults.vad.input_gain)
 
             vad = replace(
                 defaults.vad,
@@ -406,6 +492,32 @@ def render_sidebar(defaults: Settings, avisos) -> Settings:
             )
 
         # ── El resto se toca poco: todo plegado
+        with st.expander("🫆 Reconocimiento de voz"):
+            speaker = replace(
+                defaults.speaker,
+                enabled=st.toggle(
+                    "Solo responder a mi voz",
+                    value=defaults.speaker.enabled,
+                    help="Evita que el ruido de fondo acabe en Whisper, que sobre "
+                    "ruido no calla: inventa muletillas.",
+                    key="speaker_enabled",
+                ),
+            )
+            if speaker.enabled:
+                speaker.threshold = st.slider(
+                    "Exigencia",
+                    min_value=0.10,
+                    max_value=0.80,
+                    value=float(defaults.speaker.threshold),
+                    step=0.01,
+                    help="Parecido mínimo con tu voz enrolada. Si te rechaza a vos, bajalo.",
+                    key="speaker_threshold",
+                )
+                ultimo = get_session().snapshot().last_similarity
+                if ultimo is not None:
+                    st.caption(f"Último parecido medido: **{ultimo:.2f}**")
+                render_enrolamiento(elegido, ganancia, defaults, avisos)
+
         with st.expander("🤖 Modelo"):
             providers = ["ollama", "openai", "groq"]
             llm = replace(
@@ -450,7 +562,7 @@ def render_sidebar(defaults: Settings, avisos) -> Settings:
             )
             tts.voice = _selector_con_texto(
                 "Voz",
-                _voces_disponibles(tts.provider, idioma_stt),
+                _voces_disponibles(tts.provider, idioma_stt, defaults.tts.voice),
                 defaults.tts.voice,
                 ayuda_vacia="No se pudieron listar las voces; escribí una a mano.",
                 key="tts_voice",
@@ -476,45 +588,30 @@ def render_sidebar(defaults: Settings, avisos) -> Settings:
                 ),
             )
 
-        render_persistence(
-            Settings(
-                llm=llm,
-                stt=stt,
-                tts=tts,
-                vad=vad,
-                speaker=defaults.speaker,
-                keyboard=defaults.keyboard,
-            ),
-            avisos,
+        efectiva = Settings(
+            llm=llm,
+            stt=stt,
+            tts=tts,
+            vad=vad,
+            speaker=speaker,
+            keyboard=defaults.keyboard,
         )
+        autoguardar(efectiva)
+        render_persistence(efectiva, avisos)
 
         # 3. Sin este hueco, el desplegable del último panel se abre fuera de la
         # vista y no se ven las opciones de abajo.
         st.markdown("<div style='height: 22rem'></div>", unsafe_allow_html=True)
 
-        return Settings(
-            llm=llm,
-            stt=stt,
-            tts=tts,
-            vad=vad,
-            speaker=defaults.speaker,
-            keyboard=defaults.keyboard,
-        )
+        return efectiva
 
 
 # ─── Barra de controles (arriba, compacta) ──────────────────────────
 
 
-@st.fragment(run_every=0.5)
 def _estado_en_vivo() -> None:
-    """Estado de la sesión: precalentando o ya escuchando."""
-    paso = get_session().snapshot().warming
-    if paso:
-        # Los modelos tardan segundos en cargar la primera vez; decirlo evita
-        # que parezca que la app se colgó justo al empezar.
-        st.caption(f"⏳ Preparando {paso}…")
-    else:
-        st.caption("🔴 Escuchando — hablá y hacé una pausa.")
+    """Estado mientras hay sesión. Ya no precalienta: eso lo hace guardar."""
+    st.caption("🔴 Escuchando — hablá y hacé una pausa.")
 
 
 def render_controls(conversation: Conversation, settings: Settings) -> None:
@@ -549,16 +646,7 @@ def render_controls(conversation: Conversation, settings: Settings) -> None:
 
 ESTILO_CHAT = """
 <style>
-/* El título va en la cabecera fija del sidebar, al lado del botón de plegar */
-[data-testid="stSidebarHeader"]::before {
-    content: "🎙️  fluent-speak";
-    font-size: 1.15rem;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-    margin-right: auto;
-    align-self: center;
-}
-[data-testid="stSidebarHeader"] { display: flex; align-items: center; }
+/* El título lo pone st.logo en la cabecera del sidebar */
 /* El botón de empezar, en verde: es la acción buena y la única primaria */
 [data-testid="stSidebar"] button[kind="primary"] {
     background-color: #1f9d55;
@@ -571,7 +659,7 @@ ESTILO_CHAT = """
 }
 /* La conversación se lee mejor en una columna estrecha y centrada */
 section.main .block-container {
-    max-width: 78rem;
+    max-width: 62rem;
     padding-top: 2.5rem;
 }
 /* Burbujas: bordes suaves y aire alrededor */
@@ -682,6 +770,7 @@ def main() -> None:
     if "defaults" not in st.session_state:
         st.session_state.defaults = load_settings()
 
+    st.logo(str(Path(__file__).parent / "logo.svg"), size="large")
     st.markdown(ESTILO_CHAT, unsafe_allow_html=True)
 
     conversation = get_conversation()
@@ -694,12 +783,13 @@ def main() -> None:
         hueco_controles = st.container()
         st.divider()
 
-    # Conversación a la izquierda, todo lo que es diagnóstico a la derecha
-    columna_chat, columna_debug = st.columns([3, 2], gap="large")
-    with columna_debug:
-        st.caption("Actividad")
+    # La conversación manda: ocupa todo el ancho. La actividad va debajo, a lo
+    # ancho también, en vez de flotando en una columna lateral estrecha.
+    zona_chat = st.container()
+    zona_actividad = st.container()
+    with zona_actividad:
         avisos = st.container()
-        render_debug_panel()
+        panel_registro = st.container()
 
     settings = render_sidebar(st.session_state.defaults, avisos)
     st.session_state.settings_actuales = settings
@@ -707,8 +797,12 @@ def main() -> None:
     with hueco_controles:
         render_controls(conversation, settings)
 
-    with columna_chat:
+    with zona_chat:
         render_live_conversation(conversation)
+
+    with panel_registro:
+        st.divider()
+        render_debug_panel()
 
 
 if __name__ == "__main__":

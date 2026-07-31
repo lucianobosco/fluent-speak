@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from typing import Any
 
 from loguru import logger
@@ -15,6 +16,9 @@ from fluent_speak.shared.audio_utils import pcm_to_wav_bytes
 
 # Monolocutor español: sintetiza sin voz de referencia, es el caso por defecto
 DEFAULT_MODEL_NAME = "tts_models/es/mai/tacotron2-DDC"
+
+# Dónde buscar los WAV de referencia si no hay ninguno configurado
+DIRECTORIO_VOCES = os.getenv("FLUENT_SPEAK_VOICES", "/models/voces")
 
 # Multilingüe con clonación. XTTS *exige* una referencia, así que solo se elige
 # cuando hay speaker_wav: ponerlo por defecto rompía la síntesis sin referencia.
@@ -156,9 +160,24 @@ class CoquiTTSSynthesizer(TextToSpeechProvider):
         )
 
     async def list_available_voices(self) -> list[str]:
-        """List available speaker WAV files for voice cloning."""
-        # In a real implementation, this would scan for available speaker files
-        return [self._config.speaker_wav] if self._config.speaker_wav else []
+        """WAV de referencia disponibles para clonar.
+
+        En Coqui la "voz" no es un nombre de catálogo sino un fichero, así que
+        se listan los .wav de la carpeta de voces.
+        """
+        from pathlib import Path
+
+        carpetas = []
+        if self._config.speaker_wav:
+            carpetas.append(Path(self._config.speaker_wav).parent)
+        carpetas.append(Path(DIRECTORIO_VOCES))
+
+        encontrados: list[str] = []
+        for carpeta in carpetas:
+            if carpeta.is_dir():
+                encontrados.extend(str(w) for w in sorted(carpeta.glob("*.wav")))
+        # Sin duplicados y conservando el orden
+        return list(dict.fromkeys(encontrados))
 
     # -- internal helpers ----------------------------------------------------
 

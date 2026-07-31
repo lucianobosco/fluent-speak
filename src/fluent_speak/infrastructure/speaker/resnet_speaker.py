@@ -80,6 +80,32 @@ class ResNetSpeakerVerifier(SpeakerVerifier):
         self._load()
         return self._session is not None and self._reference is not None
 
+    @property
+    def reference_path(self) -> Path:
+        """Dónde vive el vector de la voz enrolada."""
+        return Path(self._config.reference_path)
+
+    def embedding_for(self, pcm: Any) -> Any:
+        """Huella de un fragmento (float32 en [-1,1] a 16 kHz), o None.
+
+        Público porque el enrolamiento la necesita para promediar varias.
+        """
+        self._load()
+        if self._session is None:
+            return None
+        return self._embedding(pcm)
+
+    def set_reference(self, vector: Any) -> Path:
+        """Guarda la referencia y la deja activa sin reiniciar nada."""
+        import numpy as np
+
+        destino = self.reference_path
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        np.save(destino, vector)
+        self._reference = vector
+        logger.info(f"Voz de referencia guardada en {destino}")
+        return destino
+
     # -- internal helpers ----------------------------------------------------
 
     def _verify(self, audio_data: bytes, sample_rate: int) -> SpeakerMatch:
