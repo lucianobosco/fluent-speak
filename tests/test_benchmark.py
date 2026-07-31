@@ -93,9 +93,7 @@ def test_speed_never_beats_the_error_ceiling():
 
 
 def test_when_nobody_qualifies_it_says_so_instead_of_choosing():
-    ganador, motivo = pick_winner(
-        [resultado("a", 0.15, 5), resultado("b", 0.20, 2)], max_wer=0.10
-    )
+    ganador, motivo = pick_winner([resultado("a", 0.15, 5), resultado("b", 0.20, 2)], max_wer=0.10)
 
     assert ganador is None
     assert "15" in motivo  # nombra la más fiel para orientar
