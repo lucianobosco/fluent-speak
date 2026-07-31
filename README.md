@@ -46,7 +46,16 @@
 
 ### Instalación del proyecto
 
-**Siempre usa un entorno virtual para no contaminar el host:**
+La vía corta, si tenés `make`:
+
+```bash
+make            # lista todo lo que se puede hacer
+make setup      # entorno virtual + dependencias
+make ui         # abre la interfaz; los modelos se eligen ahí dentro
+```
+
+`make ui` instala solo si hace falta, así que en una máquina limpia es el único
+comando que necesitás. A mano es lo mismo en tres pasos:
 
 ```bash
 cd fluent-speak
@@ -55,7 +64,26 @@ source .venv/bin/activate
 pip install -e .              # núcleo: ollama + faster-whisper + edge-tts
 ```
 
-O con Docker, sin instalar nada en el host: ver [Docker](#docker).
+O con Docker, sin instalar nada en el host: `make up`, o ver [Docker](#docker).
+
+### Atajos del Makefile
+
+| Objetivo | Qué hace |
+|----------|----------|
+| `make setup` | Entorno virtual e instalación (`EXTRAS=cloud,dev`) |
+| `make setup-mic` | Añade el micrófono local; avisa si falta `portaudio19-dev` |
+| `make ui` | Abre la interfaz web (`PORT=8501`) |
+| `make listen` | Conversación por voz en la terminal |
+| `make config` / `devices` / `models` | Diagnóstico |
+| `make test` / `lint` / `fmt` | Lo mismo que ejecuta el CI |
+| `make up` / `down` / `logs` / `shell` | El stack en Docker |
+| `make pull` | Descarga el modelo del LLM (`MODEL=llama3.1`) |
+| `make mic` | Voz dentro del contenedor (solo Linux) |
+| `make clean` / `reset` | Cachés / además el entorno virtual |
+
+El extra `mic` no entra en el `setup` por defecto porque `pyaudio` se compila y
+necesita las cabeceras de portaudio; en una máquina sin ellas la instalación
+fallaría entera. Por eso va en su propio objetivo.
 
 ### Extras opcionales
 

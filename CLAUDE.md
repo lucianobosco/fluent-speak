@@ -9,7 +9,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Commands
 
 ```bash
-python -m venv .venv && source .venv/bin/activate
+make                                                # self-documenting target list
+make setup && make ui                               # the short path; `make ui` installs if needed
+
+python -m venv .venv && source .venv/bin/activate   # or by hand
 pip install -e ".[dev]"                             # no .venv is committed; create one first
 pip install -e ".[cloud,mic,dev]"                   # extras: cloud, mic, tts-local, dev, all
 
@@ -80,6 +83,8 @@ Adding a provider: new file under the matching `infrastructure/` subpackage impl
 ### Docker
 
 Multi-stage build; `--build-arg EXTRAS` selects the optional-dependency groups, so image size tracks what you actually use (measured: 1.38 GB core, 1.41 GB with `cloud,mic`, 2.9 GB with `tts-local`). Models are **not** baked in — they live in the `models` and `ollama` named volumes. The compose `mic` profile passes `/dev/snd` plus the PulseAudio socket into the container and runs `fluent-speak listen`; that only works on Linux, since Docker Desktop on macOS/Windows has no audio passthrough.
+
+The Makefile's default `EXTRAS` deliberately excludes `mic`: pyaudio compiles against portaudio headers, so a plain `make setup` would fail on a clean machine. `make setup-mic` checks for `portaudio19-dev` and says what to install. Don't "simplify" it back into the default.
 
 ### CI
 

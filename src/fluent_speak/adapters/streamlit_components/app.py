@@ -36,6 +36,11 @@ STATUS_ICONS = {
 _service = ConversationService()
 
 
+def _index_of(options: list[str], value: str, fallback: int = 0) -> int:
+    """Posición de `value` en el desplegable, o `fallback` si no está en la lista."""
+    return options.index(value) if value in options else fallback
+
+
 # ─── Estado de la app (Streamlit session state) ──────────────────────
 
 
@@ -67,9 +72,7 @@ def render_sidebar(defaults: Settings) -> Settings:
         llm_provider = st.selectbox(
             "Proveedor",
             options=providers,
-            index=(
-                providers.index(defaults.llm.provider) if defaults.llm.provider in providers else 1
-            ),
+            index=_index_of(providers, defaults.llm.provider, fallback=1),
             help="Proveedor de inteligencia artificial para generar respuestas.",
         )
 
@@ -93,12 +96,13 @@ def render_sidebar(defaults: Settings) -> Settings:
         # Sección: STT Provider
         st.header("🎤 Speech-to-Text")
         st.selectbox("Proveedor", options=["faster_whisper"], index=0, key="stt_provider")
+        stt_models = ["tiny", "base", "small", "medium", "large-v3"]
         stt = replace(
             defaults.stt,
             model=st.selectbox(
                 "Modelo",
-                options=["tiny", "base", "small", "medium", "large-v3"],
-                index=1,
+                options=stt_models,
+                index=_index_of(stt_models, defaults.stt.model, fallback=1),
                 help="Modelos más grandes transcriben mejor pero tardan más.",
             ),
         )
@@ -111,9 +115,7 @@ def render_sidebar(defaults: Settings) -> Settings:
             provider=st.selectbox(
                 "Proveedor",
                 options=tts_providers,
-                index=tts_providers.index(defaults.tts.provider)
-                if defaults.tts.provider in tts_providers
-                else 0,
+                index=_index_of(tts_providers, defaults.tts.provider),
             ),
             voice=st.text_input("Voz", value=defaults.tts.voice),
         )

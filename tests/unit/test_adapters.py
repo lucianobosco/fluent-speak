@@ -6,6 +6,7 @@ import io
 
 import pytest
 
+from fluent_speak.adapters.streamlit_components.app import _index_of
 from fluent_speak.domain.model.conversation import Message
 from fluent_speak.infrastructure.llm.ollama_llm import _build_ollama_prompt
 from fluent_speak.infrastructure.stt.faster_whisper_stt import _build_timings, _prepare_audio
@@ -139,3 +140,18 @@ def test_an_explicit_model_always_wins():
     assert resolve_model_name("tts_models/es/css10/vits", "/audio/x.wav") == (
         "tts_models/es/css10/vits"
     )
+
+
+# ─── Panel lateral de Streamlit ──────────────────────────────────────
+
+
+def test_sidebar_index_respects_the_configured_value():
+    # El desplegable de STT ignoraba la configuración y siempre marcaba "base"
+    options = ["tiny", "base", "small", "medium", "large-v3"]
+    assert _index_of(options, "small", fallback=1) == 2
+    assert _index_of(options, "tiny", fallback=1) == 0
+
+
+def test_sidebar_index_falls_back_for_unknown_values():
+    assert _index_of(["a", "b"], "z", fallback=1) == 1
+    assert _index_of(["a", "b"], "z") == 0
