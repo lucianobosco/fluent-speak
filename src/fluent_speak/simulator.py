@@ -1,21 +1,22 @@
-"""Dos actores conversando por las cajas 2, 3 y 4.
+"""Two actors talking to each other through boxes 2, 3 and 4.
 
-No hace falta la caja 1 ni un micrófono: el audio que produce un actor entra
-directamente en el oído del otro. Eso lo vuelve reproducible y ejecutable dentro
-de Docker, y lo convierte en el banco de pruebas del bucle entero.
+Box 1 is not needed here, and neither is a microphone: the audio one actor
+produces goes straight into the other one's ear. That makes the whole thing
+reproducible and runnable inside Docker, and turns it into the test bench for
+the complete loop.
 
-Lo que se mide aquí no es la calidad de la charla, sino dos cosas que ninguna
-caja puede ver sola:
+What is measured here is not the quality of the conversation, but two things no
+single box can see on its own:
 
-- **Cuánto tarda un turno completo**, escuchar más pensar más hablar. Es el
-  número que decide si la conversación se siente viva.
-- **Si el error se acumula.** Cada turno pasa por texto → voz → texto, y lo que
-  el otro entendió mal entra en su historial y contamina lo que sigue. Con un
-  turno suelto eso no se ve; con veinte, sí.
+- **How long a full turn takes**, listening plus thinking plus speaking. It is
+  the number that decides whether the conversation feels alive.
+- **Whether the error compounds.** Every turn goes through text → voice → text,
+  and whatever the other one misheard enters its history and contaminates what
+  follows. With a single turn that is invisible; with twenty, it shows.
 
-Cada turno se publica en el canal según ocurre, para poder mirarlo desde la
-interfaz mientras todavía está pasando. Nada de esto toca disco: la conversación
-es efímera y los modelos viven solo en este proceso.
+Every turn is published to the channel as it happens, so it can be watched from
+the UI while it is still going on. None of this touches disk: the conversation
+is ephemeral and the models live only in this process.
 """
 
 from __future__ import annotations
@@ -32,15 +33,16 @@ from fluent_speak.channel import Channel
 from fluent_speak.transcriber import Transcriber
 from fluent_speak.voice import Voice, VoiceConfig
 
-# El encuadre de los actores. Es distinto del prompt de la caja 4, que está
-# escrito para un asistente: acá no hay asistente ni pedido, hay dos personas
-# charlando de un tema que les propuso alguien de afuera.
+# The framing for the actors. It is different from the box 4 prompt, which is
+# written for an assistant: here there is no assistant and no request, there are
+# two people chatting about a topic somebody from outside proposed to them.
 #
-# Las dos últimas reglas están por un fallo concreto: preguntándoles los cinco
-# lugares de Andalucía para visitar, se ponían a organizar **su propio** viaje.
-# Pasa porque la frase de apertura le llega al primero igual que le llegaría lo
-# que dijo el otro, así que sin decírselo asume que el plan es de ellos.
-ENCUADRE = """\
+# The last two rules are there because of a concrete failure: asked for the five
+# places in Andalusia worth visiting, they started organising **their own** trip.
+# It happens because the opening line reaches the first actor exactly the way
+# something the other one said would reach it, so unless you tell it otherwise
+# it assumes the plan is theirs.
+FRAMING = """\
 {persona}
 
 Estás en una conversación hablada con otra persona. Alguien de afuera les
@@ -70,15 +72,20 @@ equilibrio": si no tenés algo concreto que decir, hacé una pregunta puntual.\
 """
 
 
-# Perfiles de arranque. Cada uno lleva un **motor**: algo que lo obliga a
-# producir material nuevo —inventar, desconfiar, asociar, preguntar— en vez de
-# limitarse a tener un carácter. Un carácter se agota en diez turnos; un motor
-# no.
-PERFILES: dict[str, str] = {
+# Starting profiles. Each one carries an **engine**: something that forces it to
+# produce new material — to invent, to distrust, to associate, to ask — instead
+# of merely having a personality. A personality runs dry in ten turns; an engine
+# does not.
+PROFILES: dict[str, str] = {
     "El que inventa ejemplos": (
         "Nunca hablás en abstracto: cada cosa que decís la bajás a un caso "
-        "concreto que te inventás en el momento, con nombres, cifras y detalles. "
-        "Si el otro generaliza, le pedís que te dé un ejemplo."
+        "concreto. Si el otro generaliza, le pedís que te dé un ejemplo. "
+        "Los ejemplos que te inventás los presentás SIEMPRE como hipótesis "
+        "—'imaginate una vecina que…', 'pensá en un taller que…'— y nunca como "
+        "algo que te pasó, que viste o que te contaron. Un ejemplo narrado como "
+        "hecho real deja de ser un ejemplo y pasa a ser un dato falso. "
+        "Tampoco inventes cifras: si hace falta un número, decí que hay que "
+        "comprobarlo."
     ),
     "El escéptico": (
         "Desconfiás de todo lo que suena redondo. Cada afirmación que escuchás la "
@@ -122,10 +129,10 @@ PERFILES: dict[str, str] = {
     ),
 }
 
-# Empujones que se le meten al que habla cuando la charla se estanca. Van en lo
-# que recibe, no en lo que se dice: nadie los pronuncia. Rotan para que el
-# remedio no se vuelva otra repetición.
-EMPUJONES = [
+# Nudges slipped to whoever is about to speak when the conversation stalls. They
+# go into what that actor receives, not into what it says: nobody pronounces
+# them. They rotate so the cure does not become another repetition.
+NUDGES = [
     "(este tema ya se agotó: cerralo en una frase y abrí uno nuevo que se "
     "desprenda de algo que se dijo antes)",
     "(estás repitiendo: traé un dato, un ejemplo inventado o una objeción que "
@@ -138,11 +145,11 @@ EMPUJONES = [
 
 @dataclass
 class Actor:
-    """Un participante: una voz, un cerebro y su propia memoria.
+    """A participant: a voice, a brain and a memory of its own.
 
-    Los dos actores pueden compartir el modelo —es el mismo Ollama— pero no el
-    historial: cada uno recuerda su versión de la charla, que es lo que hace que
-    la conversación no sea un monólogo.
+    The two actors may share the model — it is the same Ollama — but not the
+    history: each one remembers its own version of the conversation, which is
+    what keeps it from turning into a monologue.
     """
 
     name: str
@@ -154,17 +161,18 @@ class Actor:
         base = BrainConfig.load("config/brain.toml")
         if model:
             base.model = model
-        # Recuerdan más que en el uso de asistente: con ocho intercambios, en una
-        # charla larga no se dan cuenta de que están repitiendo lo de hace un rato
+        # They remember more than in the assistant use case: with eight
+        # exchanges, in a long conversation they don't notice they are repeating
+        # what they said a while ago
         base.history_turns = max(base.history_turns, 16)
-        # Prompt propio, no el del asistente. Un actor en una charla de dos no
-        # es el ayudante de nadie, y heredar ese encuadre le hacía tratar al
-        # otro como si le hubiera pedido algo.
-        base.system_prompt = ENCUADRE.format(persona=persona)
+        # Its own prompt, not the assistant's. An actor in a two-way conversation
+        # is nobody's helper, and inheriting that framing made it treat the other
+        # one as if it had asked for something.
+        base.system_prompt = FRAMING.format(persona=persona)
 
-        voz = VoiceConfig.load("config/voice.toml")
-        voz.voice = voice_name
-        return cls(name=name, brain=Brain(base), voice=Voice(voz))
+        voice = VoiceConfig.load("config/voice.toml")
+        voice.voice = voice_name
+        return cls(name=name, brain=Brain(base), voice=Voice(voice))
 
     def warm_up(self) -> None:
         self.brain.warm_up()
@@ -173,28 +181,28 @@ class Actor:
 
 @dataclass
 class Turn:
-    """Un turno: lo que uno dijo y lo que el otro entendió."""
+    """One turn: what someone said and what the other one understood."""
 
-    numero: int
+    number: int
     actor: str
-    escuchado: str
-    dicho: str
-    entendido: str
+    heard: str
+    said: str
+    understood: str
     wer: float = 0.0
-    pensar_s: float = 0.0
-    hablar_s: float = 0.0
-    escuchar_s: float = 0.0
-    # El audio viaja con el turno, en base64: no se guarda en ningún sitio
+    think_s: float = 0.0
+    speak_s: float = 0.0
+    listen_s: float = 0.0
+    # The audio travels with the turn, in base64: it is not stored anywhere
     audio_b64: str = ""
     audio_format: str = "mp3"
-    # Cuánto dura el audio. Hace falta para encadenar la reproducción: es lo que
-    # dice cuándo toca pasar al turno siguiente.
+    # How long the audio lasts. Needed to chain playback: it is what tells you
+    # when to move on to the next turn.
     audio_s: float = 0.0
 
     @property
     def total_s(self) -> float:
-        """El turno completo, tal como lo sufre quien está del otro lado."""
-        return self.pensar_s + self.hablar_s + self.escuchar_s
+        """The whole turn, as suffered by whoever is on the other side."""
+        return self.think_s + self.speak_s + self.listen_s
 
 
 async def simulate(
@@ -210,182 +218,189 @@ async def simulate(
     nudge_every: int = 6,
     stop_phrase: str = "",
 ) -> list[Turn]:
-    """Los hace hablar por turnos alternos y devuelve lo que pasó.
+    """Makes them talk in alternating turns and returns what happened.
 
     Args:
-        a: Quien arranca.
-        b: Quien contesta.
-        ear: La caja 2, compartida. Hace de oído de los dos: es el mismo
-            transcriptor el que estaría escuchando en la vida real.
-        opening: Lo que se le dice al primero para empezar.
-        turns: Cuántos turnos en total, contando los dos actores. Cero o menos
-            es sin límite: sigue hasta que alguien la pare o hasta que un
-            modelo deje de contestar.
-        on_turn: Se llama con cada turno según ocurre, para poder ir mostrando.
-        channel: Por dónde publicarlos para que los vea otro proceso.
-        stop_phrase: Si un turno la contiene, la conversación termina ahí. Es
-            lo único que permite parar por acuerdo en vez de por número de
-            turnos: se les pide que la digan cuando lleguen a una conclusión.
-        nudge_every: Cada cuántos turnos empujar al que habla a cambiar de
-            tercio. Cero lo apaga. Es lo que evita que la charla se cierre
-            sobre sí misma sin quitarle libertad: no dice de qué hablar, solo
-            que deje de dar vueltas.
+        a: Who starts.
+        b: Who answers.
+        ear: Box 2, shared. It acts as the ear for both of them: it is the same
+            transcriber that would be listening in real life.
+        opening: What the first one is told in order to get going.
+        turns: How many turns in total, counting both actors. Zero or less means
+            no limit: it keeps going until somebody stops it or until a model
+            stops answering.
+        on_turn: Called with each turn as it happens, so it can be displayed
+            while the conversation runs.
+        channel: Where to publish them so another process can see them.
+        stop_phrase: If a turn contains it, the conversation ends there. It is
+            the only way to stop by agreement instead of by turn count: they are
+            asked to say it once they reach a conclusion.
+        nudge_every: How often to nudge the speaker into changing course. Zero
+            turns it off. It is what keeps the conversation from folding in on
+            itself without taking away its freedom: it does not say what to talk
+            about, only to stop going in circles.
     """
-    canal = channel or Channel()
-    ident = canal.start(
-        {"id": ident, "a": a.name, "b": b.name, "turnos": turns, "apertura": opening}
+    channel = channel or Channel()
+    ident = channel.start(
+        {"id": ident, "a": a.name, "b": b.name, "turns": turns, "opening": opening}
         if ident
-        else {"a": a.name, "b": b.name, "turnos": turns, "apertura": opening}
+        else {"a": a.name, "b": b.name, "turns": turns, "opening": opening}
     )
 
-    registrados: list[Turn] = []
-    quien, otro = a, b
-    escuchado = opening
+    recorded: list[Turn] = []
+    speaker, other = a, b
+    heard = opening
 
-    sin_limite = turns <= 0
-    numero = 0
-    while sin_limite or numero < turns:
-        numero += 1
-        canal.latir()  # "sigo vivo": si esto para, la charla deja de bloquear
-        if canal.should_stop():
+    unlimited = turns <= 0
+    number = 0
+    while unlimited or number < turns:
+        number += 1
+        channel.beat()  # "still alive": if this stops, the conversation stops blocking
+        # Deleting it from the list is also a way of stopping it. Without this
+        # the loop kept going against a conversation nobody could see any more,
+        # holding the GPU and leaving the next one queued behind it
+        if channel.should_stop() or channel.deleted(ident):
             break
-        turno = Turn(numero=numero, actor=quien.name, escuchado=escuchado, dicho="", entendido="")
+        turn = Turn(number=number, actor=speaker.name, heard=heard, said="", understood="")
 
-        # El empujón viaja con lo que recibe, no con lo que se dice: no se
-        # pronuncia ni aparece en la pantalla
-        oido_con_empujon = escuchado
-        if nudge_every and numero > nudge_every and numero % nudge_every == 0:
-            oido_con_empujon = (
-                f"{escuchado}\n\n{EMPUJONES[(numero // nudge_every) % len(EMPUJONES)]}"
-            )
+        # The nudge travels with what the speaker receives, not with what it
+        # says: it is neither pronounced nor shown on screen
+        heard_with_nudge = heard
+        if nudge_every and number > nudge_every and number % nudge_every == 0:
+            heard_with_nudge = f"{heard}\n\n{NUDGES[(number // nudge_every) % len(NUDGES)]}"
 
-        inicio = time.monotonic()
-        respuesta = await quien.brain.think(oido_con_empujon)
-        turno.pensar_s = time.monotonic() - inicio
-        turno.dicho = respuesta.text
+        started = time.monotonic()
+        reply = await speaker.brain.think(heard_with_nudge)
+        turn.think_s = time.monotonic() - started
+        turn.said = reply.text
 
-        if not respuesta.text.strip():
-            # Un modelo que no contesta corta la conversación; se anota y se para
-            _anotar(turno, registrados, on_turn, canal, ident)
-            break
-
-        inicio = time.monotonic()
-        habla = await quien.voice.say(respuesta.text)
-        turno.hablar_s = time.monotonic() - inicio
-
-        turno.audio_b64 = base64.b64encode(habla.audio).decode("ascii")
-        turno.audio_format = habla.format
-        turno.audio_s = habla.duration_s
-
-        # El audio entra directo en el oído del otro: aquí no hay micrófono
-        inicio = time.monotonic()
-        oido = await ear.transcribe(habla.audio)
-        turno.escuchar_s = time.monotonic() - inicio
-        turno.entendido = oido.text.strip()
-        turno.wer = word_error_rate(respuesta.text, turno.entendido).wer
-
-        _anotar(turno, registrados, on_turn, canal, ident)
-
-        # Llegaron a donde se les pidió: no tiene sentido seguir dándoles turnos
-        if stop_phrase and stop_phrase.lower() in respuesta.text.lower():
+        if not reply.text.strip():
+            # A model that does not answer cuts the conversation short; record it and stop
+            _record(turn, recorded, on_turn, channel, ident)
             break
 
-        # Lo que pasa al siguiente es lo que **entendió**, no lo que se dijo.
-        # Ahí está la gracia: el error viaja con la conversación
-        escuchado = turno.entendido
-        quien, otro = otro, quien
+        if channel.should_stop():
+            break
 
-    resumen = summarize(registrados)
-    canal.finish({"a": a.name, "b": b.name, **asdict(resumen)}, ident)
-    return registrados
+        started = time.monotonic()
+        speech = await speaker.voice.say(reply.text)
+        turn.speak_s = time.monotonic() - started
+
+        turn.audio_b64 = base64.b64encode(speech.audio).decode("ascii")
+        turn.audio_format = speech.format
+        turn.audio_s = speech.duration_s
+
+        # The audio goes straight into the other one's ear: there is no microphone here
+        started = time.monotonic()
+        transcript = await ear.transcribe(speech.audio)
+        turn.listen_s = time.monotonic() - started
+        turn.understood = transcript.text.strip()
+        turn.wer = word_error_rate(reply.text, turn.understood).wer
+
+        _record(turn, recorded, on_turn, channel, ident)
+
+        # They reached what they were asked for: no point in giving them more turns
+        if stop_phrase and stop_phrase.lower() in reply.text.lower():
+            break
+
+        # What gets passed on is what the other one **understood**, not what was
+        # said. That is the whole point: the error travels with the conversation
+        heard = turn.understood
+        speaker, other = other, speaker
+
+    summary = summarize(recorded)
+    channel.finish({"a": a.name, "b": b.name, **asdict(summary)}, ident)
+    return recorded
 
 
-def _anotar(
-    turno: Turn,
-    registrados: list[Turn],
+def _record(
+    turn: Turn,
+    recorded: list[Turn],
     on_turn: Callable[[Turn], None] | None,
-    canal: Channel,
+    channel: Channel,
     ident: str,
 ) -> None:
-    """Anota el turno y lo publica en el momento, no al final."""
-    registrados.append(turno)
-    canal.publish(asdict(turno), ident)
+    """Records the turn and publishes it right away, not at the end."""
+    recorded.append(turn)
+    channel.publish(asdict(turn), ident)
     if on_turn:
-        on_turn(turno)
+        on_turn(turn)
 
 
 def load(channel: Channel | None = None) -> list[Turn]:
-    """Lee del canal los turnos publicados hasta ahora."""
-    canal = channel or Channel()
-    return [Turn(**crudo) for crudo in canal.turns()]
+    """Reads from the channel the turns published so far."""
+    channel = channel or Channel()
+    return [Turn(**raw) for raw in channel.turns()]
 
 
 @dataclass
 class Summary:
-    """Lo que se aprende mirando la conversación entera."""
+    """What you learn by looking at the conversation as a whole."""
 
     turns: int = 0
     median_turn_s: float = 0.0
     worst_turn_s: float = 0.0
     mean_wer: float = 0.0
     drift: list[float] = field(default_factory=list)
-    # Cuánto se están repitiendo. En una charla larga los dos modelos terminan
-    # parafraseándose, y esto lo pone en un número en vez de dejarlo a la
-    # impresión de quien lee.
-    repeticion: float = 0.0
+    # How much they are repeating themselves. In a long conversation the two
+    # models end up paraphrasing each other, and this puts a number on it
+    # instead of leaving it to the impression of whoever reads it.
+    repetition: float = 0.0
 
     @property
-    def acumula_error(self) -> bool:
-        """Si la segunda mitad se entiende peor que la primera.
+    def drifting(self) -> bool:
+        """Whether the second half is understood worse than the first.
 
-        No es una prueba estadística, es un indicio: con veinte turnos no da
-        para más. Pero si el error se acumulara de verdad, se vería aquí.
+        This is not a statistical test, it is a hint: with twenty turns there is
+        no room for more. But if the error really did compound, it would show up
+        here.
         """
         if len(self.drift) < 4:
             return False
-        mitad = len(self.drift) // 2
-        primera = sum(self.drift[:mitad]) / mitad
-        segunda = sum(self.drift[mitad:]) / (len(self.drift) - mitad)
-        return segunda > primera * 1.5
+        half = len(self.drift) // 2
+        first = sum(self.drift[:half]) / half
+        second = sum(self.drift[half:]) / (len(self.drift) - half)
+        return second > first * 1.5
 
 
-def summarize(turnos: list[Turn]) -> Summary:
+def summarize(turns: list[Turn]) -> Summary:
     from statistics import median
 
-    hablados = [t for t in turnos if t.dicho.strip()]
-    if not hablados:
+    spoken_turns = [t for t in turns if t.said.strip()]
+    if not spoken_turns:
         return Summary()
-    tiempos = [t.total_s for t in hablados]
-    wers = [t.wer for t in hablados]
+    times = [t.total_s for t in spoken_turns]
+    wers = [t.wer for t in spoken_turns]
     return Summary(
-        turns=len(hablados),
-        median_turn_s=median(tiempos),
-        worst_turn_s=max(tiempos),
+        turns=len(spoken_turns),
+        median_turn_s=median(times),
+        worst_turn_s=max(times),
         mean_wer=sum(wers) / len(wers),
         drift=wers,
-        repeticion=_repeticion([t.dicho for t in hablados]),
+        repetition=_repetition([t.said for t in spoken_turns]),
     )
 
 
-def _repeticion(dichos: list[str], ventana: int = 6) -> float:
-    """Cuánto se parece cada turno a los anteriores cercanos, de 0 a 1.
+def _repetition(dichos: list[str], window: int = 6) -> float:
+    """How much each turn resembles the nearby previous ones, from 0 to 1.
 
-    Mide el desgaste de una charla larga: cuando los dos empiezan a
-    parafrasearse esto sube, y es la señal de que ya no están aportando nada.
+    It measures the wear of a long conversation: when the two of them start
+    paraphrasing each other this goes up, and that is the sign that they are no
+    longer contributing anything.
     """
     import difflib
 
     if len(dichos) < 2:
         return 0.0
-    parecidos = []
-    for i, actual in enumerate(dichos[1:], start=1):
-        previos = dichos[max(0, i - ventana) : i]
-        parecidos.append(max(difflib.SequenceMatcher(None, actual, p).ratio() for p in previos))
-    return sum(parecidos) / len(parecidos)
+    ratios = []
+    for i, current in enumerate(dichos[1:], start=1):
+        previous = dichos[max(0, i - window) : i]
+        ratios.append(max(difflib.SequenceMatcher(None, current, p).ratio() for p in previous))
+    return sum(ratios) / len(ratios)
 
 
 def default_ear() -> Transcriber:
-    """La caja 2 con su configuración elegida, compartida por los dos actores."""
+    """Box 2 with its chosen configuration, shared by both actors."""
     from fluent_speak.transcriber import TranscriberConfig
 
     return Transcriber(TranscriberConfig.load("config/transcriber.toml"))
@@ -403,7 +418,7 @@ def run(
     nudge_every: int = 6,
     stop_phrase: str = "",
 ) -> list[Turn]:
-    """Envoltorio síncrono, para la CLI."""
+    """Synchronous wrapper, for the CLI."""
     return asyncio.run(
         simulate(
             a,
@@ -414,5 +429,6 @@ def run(
             on_turn=on_turn,
             ident=ident,
             nudge_every=nudge_every,
+            stop_phrase=stop_phrase,
         )
     )

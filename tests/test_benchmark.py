@@ -1,7 +1,7 @@
-"""Tests del banco de pruebas: la carga de muestras y la regla de decisión.
+"""Tests for the benchmark harness: loading the samples and the decision rule.
 
-Medir de verdad necesita modelos y GPU; lo que se prueba aquí es que la regla
-elige bien y que las muestras se emparejan con su transcripción.
+Measuring for real needs models and a GPU; what is tested here is that the rule
+picks correctly and that each sample is paired with its own transcription.
 """
 
 from __future__ import annotations
@@ -25,30 +25,31 @@ def escribir_wav(ruta, segundos=1.0):
 
 @pytest.fixture
 def corpus(tmp_path):
-    """Tres audios, pero solo dos con fichero: el tercero está en el índice y no existe."""
+    """Three entries in the index, but only two with a file: the third one does not exist."""
     audio = tmp_path / "audio"
     audio.mkdir()
     escribir_wav(audio / "uno.wav", 2.0)
     escribir_wav(audio / "dos.wav", 3.0)
 
-    indice = tmp_path / "index.tsv"
-    indice.write_text(
+    index = tmp_path / "index.tsv"
+    index.write_text(
         "uno\tprimera frase\ndos\tsegunda frase\ntres\tfrase sin audio\n", encoding="utf-8"
     )
-    return audio, indice
+    return audio, index
 
 
 def test_samples_are_paired_with_their_reference(corpus):
-    muestras = load_openslr(*corpus)
+    samples = load_openslr(*corpus)
 
-    assert {m.id: m.reference for m in muestras} == {
+    assert {m.id: m.reference for m in samples} == {
         "uno": "primera frase",
         "dos": "segunda frase",
     }
 
 
 def test_entries_without_audio_are_skipped(corpus):
-    """El índice trae más filas que ficheros; medir sobre audio inexistente no vale."""
+    """The index lists more rows than there are files; measuring against audio that
+    does not exist is worthless."""
     assert len(load_openslr(*corpus)) == 2
 
 
@@ -63,59 +64,57 @@ def test_duration_adds_up(corpus):
     assert total_duration_s(load_openslr(*corpus)) == pytest.approx(5.0)
 
 
-# ─── La regla de decisión ────────────────────────────────────────────
+# ─── The decision rule ───────────────────────────────────────────────
 
 
-def resultado(model, wer, elapsed, audio=100.0, error=None):
+def result(model, wer, elapsed, audio=100.0, error=None):
     return ComboResult(
         model, "cuda", "float16", wer=wer, samples=10, audio_s=audio, elapsed_s=elapsed, error=error
     )
 
 
 def test_the_fastest_among_the_accurate_ones_wins():
-    ganador, _ = pick_winner(
+    winner, _ = pick_winner(
         [
-            resultado("preciso-lento", 0.02, 50),
-            resultado("preciso-rapido", 0.06, 10),
-            resultado("veloz-impreciso", 0.30, 2),
+            result("preciso-lento", 0.02, 50),
+            result("preciso-rapido", 0.06, 10),
+            result("veloz-impreciso", 0.30, 2),
         ]
     )
 
-    assert ganador.model == "preciso-rapido"
+    assert winner.model == "preciso-rapido"
 
 
 def test_speed_never_beats_the_error_ceiling():
-    """Rápido pero transcribiendo mal no sirve: era el requisito explícito."""
-    ganador, motivo = pick_winner([resultado("basura-veloz", 0.35, 1)], max_wer=0.10)
+    """Fast but transcribing badly is useless: that was the explicit requirement."""
+    winner, reason = pick_winner([result("basura-veloz", 0.35, 1)], max_wer=0.10)
 
-    assert ganador is None
-    assert "35" in motivo or "Ninguna" in motivo
+    assert winner is None
+    assert "35" in reason or "Ninguna" in reason
 
 
 def test_when_nobody_qualifies_it_says_so_instead_of_choosing():
-    ganador, motivo = pick_winner([resultado("a", 0.15, 5), resultado("b", 0.20, 2)], max_wer=0.10)
+    winner, reason = pick_winner([result("a", 0.15, 5), result("b", 0.20, 2)], max_wer=0.10)
 
-    assert ganador is None
-    assert "15" in motivo  # nombra la más fiel para orientar
+    assert winner is None
+    assert "15" in reason  # it names the most accurate one as a hint
 
 
 def test_failed_combinations_are_ignored():
-    ganador, _ = pick_winner(
-        [resultado("roto", 0.0, 1, error="sin VRAM"), resultado("bueno", 0.05, 20)]
-    )
+    winner, _ = pick_winner([result("roto", 0.0, 1, error="sin VRAM"), result("bueno", 0.05, 20)])
 
-    assert ganador.model == "bueno"
+    assert winner.model == "bueno"
 
 
 def test_without_any_result_it_does_not_invent_one():
-    ganador, motivo = pick_winner([])
+    winner, reason = pick_winner([])
 
-    assert ganador is None
-    assert "ejecutarse" in motivo
+    assert winner is None
+    assert "ejecutarse" in reason
 
 
 def test_the_threshold_changes_the_answer():
-    resultados = [resultado("fiel", 0.02, 50), resultado("rapido", 0.06, 10)]
+    results = [result("fiel", 0.02, 50), result("rapido", 0.06, 10)]
 
-    assert pick_winner(resultados, max_wer=0.10)[0].model == "rapido"
-    assert pick_winner(resultados, max_wer=0.03)[0].model == "fiel"
+    assert pick_winner(results, max_wer=0.10)[0].model == "rapido"
+    assert pick_winner(results, max_wer=0.03)[0].model == "fiel"

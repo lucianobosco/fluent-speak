@@ -1,4 +1,4 @@
-"""Tests de la normalización de audio. Sin modelo ni hardware."""
+"""Audio normalization tests. No model, no hardware."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ def pcm(valores: list[int]) -> bytes:
     return np.array(valores, dtype=np.int16).tobytes()
 
 
-# ─── Detección de formato ────────────────────────────────────────────
+# ─── Format detection ────────────────────────────────────────────────
 
 
 @pytest.mark.parametrize("cabecera", [b"RIFF", b"OggS", b"fLaC", b"ID3\x04", b"\x1aE\xdf\xa3"])
@@ -21,8 +21,8 @@ def test_known_containers_are_detected(cabecera):
 
 
 def test_mp3_without_id3_is_detected():
-    """edge-tts devuelve MP3 crudo: tratarlo como PCM da ruido, y sobre ruido
-    Whisper inventa muletillas en vez de callarse."""
+    """edge-tts returns raw MP3: treating it as PCM produces noise, and on noise
+    Whisper makes up filler words instead of staying quiet."""
     assert is_encoded(b"\xff\xf3d\xc4" + b"\x00" * 20)
     assert is_encoded(b"\xff\xfb\x90\x00" + b"\x00" * 20)
 
@@ -32,32 +32,32 @@ def test_raw_pcm_is_not_mistaken_for_a_file():
     assert not is_encoded(b"")
 
 
-# ─── Conversión a mono 16 kHz ────────────────────────────────────────
+# ─── Conversion to mono 16 kHz ───────────────────────────────────────
 
 
 def test_stereo_48k_becomes_mono_16k():
-    # 30 ms a 48 kHz estéreo = 1440 marcos = 2880 muestras -> 480 muestras
-    entrada = RawAudio(np.tile([1000, 2000], 1440).astype(np.int16).tobytes(), 48000, 2)
+    # 30 ms at 48 kHz stereo = 1440 frames = 2880 samples -> 480 samples
+    entry = RawAudio(np.tile([1000, 2000], 1440).astype(np.int16).tobytes(), 48000, 2)
 
-    assert len(to_mono_16k(entrada)) == 960  # 480 muestras de 16 bits
+    assert len(to_mono_16k(entry)) == 960  # 480 samples of 16 bits
 
 
 def test_channels_are_averaged_not_dropped():
-    entrada = RawAudio(pcm([1000, 3000]), 16000, 2)
+    entry = RawAudio(pcm([1000, 3000]), 16000, 2)
 
-    assert np.frombuffer(to_mono_16k(entrada), dtype=np.int16)[0] == 2000
+    assert np.frombuffer(to_mono_16k(entry), dtype=np.int16)[0] == 2000
 
 
 def test_non_integer_ratio_resamples_by_interpolation():
-    entrada = RawAudio(np.zeros(1323, dtype=np.int16).tobytes(), 44100, 1)
+    entry = RawAudio(np.zeros(1323, dtype=np.int16).tobytes(), 44100, 1)
 
-    assert len(to_mono_16k(entrada)) == 960
+    assert len(to_mono_16k(entry)) == 960
 
 
 def test_already_normalized_audio_is_untouched():
-    entrada = RawAudio(pcm([5, -5] * 240))
+    entry = RawAudio(pcm([5, -5] * 240))
 
-    assert to_mono_16k(entrada) == entrada.pcm
+    assert to_mono_16k(entry) == entry.pcm
 
 
 def test_empty_audio_survives():
@@ -69,12 +69,12 @@ def test_duration_accounts_for_channels():
     assert RawAudio(pcm([0] * 32000), 16000, 2).duration_s == pytest.approx(1.0)
 
 
-# ─── Ganancia y nivel ────────────────────────────────────────────────
+# ─── Gain and level ──────────────────────────────────────────────────
 
 
 def test_gain_multiplies_and_clips():
     assert list(np.frombuffer(apply_gain(pcm([100, -100]), 2.0), dtype=np.int16)) == [200, -200]
-    # Sin recorte, 20000*4 desborda el entero y suena a ruido
+    # Without clipping, 20000*4 overflows the integer and turns into noise
     assert list(np.frombuffer(apply_gain(pcm([20000, -20000]), 4.0), dtype=np.int16)) == [
         32767,
         -32768,
@@ -96,19 +96,19 @@ def test_level_grows_with_amplitude():
 
 
 def test_level_is_logarithmic_not_linear():
-    """En escala lineal la voz normal se aplastaría contra el cero."""
+    """On a linear scale ordinary speech would be squashed against zero."""
     bajo = level(pcm([300] * 480))
     alto = level(pcm([3000] * 480))
 
-    # Diez veces más amplitud son +20 dB, un tercio de la barra, no diez veces
+    # Ten times the amplitude is +20 dB, a nudge on the bar, not ten times as much
     assert 25 < alto - bajo < 40
 
 
-# ─── Duración de ficheros codificados ────────────────────────────────
+# ─── Duration of encoded files ───────────────────────────────────────
 
 
 def test_wav_duration_comes_from_the_header():
-    """Sin esto el diagnóstico informaba 0 s de audio y la velocidad salía mal."""
+    """Without this the diagnostics reported 0 s of audio and the speed ratio came out wrong."""
     import io
     import wave
 
@@ -132,7 +132,7 @@ def test_other_formats_report_zero_instead_of_guessing():
 
 
 def test_mp3_duration_is_read_from_the_container():
-    """edge-tts devuelve MP3: sin esto la velocidad de ese motor salía cero."""
+    """edge-tts returns MP3: without this, that engine's speed ratio came out as zero."""
     import io
     import wave
 
@@ -140,23 +140,23 @@ def test_mp3_duration_is_read_from_the_container():
 
     from fluent_speak.transcriber.audio import duration_of_encoded
 
-    # Generar un MP3 de 1 s con av, que ya viene con faster-whisper
-    crudo = io.BytesIO()
-    with wave.open(crudo, "wb") as w:
+    # Build a 1 s MP3 with av, which already ships with faster-whisper
+    raw = io.BytesIO()
+    with wave.open(raw, "wb") as w:
         w.setnchannels(1)
         w.setsampwidth(2)
         w.setframerate(16000)
         w.writeframes(np.zeros(16000, dtype=np.int16).tobytes())
-    crudo.seek(0)
+    raw.seek(0)
 
-    salida = io.BytesIO()
-    with av.open(crudo) as entrada, av.open(salida, "w", format="mp3") as destino:
-        pista = destino.add_stream("mp3", rate=16000)
-        for marco in entrada.decode(audio=0):
+    out = io.BytesIO()
+    with av.open(raw) as entry, av.open(out, "w", format="mp3") as target:
+        track = target.add_stream("mp3", rate=16000)
+        for marco in entry.decode(audio=0):
             marco.pts = None
-            for paquete in pista.encode(marco):
-                destino.mux(paquete)
-        for paquete in pista.encode(None):
-            destino.mux(paquete)
+            for paquete in track.encode(marco):
+                target.mux(paquete)
+        for paquete in track.encode(None):
+            target.mux(paquete)
 
-    assert duration_of_encoded(salida.getvalue()) == pytest.approx(1.0, abs=0.1)
+    assert duration_of_encoded(out.getvalue()) == pytest.approx(1.0, abs=0.1)

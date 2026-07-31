@@ -1,18 +1,18 @@
-"""Caja 4: el que razona."""
+"""Box 4: the one that reasons."""
 
 import pandas as pd
 import streamlit as st
 
 from fluent_speak.benchmark import brain_runner
 from fluent_speak.ui.comun import (
-    RESULTADOS_CEREBRO,
-    ayuda,
-    criterio,
-    elegir_medicion,
-    leer,
-    puesto_cerebro,
-    recordado,
-    veredicto,
+    RESULTS_BRAIN,
+    column_help,
+    criterion,
+    installed_brain,
+    load_results,
+    pick_measurement,
+    remembered,
+    verdict,
 )
 
 st.title("El cerebro · el que razona")
@@ -22,27 +22,27 @@ st.caption(
     "eso deja. Es lo que van a recibir."
 )
 
-origen = elegir_medicion(RESULTADOS_CEREBRO, "*-benchmark-cerebro-*.json")
-if origen is None:
+source = pick_measurement(RESULTS_BRAIN, "*-benchmark-cerebro-*.json")
+if source is None:
     st.info("Todavía no hay resultados del cerebro. Ejecutá `make bench-brain`.")
     st.stop()
 
-resultados = leer(
-    origen, lambda c: [brain_runner.BrainResult(**r) for r in c.get("resultados", [])]
+results = load_results(
+    source, lambda c: [brain_runner.BrainResult(**r) for r in c.get("resultados", [])]
 )
-validos = [r for r in resultados if not r.error]
+valid = [r for r in results if not r.error]
 
-espera = recordado("techo_espera", 1.0)
-disciplina = recordado("suelo_disciplina", 0.90)
-techo_wer = recordado("techo_decible", 0.05)
+wait_cap = remembered("techo_espera", 1.0)
+discipline_floor = remembered("suelo_disciplina", 0.90)
+wer_cap = remembered("techo_decible", 0.05)
 
-ganador, motivo = brain_runner.pick_winner(
-    resultados, max_first_sentence_s=espera, min_discipline=disciplina, max_wer=techo_wer
+winner, reason = brain_runner.pick_winner(
+    results, max_first_sentence_s=wait_cap, min_discipline=discipline_floor, max_wer=wer_cap
 )
-veredicto(
-    ganador.label if ganador else None,
-    motivo,
-    puesto_cerebro(),
+verdict(
+    winner.label if winner else None,
+    reason,
+    installed_brain(),
     porque="Es el único que pasó los tres filtros en las cuatro pasadas del barrido.",
 )
 
@@ -52,17 +52,17 @@ def _controles() -> None:
         "Los tres filtros, en el orden en que descartan. Al lado de cada uno, cuántos "
         "candidatos sobreviven: así se ve cuál de los tres es el que de verdad decide."
     )
-    quedan = [r for r in validos if r.first_sentence_median_s <= espera]
+    remaining = [r for r in valid if r.first_sentence_median_s <= wait_cap]
     st.slider("Techo hasta la primera frase (s)", 0.2, 12.0, step=0.1, key="techo_espera")
-    st.caption(f"→ sobreviven {len(quedan)} de {len(validos)}")
+    st.caption(f"→ sobreviven {len(remaining)} de {len(valid)}")
 
-    quedan = [r for r in quedan if r.discipline >= disciplina]
+    remaining = [r for r in remaining if r.discipline >= discipline_floor]
     st.slider("Suelo de disciplina de formato", 0.0, 1.0, step=0.05, key="suelo_disciplina")
-    st.caption(f"→ sobreviven {len(quedan)}")
+    st.caption(f"→ sobreviven {len(remaining)}")
 
-    quedan = [r for r in quedan if r.speakable_wer <= techo_wer]
+    remaining = [r for r in remaining if r.speakable_wer <= wer_cap]
     st.slider("Techo de WER de decibilidad", 0.01, 0.30, step=0.01, key="techo_decible")
-    st.caption(f"→ sobreviven {len(quedan)}")
+    st.caption(f"→ sobreviven {len(remaining)}")
 
     if st.button("↺ volver al criterio de la regla", key="reset_cerebro"):
         st.session_state.update(
@@ -71,12 +71,14 @@ def _controles() -> None:
         st.rerun()
 
 
-cambiado = (espera, disciplina, techo_wer) != (1.0, 0.90, 0.05)
-criterio(
-    f"{espera:.1f}s · {disciplina:.0%} de disciplina · {techo_wer:.0%} de WER", cambiado, _controles
+changed = (wait_cap, discipline_floor, wer_cap) != (1.0, 0.90, 0.05)
+criterion(
+    f"{wait_cap:.1f}s · {discipline_floor:.0%} de disciplina · {wer_cap:.0%} de WER",
+    changed,
+    _controles,
 )
 
-ayuda("""
+column_help("""
 **Primera frase** — Cuándo puede empezar a hablar la voz. No es el primer token: la caja
 3 necesita una frase entera para sintetizar, así que un modelo que suelta palabras
 sueltas durante dos segundos todavía no dijo nada pronunciable. Va la mediana, para que
@@ -105,7 +107,7 @@ st.dataframe(
                 "VRAM (MB)": r.vram_mb,
                 "Error": r.error or "",
             }
-            for r in resultados
+            for r in results
         ]
     ).sort_values("Primera frase (s)", na_position="last"),
     width="stretch",
@@ -120,39 +122,39 @@ st.dataframe(
     },
 )
 
-if not validos:
+if not valid:
     st.stop()
 
 st.subheader("Qué contestó cada uno")
 st.caption("Ninguna métrica dice si la respuesta sirve. Leelas.")
-elegido = st.selectbox("Modelo", [r.model for r in validos], key="detalle_cerebro")
-r = next(x for x in validos if x.model == elegido)
+chosen = st.selectbox("Modelo", [r.model for r in valid], key="detalle_cerebro")
+r = next(x for x in valid if x.model == chosen)
 
-for numero, muestra in enumerate(r.samples, start=1):
-    problema = muestra.get("disciplina", "")
-    with st.expander(f"{numero}. {muestra['entrada'][:70]}", expanded=numero == 1):
-        st.markdown(f"**Le llegó:** {muestra['entrada']}")
-        if problema:
-            st.warning(f"No se puede decir tal cual: {problema}")
-        st.markdown(f"**Contestó:** {muestra['respuesta'] or '_nada_'}")
+for number, sample in enumerate(r.samples, start=1):
+    problem = sample.get("disciplina", "")
+    with st.expander(f"{number}. {sample['entrada'][:70]}", expanded=number == 1):
+        st.markdown(f"**Le llegó:** {sample['entrada']}")
+        if problem:
+            st.warning(f"No se puede decir tal cual: {problem}")
+        st.markdown(f"**Contestó:** {sample['respuesta'] or '_nada_'}")
 
-        izquierda, derecha = st.columns(2)
-        izquierda.metric("Primera frase", f"{muestra['primera_frase_s']:.2f}s")
-        derecha.metric("WER al decirla", f"{muestra['wer_decible']:.1%}")
-        if muestra.get("entendido_de_vuelta"):
-            st.caption(f"Dicha y transcrita de vuelta: {muestra['entendido_de_vuelta']}")
+        left, right = st.columns(2)
+        left.metric("Primera frase", f"{sample['primera_frase_s']:.2f}s")
+        right.metric("WER al decirla", f"{sample['wer_decible']:.1%}")
+        if sample.get("entendido_de_vuelta"):
+            st.caption(f"Dicha y transcrita de vuelta: {sample['entendido_de_vuelta']}")
 
-        # Bajo demanda y no al abrir: el cuerpo de un expander se renderiza
-        # aunque esté plegado, así que sintetizar acá dejaba la página en blanco
-        # varios segundos nada más elegir un modelo.
-        if st.button("🔊 Escuchar", key=f"oir-{r.model}-{numero}"):
-            from fluent_speak.ui.paginas._audio import decir
+        # On demand rather than on open: the body of an expander is rendered even
+        # while collapsed, so synthesising here left the page blank for several
+        # seconds just from picking a model.
+        if st.button("🔊 Escuchar", key=f"oir-{r.model}-{number}"):
+            from fluent_speak.ui.paginas._audio import speak
 
             with st.spinner("Sintetizando…"):
                 try:
-                    audio, formato = decir(muestra["respuesta"])
-                except Exception as exc:  # noqa: BLE001 - se lo muestro al usuario
+                    audio, audio_format = speak(sample["respuesta"])
+                except Exception as exc:  # noqa: BLE001 - it gets shown to the user
                     st.error(f"No se pudo sintetizar: {exc}")
                 else:
                     if audio:
-                        st.audio(audio, format=f"audio/{formato}")
+                        st.audio(audio, format=f"audio/{audio_format}")

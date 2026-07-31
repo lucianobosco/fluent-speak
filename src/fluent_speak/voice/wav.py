@@ -1,4 +1,4 @@
-"""Envolver PCM en un WAV, sin dependencias."""
+"""Wrap PCM in a WAV container, with no dependencies."""
 
 from __future__ import annotations
 
@@ -7,11 +7,11 @@ import wave
 
 
 def pcm_to_wav(pcm: bytes, sample_rate: int, channels: int = 1) -> bytes:
-    """Añade la cabecera WAV a PCM de 16 bits."""
+    """Add the WAV header to 16-bit PCM."""
     buffer = io.BytesIO()
-    with wave.open(buffer, "wb") as salida:
-        salida.setnchannels(channels)
-        salida.setsampwidth(2)
-        salida.setframerate(sample_rate)
-        salida.writeframes(pcm)
+    with wave.open(buffer, "wb") as out:
+        out.setnchannels(channels)
+        out.setsampwidth(2)
+        out.setframerate(sample_rate)
+        out.writeframes(pcm)
     return buffer.getvalue()

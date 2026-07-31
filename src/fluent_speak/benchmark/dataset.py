@@ -1,8 +1,8 @@
-"""Muestras de audio con su transcripción real.
+"""Audio samples paired with what was actually said in them.
 
-Sin transcripción de referencia no se puede medir fidelidad, solo mirar el
-resultado a ojo. El corpus por defecto es SLR61 de OpenSLR: español rioplatense
-grabado por personas, con su texto exacto.
+Without a reference transcription you cannot measure fidelity, only eyeball the
+result. The default corpus is OpenSLR's SLR61: Rioplatense Spanish recorded by
+real people, with its exact text.
 """
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ from pathlib import Path
 
 @dataclass(frozen=True)
 class Sample:
-    """Un audio y lo que realmente se dijo en él."""
+    """One audio file and what was really said in it."""
 
     audio_path: Path
     reference: str
@@ -30,47 +30,47 @@ def load_openslr(
     limit: int | None = None,
     seed: int = 7,
 ) -> list[Sample]:
-    """Carga muestras del formato de OpenSLR: un TSV de id y texto, y WAVs sueltos.
+    """Load samples in the OpenSLR layout: a TSV of id and text, plus loose WAVs.
 
     Args:
-        audio_dir: Carpeta con los .wav.
-        index_path: TSV de dos columnas, identificador y transcripción.
-        limit: Cuántas devolver. None son todas.
-        seed: Semilla del muestreo, para que el benchmark sea repetible.
+        audio_dir: Folder holding the .wav files.
+        index_path: Two-column TSV, identifier and transcription.
+        limit: How many to return. None means all of them.
+        seed: Sampling seed, so the benchmark stays repeatable.
 
     Returns:
-        Las muestras cuyo audio existe de verdad.
+        The samples whose audio actually exists on disk.
     """
-    carpeta = Path(audio_dir)
-    muestras: list[Sample] = []
+    folder = Path(audio_dir)
+    samples: list[Sample] = []
 
-    for linea in Path(index_path).read_text(encoding="utf-8").splitlines():
-        if not linea.strip():
+    for line in Path(index_path).read_text(encoding="utf-8").splitlines():
+        if not line.strip():
             continue
-        partes = linea.split("\t")
-        if len(partes) < 2:
+        parts = line.split("\t")
+        if len(parts) < 2:
             continue
-        identificador, texto = partes[0].strip(), partes[1].strip()
-        wav = carpeta / f"{identificador}.wav"
+        identificador, text = parts[0].strip(), parts[1].strip()
+        wav = folder / f"{identificador}.wav"
         if wav.is_file():
-            muestras.append(Sample(wav, texto))
+            samples.append(Sample(wav, text))
 
-    if limit is not None and len(muestras) > limit:
-        # Muestreo fijo: la misma semilla da el mismo subconjunto, para poder
-        # comparar ejecuciones entre sí
-        muestras = random.Random(seed).sample(muestras, limit)
+    if limit is not None and len(samples) > limit:
+        # Fixed sampling: the same seed yields the same subset, so runs can be
+        # compared against each other
+        samples = random.Random(seed).sample(samples, limit)
 
-    return muestras
+    return samples
 
 
 def total_duration_s(samples: list[Sample]) -> float:
-    """Segundos de audio que suman las muestras."""
+    """Seconds of audio the samples add up to."""
     import wave
 
     total = 0.0
-    for muestra in samples:
+    for sample in samples:
         try:
-            with wave.open(str(muestra.audio_path)) as w:
+            with wave.open(str(sample.audio_path)) as w:
                 total += w.getnframes() / w.getframerate()
         except (OSError, wave.Error):
             continue

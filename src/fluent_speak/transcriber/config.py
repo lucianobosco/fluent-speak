@@ -1,4 +1,4 @@
-"""Configuración del transcriptor. Propia, para poder usarlo suelto."""
+"""Transcriber configuration. Its own, so the box can be used standalone."""
 
 from __future__ import annotations
 
@@ -9,19 +9,19 @@ from pathlib import Path
 
 @dataclass
 class TranscriberConfig:
-    """Qué modelo usar y cómo.
+    """Which model to use, and how.
 
     Attributes:
         model: "tiny", "base", "small", "medium", "large-v3", "large-v3-turbo".
-        device: "auto", "cuda" o "cpu".
-        compute_type: "auto", "float16" en GPU, "int8" en CPU (el doble de rápido).
-        language: Idioma forzado. None para detectarlo.
-        initial_prompt: Vocabulario del dominio. Sin esto "Python" sale "país".
-        vad_filter: VAD interno del modelo, recorta lo que no sea voz.
-        condition_on_previous_text: Encadena el contexto entre segmentos. En
-            falso a propósito: si el modelo alucina, así no se realimenta.
-        no_speech_threshold: Descarta segmentos que el modelo cree que no son habla.
-        beam_size: Más ancho transcribe algo mejor y tarda algo más.
+        device: "auto", "cuda" or "cpu".
+        compute_type: "auto", "float16" on GPU, "int8" on CPU (twice as fast).
+        language: Forced language. None to detect it.
+        initial_prompt: Domain vocabulary. Without it "Python" comes out as "país".
+        vad_filter: The model's built-in VAD, trims whatever is not speech.
+        condition_on_previous_text: Chains context across segments. False on
+            purpose: if the model hallucinates, this way it does not feed on itself.
+        no_speech_threshold: Drops segments the model believes carry no speech.
+        beam_size: Wider transcribes slightly better and takes slightly longer.
     """
 
     model: str = "large-v3-turbo"
@@ -39,16 +39,16 @@ class TranscriberConfig:
 
     @classmethod
     def from_dict(cls, raw: dict) -> TranscriberConfig:
-        """Construye ignorando claves desconocidas, para no romper con TOML viejos."""
-        conocidas = set(cls.__dataclass_fields__)
-        return cls(**{k: v for k, v in raw.items() if k in conocidas})
+        """Build while ignoring unknown keys, so older TOML files keep working."""
+        known = set(cls.__dataclass_fields__)
+        return cls(**{k: v for k, v in raw.items() if k in known})
 
     @classmethod
     def load(cls, path: str | Path) -> TranscriberConfig:
-        """Lee un TOML con una sección [transcriber], o su raíz."""
-        destino = Path(path)
-        if not destino.is_file():
+        """Read a TOML with a [transcriber] section, or its root."""
+        target = Path(path)
+        if not target.is_file():
             return cls()
-        with destino.open("rb") as fh:
-            crudo = tomllib.load(fh)
-        return cls.from_dict(crudo.get("transcriber", crudo))
+        with target.open("rb") as fh:
+            raw = tomllib.load(fh)
+        return cls.from_dict(raw.get("transcriber", raw))

@@ -1,18 +1,19 @@
-"""Benchmark de la caja 4.
+"""Benchmark for box 4.
 
-Lo que hace fluida una conversación no es la calidad de la respuesta —eso no
-tiene métrica— sino tres cosas que sí se pueden medir:
+What makes a conversation flow is not the quality of the reply — there is no
+metric for that — but three things that can actually be measured:
 
-1. **Cuándo se puede empezar a hablar.** No el primer token: la caja 3 necesita
-   una frase entera. Ese es el número que manda.
-2. **Si la respuesta se puede pronunciar.** Una lista con viñetas o un bloque de
-   código es inservible dicho en voz alta, por bueno que sea el contenido.
-3. **Si sobrevive al viaje de vuelta.** Se sintetiza la respuesta con la caja 3
-   y se transcribe con la caja 2: un modelo que contesta con identificadores en
-   código saca un WER horrible aunque el texto esté bien.
+1. **When speaking can start.** Not the first token: box 3 needs a whole
+   sentence. That is the number that rules.
+2. **Whether the reply can be pronounced.** A bulleted list or a code block is
+   useless read out loud, however good its content is.
+3. **Whether it survives the round trip.** The reply is synthesized with box 3
+   and transcribed back with box 2: a model that answers with identifiers in
+   code scores a terrible WER even when the text itself is fine.
 
-La entrada no es texto limpio: son frases pasadas por la caja 3 y transcritas
-con la caja 2, con los errores que eso deja. Es lo que va a recibir de verdad.
+The input is not clean text: it is sentences pushed through box 3 and
+transcribed with box 2, carrying whatever errors that leaves behind. That is
+what the model will really be handed.
 """
 
 from __future__ import annotations
@@ -29,13 +30,13 @@ from fluent_speak.brain import Brain, BrainConfig, is_speakable
 from fluent_speak.transcriber import Transcriber, TranscriberConfig
 from fluent_speak.voice import Voice, VoiceConfig
 
-# Lo que se le va a decir al cerebro. Mezcla preguntas técnicas, ambigüedades y
-# una frase deliberadamente mal dicha, porque el transcriptor va a entregar de
-# todo y el modelo tiene que aguantarlo sin descarrilar.
-# Dieciséis y no ocho: la disciplina de formato es una proporción, y con ocho
-# turnos cada respuesta mal formada vale doce puntos. Entre dos pasadas seguidas
-# eso movía a un modelo del 88% al 100% sin que hubiera cambiado nada.
-FRASES = [
+# What the brain will be told. A mix of technical questions, ambiguities and one
+# deliberately garbled sentence, because the transcriber will hand over all sorts
+# of things and the model has to take it without derailing.
+# Sixteen and not eight: format discipline is a ratio, and with eight turns each
+# badly shaped reply is worth twelve points. Across two consecutive runs that
+# moved a model from 88% to 100% without anything having changed.
+PHRASES = [
     "¿Me explicás qué es una lista por comprensión en Python?",
     "Se me cayó el deploy y no sé por dónde empezar a mirar.",
     "¿Conviene meter un índice en esa tabla o es peor el remedio?",
@@ -54,12 +55,12 @@ FRASES = [
     "¿Vale la pena migrar a la versión nueva ahora o espero?",
 ]
 
-CACHE_ENTRADAS = Path("data/entradas_sucias.json")
+DIRTY_INPUTS_CACHE = Path("data/entradas_sucias.json")
 
 
 @dataclass
 class BrainResult:
-    """Lo que salió de medir un modelo."""
+    """What came out of measuring one model."""
 
     model: str
     engine: str = "ollama"
@@ -84,33 +85,33 @@ def dirty_inputs(
     transcriber: Transcriber,
     *,
     phrases: list[str] | None = None,
-    cache: Path | None = CACHE_ENTRADAS,
+    cache: Path | None = DIRTY_INPUTS_CACHE,
 ) -> list[dict]:
-    """Genera la entrada sucia: frase → caja 3 → caja 2 → lo que salga.
+    """Build the dirty input: sentence → box 3 → box 2 → whatever comes out.
 
-    Se guarda en disco porque no depende del modelo que se esté midiendo, y
-    porque comparar modelos con entradas distintas no compararía nada.
+    It is stored on disk because it does not depend on the model being measured,
+    and because comparing models over different inputs would compare nothing.
     """
     if cache and cache.is_file():
         return json.loads(cache.read_text(encoding="utf-8"))
 
-    frases = phrases or FRASES
-    entradas = []
-    for frase in frases:
-        habla = asyncio.run(voice.say(frase))
-        oido = asyncio.run(transcriber.transcribe(habla.audio))
-        entradas.append(
+    phrases = phrases or PHRASES
+    inputs = []
+    for phrase in phrases:
+        speech = asyncio.run(voice.say(phrase))
+        ear = asyncio.run(transcriber.transcribe(speech.audio))
+        inputs.append(
             {
-                "dicho": frase,
-                "entendido": oido.text.strip(),
-                "wer": round(word_error_rate(frase, oido.text).wer, 4),
+                "dicho": phrase,
+                "entendido": ear.text.strip(),
+                "wer": round(word_error_rate(phrase, ear.text).wer, 4),
             }
         )
 
     if cache:
         cache.parent.mkdir(parents=True, exist_ok=True)
-        cache.write_text(json.dumps(entradas, ensure_ascii=False, indent=2), encoding="utf-8")
-    return entradas
+        cache.write_text(json.dumps(inputs, ensure_ascii=False, indent=2), encoding="utf-8")
+    return inputs
 
 
 def run_brain(
@@ -119,89 +120,89 @@ def run_brain(
     voice: Voice,
     transcriber: Transcriber,
 ) -> BrainResult:
-    """Mide un modelo: lo hace conversar y comprueba que se pueda hablar con él.
+    """Measure one model: make it converse and check that it can be talked to.
 
-    Cada entrada es un turno nuevo, sin historial arrastrado: se mide el modelo,
-    no cuánto aguanta una conversación larga.
+    Every input is a fresh turn, with no history carried over: what is measured
+    is the model, not how well it holds up in a long conversation.
     """
     import time
 
-    resultado = BrainResult(model=config.model, engine=config.engine)
+    result = BrainResult(model=config.model, engine=config.engine)
 
     try:
-        cerebro = Brain(config)
-        inicio = time.monotonic()
-        cerebro.warm_up()
-        resultado.load_s = time.monotonic() - inicio
-        resultado.vram_mb = _vram_del_motor(cerebro)
+        brain = Brain(config)
+        started = time.monotonic()
+        brain.warm_up()
+        result.load_s = time.monotonic() - started
+        result.vram_mb = _engine_vram(brain)
 
         primeras: list[float] = []
-        disciplinadas = 0
+        disciplined = 0
         wers: list[float] = []
 
-        for entrada in inputs:
-            cerebro.forget()
-            respuesta = asyncio.run(cerebro.think(entrada["entendido"]))
+        for entry in inputs:
+            brain.forget()
+            reply = asyncio.run(brain.think(entry["entendido"]))
 
-            pasa, motivos = is_speakable(respuesta.text)
-            disciplinadas += int(pasa)
-            primeras.append(respuesta.first_sentence_s)
+            pasa, motivos = is_speakable(reply.text)
+            disciplined += int(pasa)
+            primeras.append(reply.first_sentence_s)
 
-            # Decibilidad: la respuesta va y vuelve por las cajas 3 y 2
-            devuelto = ""
+            # Speakability: the reply goes out through box 3 and comes back through box 2
+            returned = ""
             wer = 0.0
-            if respuesta.text.strip():
-                habla = asyncio.run(voice.say(respuesta.text))
-                devuelto = asyncio.run(transcriber.transcribe(habla.audio)).text
-                wer = word_error_rate(respuesta.text, devuelto).wer
+            if reply.text.strip():
+                speech = asyncio.run(voice.say(reply.text))
+                returned = asyncio.run(transcriber.transcribe(speech.audio)).text
+                wer = word_error_rate(reply.text, returned).wer
                 wers.append(wer)
 
-            resultado.turns += 1
-            resultado.samples.append(
+            result.turns += 1
+            result.samples.append(
                 {
-                    "entrada": entrada["entendido"],
-                    "respuesta": respuesta.text,
-                    "primera_frase_s": round(respuesta.first_sentence_s, 3),
-                    "tokens_por_s": round(respuesta.tokens_per_s, 1),
+                    "entrada": entry["entendido"],
+                    "respuesta": reply.text,
+                    "primera_frase_s": round(reply.first_sentence_s, 3),
+                    "tokens_por_s": round(reply.tokens_per_s, 1),
                     "disciplina": "" if pasa else ", ".join(motivos),
                     "wer_decible": round(wer, 4),
-                    "entendido_de_vuelta": devuelto.strip(),
+                    "entendido_de_vuelta": returned.strip(),
                 }
             )
 
-        if resultado.turns:
-            resultado.first_sentence_median_s = median(primeras)
-            resultado.first_sentence_worst_s = max(primeras)
-            resultado.discipline = disciplinadas / resultado.turns
-            resultado.speakable_wer = sum(wers) / len(wers) if wers else 0.0
-            resultado.tokens_per_s = cerebro.diagnostics.tokens_per_s
-    except Exception as exc:  # noqa: BLE001 - un modelo roto no corta el barrido
-        resultado.error = f"{type(exc).__name__}: {exc}"
+        if result.turns:
+            result.first_sentence_median_s = median(primeras)
+            result.first_sentence_worst_s = max(primeras)
+            result.discipline = disciplined / result.turns
+            result.speakable_wer = sum(wers) / len(wers) if wers else 0.0
+            result.tokens_per_s = brain.diagnostics.tokens_per_s
+    except Exception as exc:  # noqa: BLE001 - one broken model must not stop the sweep
+        result.error = f"{type(exc).__name__}: {exc}"
     finally:
-        _descargar(config)
+        _unload(config)
 
-    return resultado
+    return result
 
 
-def _descargar(config: BrainConfig) -> None:
-    """Saca el modelo de la GPU al terminar con él.
+def _unload(config: BrainConfig) -> None:
+    """Take the model out of the GPU once we are done with it.
 
-    Sin esto el siguiente arranca con la tarjeta medio ocupada y mide peor de lo
-    que es, que fue justo lo que pasó la primera vez.
+    Without this the next one starts on a half-occupied card and measures worse
+    than it really is, which is exactly what happened the first time around.
     """
     from fluent_speak.brain.engines import build
 
-    motor = build(config)
-    soltar = getattr(motor, "unload", None)
+    engine = build(config)
+    soltar = getattr(engine, "unload", None)
     if callable(soltar):
         soltar()
 
 
-def _vram_del_motor(cerebro: Brain) -> int:
-    """La VRAM la dice Ollama, que sabe qué tiene cargado; nvidia-smi mediría
-    también al transcriptor, que está en la misma GPU."""
-    motor = cerebro._engine
-    medir = getattr(motor, "vram_mb", None)
+def _engine_vram(brain: Brain) -> int:
+    """VRAM is reported by Ollama, which knows what it has loaded; nvidia-smi
+    would also count the transcriber, which sits on the same GPU."""
+    engine = brain._engine
+    medir = getattr(engine, "vram_mb", None)
     return medir() if callable(medir) else 0
 
 
@@ -212,57 +213,57 @@ def pick_winner(
     min_discipline: float = 0.90,
     max_wer: float = 0.05,
 ) -> tuple[BrainResult | None, str]:
-    """Tres filtros duros y, de lo que quede, el más rápido en poder hablar.
+    """Three hard filters and, among what is left, the fastest one to start talking.
 
-    A igualdad de espera, el que menos VRAM ocupe.
+    On a tie in waiting time, the one that takes up the least VRAM.
     """
-    validos = [r for r in results if r.error is None and r.turns > 0]
-    if not validos:
+    valid = [r for r in results if r.error is None and r.turns > 0]
+    if not valid:
         return None, "Ningún modelo llegó a ejecutarse."
 
-    aptos = [
+    eligible = [
         r
-        for r in validos
+        for r in valid
         if r.first_sentence_median_s <= max_first_sentence_s
         and r.discipline >= min_discipline
         and r.speakable_wer <= max_wer
     ]
-    if not aptos:
-        return None, _por_que_no_clasificó(validos, max_first_sentence_s, min_discipline, max_wer)
+    if not eligible:
+        return None, _why_none_qualified(valid, max_first_sentence_s, min_discipline, max_wer)
 
-    ganador = min(aptos, key=lambda r: (round(r.first_sentence_median_s, 2), r.vram_mb))
-    return ganador, (
-        f"{ganador.label}: {ganador.first_sentence_median_s:.2f}s hasta la primera frase, "
-        f"{ganador.discipline:.0%} de disciplina de formato y {ganador.speakable_wer:.1%} de WER "
-        f"de decibilidad. Es el más rápido en poder hablar de los {len(aptos)} que pasan los tres "
-        f"filtros; {len(validos) - len(aptos)} quedaron fuera."
+    winner = min(eligible, key=lambda r: (round(r.first_sentence_median_s, 2), r.vram_mb))
+    return winner, (
+        f"{winner.label}: {winner.first_sentence_median_s:.2f}s hasta la primera frase, "
+        f"{winner.discipline:.0%} de disciplina de formato y {winner.speakable_wer:.1%} de WER "
+        f"de decibilidad. Es el más rápido en poder hablar de los {len(eligible)} que pasan los "
+        f"tres filtros; {len(valid) - len(eligible)} quedaron fuera."
     )
 
 
-def _por_que_no_clasificó(
-    validos: list[BrainResult], max_s: float, min_disc: float, max_wer: float
+def _why_none_qualified(
+    valid: list[BrainResult], max_s: float, min_disc: float, max_wer: float
 ) -> str:
-    """Cuando no clasifica ninguno, decir en qué falló cada uno."""
-    partes = []
-    for r in sorted(validos, key=lambda r: r.first_sentence_median_s):
-        fallos = []
+    """When nobody qualifies, spell out what each one failed at."""
+    parts = []
+    for r in sorted(valid, key=lambda r: r.first_sentence_median_s):
+        failures = []
         if r.first_sentence_median_s > max_s:
-            fallos.append(f"{r.first_sentence_median_s:.2f}s")
+            failures.append(f"{r.first_sentence_median_s:.2f}s")
         if r.discipline < min_disc:
-            fallos.append(f"{r.discipline:.0%} de disciplina")
+            failures.append(f"{r.discipline:.0%} de disciplina")
         if r.speakable_wer > max_wer:
-            fallos.append(f"{r.speakable_wer:.1%} de WER")
-        partes.append(f"{r.label} ({', '.join(fallos)})")
+            failures.append(f"{r.speakable_wer:.1%} de WER")
+        parts.append(f"{r.label} ({', '.join(failures)})")
     return (
         f"Ninguno pasa los tres filtros ({max_s:.1f}s, {min_disc:.0%} de disciplina, "
-        f"{max_wer:.0%} de WER). En qué falla cada uno: " + "; ".join(partes) + "."
+        f"{max_wer:.0%} de WER). En qué falla cada uno: " + "; ".join(parts) + "."
     )
 
 
 def save(results: list[BrainResult], path: str | Path) -> Path:
-    destino = Path(path)
-    destino.parent.mkdir(parents=True, exist_ok=True)
-    destino.write_text(
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(
         json.dumps(
             {
                 "fecha": datetime.now(UTC).isoformat(timespec="seconds"),
@@ -273,16 +274,16 @@ def save(results: list[BrainResult], path: str | Path) -> Path:
         ),
         encoding="utf-8",
     )
-    return destino
+    return target
 
 
 def load(path: str | Path) -> list[BrainResult]:
-    crudo = json.loads(Path(path).read_text(encoding="utf-8"))
-    return [BrainResult(**r) for r in crudo.get("resultados", [])]
+    raw = json.loads(Path(path).read_text(encoding="utf-8"))
+    return [BrainResult(**r) for r in raw.get("resultados", [])]
 
 
 def default_ears_and_mouth() -> tuple[Transcriber, Voice]:
-    """Las cajas 2 y 3 con su configuración elegida, que hacen de oído y de boca."""
+    """Boxes 2 and 3 with their chosen configuration, acting as ear and mouth."""
     return (
         Transcriber(TranscriberConfig.load("config/transcriber.toml")),
         Voice(VoiceConfig.load("config/voice.toml")),

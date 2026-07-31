@@ -1,4 +1,4 @@
-"""Diagnóstico de la caja 4: qué contestó, cuánto tardó y qué falló."""
+"""Box 4 diagnostics: what it answered, how long it took and what failed."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from statistics import median
 
 @dataclass(frozen=True)
 class Attempt:
-    """Un turno de razonamiento."""
+    """One reasoning turn."""
 
     prompt_chars: int
     reply_chars: int
@@ -25,7 +25,7 @@ class Attempt:
 
 @dataclass
 class Diagnostics:
-    """Contadores y últimos turnos. Acotado: vive en memoria."""
+    """Counters and the most recent turns. Bounded: it lives in memory."""
 
     max_history: int = 50
     total: int = 0
@@ -47,10 +47,11 @@ class Diagnostics:
 
     @property
     def median_first_sentence_s(self) -> float:
-        """Mediana de la espera hasta poder empezar a hablar.
+        """Median of the wait until speaking can start.
 
-        Mediana y no media: un turno lento aislado —el primero, con el modelo
-        cargando— no debería teñir el número que describe la conversación.
+        Median and not mean: one isolated slow turn —the first one, with the
+        model still loading— should not colour the number that describes the
+        conversation.
         """
         buenos = [a.first_sentence_s for a in self.history if a.ok]
         return median(buenos) if buenos else 0.0

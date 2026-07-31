@@ -176,6 +176,37 @@ El motor vive en un contenedor aparte (`ollama`) y se queda cargado entre
 llamadas: cargar un modelo de 8B cuesta segundos, y pagarlos en cada turno haría
 la conversación inservible.
 
+## El simulador: dos agentes hablando solos
+
+Dos cerebros (caja 4) conversando **a través de las cajas 2 y 3**: lo que uno dice
+se sintetiza en audio, se vuelve a transcribir, y lo que el otro recibe es la
+transcripción — no el texto original. Por eso el error del transcriptor se acumula
+a lo largo de la charla, y por eso cada turno muestra *lo que el otro oyó* cuando
+no coincide con lo que se dijo.
+
+```bash
+make simulate APERTURA="se me cayó el deploy y no sé por dónde mirar" TURNOS=10
+docker compose up -d            # o desde la web, en /simulador
+```
+
+La página no carga ningún modelo. Encarga la conversación por Redis y el servicio
+`simulador` —que es quien tiene la GPU— la levanta y va publicando los turnos uno
+a uno. Se puede parar a mitad, borrar, y arrancar otra sin reiniciar nada.
+
+Tres cosas que hacen que la conversación no se degenere:
+
+- **Perfiles con objetivos que chocan**, no caracteres distintos. Dos temperamentos
+  convergen igual en veinte turnos; dos objetivos incompatibles, no.
+- **Empujón cada N turnos**: un aviso invisible para que el que habla cambie de
+  tercio. No le dice de qué hablar, solo que deje de dar vueltas.
+- **Frase de cierre**: si un turno la contiene, la conversación termina ahí. Es lo
+  que permite dejarla sin límite de turnos sin que sigan hablando después de haber
+  decidido.
+
+Medido sobre dos corridas de la misma apertura, añadir a la apertura la
+instrucción de evitar el bucle de acuerdo bajó los turnos que empiezan asintiendo
+del **58% al 21%**, y en la segunda mitad de la charla del **66% al 0%**.
+
 ## Desarrollo
 
 ```bash

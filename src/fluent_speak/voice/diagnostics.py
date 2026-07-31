@@ -1,4 +1,4 @@
-"""Diagnóstico de la caja 3: qué sintetizó, cuánto tardó y qué falló."""
+"""Diagnostics for box 3: what it synthesised, how long it took and what failed."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 
 @dataclass(frozen=True)
 class Attempt:
-    """Un intento de síntesis."""
+    """A single synthesis attempt."""
 
     chars: int
     audio_s: float
@@ -23,7 +23,7 @@ class Attempt:
 
 @dataclass
 class Diagnostics:
-    """Contadores y últimos intentos. Acotado: vive en memoria."""
+    """Counters and the most recent attempts. Bounded: it lives in memory."""
 
     max_history: int = 50
     total: int = 0
@@ -47,9 +47,9 @@ class Diagnostics:
 
     @property
     def average_first_chunk_s(self) -> float:
-        """Espera media hasta oír algo. Es lo que se nota al conversar."""
-        buenos = [a for a in self.history if a.ok]
-        return sum(a.first_chunk_s for a in buenos) / len(buenos) if buenos else 0.0
+        """Average wait until you hear something. This is what you notice in a conversation."""
+        successful = [a for a in self.history if a.ok]
+        return sum(a.first_chunk_s for a in successful) / len(successful) if successful else 0.0
 
     @property
     def average_speed_ratio(self) -> float:

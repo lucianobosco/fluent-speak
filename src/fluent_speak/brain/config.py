@@ -1,4 +1,4 @@
-"""Configuración de la caja 4. Propia, para poder usarla suelta."""
+"""Box 4 configuration. Its own, so the box can be used on its own too."""
 
 from __future__ import annotations
 
@@ -7,14 +7,14 @@ import tomllib
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-# Lo que se le pide al modelo. Está aquí y no en el motor porque no depende de
-# quién razone: vale igual para un Qwen local que para la API de Claude.
+# What we ask of the model. It lives here and not in the engine because it does
+# not depend on who does the reasoning: it holds just as well for a local Qwen
+# as for the Claude API.
 #
-# Cada línea responde a algo que rompe la conversación hablada:
-# las viñetas y el markdown no se pueden pronunciar, las respuestas largas
-# tapan al que pregunta, y los identificadores en código salen ilegibles por el
-# altavoz.
-PROMPT_POR_DEFECTO = """\
+# Every line answers to something that breaks a spoken conversation: bullets and
+# markdown cannot be pronounced, long answers talk over whoever asked, and code
+# identifiers come out unreadable through the speaker.
+DEFAULT_SYSTEM_PROMPT = """\
 Sos un compañero de programación y estás hablando por voz, no escribiendo.
 
 Contestá en castellano rioplatense, de vos, en tres frases como mucho.
@@ -29,30 +29,31 @@ por contexto y seguí, no te quedes en el error.\
 
 @dataclass
 class BrainConfig:
-    """Qué modelo razona, cómo se le habla y cuánto recuerda.
+    """Which model reasons, how we talk to it and how much it remembers.
 
     Attributes:
-        engine: "ollama" (local, por HTTP). Preparado para añadir la nube sin
-            tocar la caja.
-        model: Nombre del modelo en el motor. El de por defecto salió del
-            barrido; ver RESULTS.md.
-        host: Dónde escucha el motor. La variable OLLAMA_HOST manda sobre esto,
-            que es como el contenedor apunta al servicio del compose.
-        temperature: Cuánto se aparta de lo más probable.
-        max_tokens: Techo de la respuesta. Holgado a propósito aunque se pidan
-            tres frases: los modelos que razonan gastan parte del presupuesto
-            pensando, y con el techo justo devolverían la respuesta vacía.
-        history_turns: Cuántos intercambios recuerda. Se recorta por los más
-            viejos; el prompt del sistema no se toca nunca.
-        timeout_s: Cuánto esperar al motor antes de darlo por perdido.
-        repeat_penalty: Cuánto castiga repetir lo ya dicho. Por encima de 1 se
-            aparta de lo que acaba de decir, y es la palanca que rompe el bucle
-            de dos modelos parafraseándose entre ellos.
-        repeat_last_n: Cuántos tokens atrás mira para aplicar ese castigo.
-        think: Pedir explícitamente el modo de razonamiento. Apagado: no se
-            puede desactivar desde aquí —los modelos que piensan, piensan— pero
-            al menos su monólogo va a un campo aparte y no a la respuesta.
-        system_prompt: Qué se le pide. Ver PROMPT_POR_DEFECTO.
+        engine: "ollama" (local, over HTTP). Ready to take a cloud backend
+            without touching the box.
+        model: Name of the model inside the engine. The default came out of the
+            sweep; see RESULTS.md.
+        host: Where the engine listens. The OLLAMA_HOST variable wins over this,
+            which is how the container points at the compose service.
+        temperature: How far it strays from the most likely token.
+        max_tokens: Ceiling for the reply. Deliberately generous even though we
+            ask for three sentences: reasoning models spend part of the budget
+            thinking, and with a tight cap they would come back with an empty
+            reply.
+        history_turns: How many exchanges it remembers. Trimmed oldest first;
+            the system prompt is never touched.
+        timeout_s: How long to wait for the engine before giving it up for lost.
+        repeat_penalty: How hard it punishes repeating what was already said.
+            Above 1 it steers away from what it just spoke, and it is the lever
+            that breaks the loop of two models paraphrasing each other.
+        repeat_last_n: How many tokens back it looks to apply that penalty.
+        think: Explicitly ask for reasoning mode. Off: it cannot be disabled
+            from here —models that think, think— but at least their monologue
+            goes to a separate field instead of into the reply.
+        system_prompt: What we ask of it. See DEFAULT_SYSTEM_PROMPT.
     """
 
     engine: str = "ollama"
@@ -65,10 +66,10 @@ class BrainConfig:
     repeat_penalty: float = 1.2
     repeat_last_n: int = 512
     think: bool = False
-    system_prompt: str = field(default=PROMPT_POR_DEFECTO)
+    system_prompt: str = field(default=DEFAULT_SYSTEM_PROMPT)
 
     def __post_init__(self) -> None:
-        # env > fichero > defecto, igual que en las otras cajas
+        # env > file > default, same as in the other boxes
         self.host = os.getenv("OLLAMA_HOST") or self.host
 
     def to_dict(self) -> dict:
@@ -76,16 +77,16 @@ class BrainConfig:
 
     @classmethod
     def from_dict(cls, raw: dict) -> BrainConfig:
-        """Construye ignorando claves desconocidas, para no romper con TOML viejos."""
-        conocidas = set(cls.__dataclass_fields__)
-        return cls(**{k: v for k, v in raw.items() if k in conocidas})
+        """Builds while ignoring unknown keys, so old TOML files don't break."""
+        known = set(cls.__dataclass_fields__)
+        return cls(**{k: v for k, v in raw.items() if k in known})
 
     @classmethod
     def load(cls, path: str | Path) -> BrainConfig:
-        """Lee un TOML con una sección [brain], o su raíz."""
-        destino = Path(path)
-        if not destino.is_file():
+        """Reads a TOML with a [brain] section, or its root."""
+        target = Path(path)
+        if not target.is_file():
             return cls()
-        with destino.open("rb") as fh:
-            crudo = tomllib.load(fh)
-        return cls.from_dict(crudo.get("brain", crudo))
+        with target.open("rb") as fh:
+            raw = tomllib.load(fh)
+        return cls.from_dict(raw.get("brain", raw))

@@ -1,14 +1,14 @@
-"""Caja 4: texto a texto, con memoria.
+"""Box 4: text in, text out, with memory.
 
 from fluent_speak.brain import Brain, BrainConfig
 
-cerebro = Brain(BrainConfig(model="qwen3:4b"))
-respuesta = await cerebro.think("¿me escuchás?")
+brain = Brain(BrainConfig(model="qwen3:4b"))
+reply = await brain.think("¿me escuchás?")
 """
 
-from fluent_speak.brain.config import PROMPT_POR_DEFECTO, BrainConfig
+from fluent_speak.brain.config import DEFAULT_SYSTEM_PROMPT, BrainConfig
 from fluent_speak.brain.diagnostics import Attempt, Diagnostics
-from fluent_speak.brain.engines import MOTORES, Engine, OllamaEngine, build
+from fluent_speak.brain.engines import ENGINES, Engine, OllamaEngine, build
 from fluent_speak.brain.models import Message, Reply
 from fluent_speak.brain.module import Brain
 from fluent_speak.brain.text import (
@@ -21,8 +21,8 @@ from fluent_speak.brain.text import (
 )
 
 __all__ = [
-    "MOTORES",
-    "PROMPT_POR_DEFECTO",
+    "DEFAULT_SYSTEM_PROMPT",
+    "ENGINES",
     "Attempt",
     "Brain",
     "BrainConfig",

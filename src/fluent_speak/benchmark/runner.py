@@ -1,7 +1,7 @@
-"""Ejecuta el benchmark: cada combinación contra las mismas muestras.
+"""Runs the benchmark: every combination against the very same samples.
 
-Una combinación a la vez y liberando la GPU entre medias: si conviven dos
-modelos en memoria, los tiempos dejan de ser comparables.
+One combination at a time, releasing the GPU in between: if two models share
+memory, the timings stop being comparable.
 """
 
 from __future__ import annotations
@@ -22,7 +22,7 @@ from fluent_speak.transcriber import Transcriber, TranscriberConfig
 
 @dataclass(frozen=True)
 class Combo:
-    """Una configuración a medir."""
+    """One configuration to measure."""
 
     model: str
     device: str
@@ -35,7 +35,7 @@ class Combo:
 
 @dataclass
 class ComboResult:
-    """Lo que salió de medir una combinación."""
+    """What came out of measuring one combination."""
 
     model: str
     device: str
@@ -55,27 +55,27 @@ class ComboResult:
 
     @property
     def speed_ratio(self) -> float:
-        """Veces más rápido que tiempo real. Por debajo de 1 no sirve para hablar."""
+        """How many times faster than real time. Below 1 it is useless for talking."""
         return self.audio_s / self.elapsed_s if self.elapsed_s else 0.0
 
     @property
     def s_per_audio_s(self) -> float:
-        """Segundos de proceso por segundo de audio. Menos es mejor."""
+        """Seconds of processing per second of audio. Lower is better."""
         return self.elapsed_s / self.audio_s if self.audio_s else 0.0
 
 
 def vram_used_mb() -> int:
-    """VRAM ocupada ahora mismo, en MB. Cero si no hay GPU o nvidia-smi."""
+    """VRAM in use right now, in MB. Zero if there is no GPU or no nvidia-smi."""
     try:
-        salida = subprocess.run(
+        out = subprocess.run(
             ["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits"],
             capture_output=True,
             text=True,
             timeout=10,
             check=True,
         )
-        return int(salida.stdout.strip().splitlines()[0])
-    except Exception:  # noqa: BLE001 - sin GPU o sin nvidia-smi, se informa cero
+        return int(out.stdout.strip().splitlines()[0])
+    except Exception:  # noqa: BLE001 - no GPU or no nvidia-smi: report zero
         return 0
 
 
@@ -87,14 +87,14 @@ def run_combo(
     initial_prompt: str = "",
     on_progress: Callable[[int, int], None] | None = None,
 ) -> ComboResult:
-    """Mide una combinación sobre todas las muestras.
+    """Measure one combination over every sample.
 
-    El modelo se carga aparte del bucle para que su coste no se mezcle con el de
-    transcribir, y la primera muestra se descarta como calentamiento.
+    The model is loaded outside the loop so that its cost does not blend into the
+    transcription cost, and the first sample doubles as a warm-up.
     """
     import asyncio
 
-    resultado = ComboResult(combo.model, combo.device, combo.compute_type)
+    result = ComboResult(combo.model, combo.device, combo.compute_type)
     vram_antes = vram_used_mb()
 
     config = TranscriberConfig(
@@ -109,39 +109,39 @@ def run_combo(
     try:
         inicio_carga = time.monotonic()
         transcriptor.warm_up()
-        resultado.load_s = time.monotonic() - inicio_carga
-        resultado.vram_mb = max(0, vram_used_mb() - vram_antes)
+        result.load_s = time.monotonic() - inicio_carga
+        result.vram_mb = max(0, vram_used_mb() - vram_antes)
 
         errores_total = 0.0
-        for indice, muestra in enumerate(samples, start=1):
-            audio = muestra.audio_path.read_bytes()
+        for index, sample in enumerate(samples, start=1):
+            audio = sample.audio_path.read_bytes()
             transcripcion = asyncio.run(transcriptor.transcribe(audio))
 
-            medida = word_error_rate(muestra.reference, transcripcion.text)
-            errores_total += medida.wer
-            resultado.samples += 1
-            resultado.elapsed_s += transcripcion.elapsed_s
-            resultado.audio_s += _duracion_wav(muestra.audio_path)
-            resultado.transcriptions.append(
+            measured = word_error_rate(sample.reference, transcripcion.text)
+            errores_total += measured.wer
+            result.samples += 1
+            result.elapsed_s += transcripcion.elapsed_s
+            result.audio_s += _duracion_wav(sample.audio_path)
+            result.transcriptions.append(
                 {
-                    "id": muestra.id,
-                    "referencia": muestra.reference,
+                    "id": sample.id,
+                    "referencia": sample.reference,
                     "transcrito": transcripcion.text,
-                    "wer": round(medida.wer, 4),
+                    "wer": round(measured.wer, 4),
                 }
             )
             if on_progress is not None:
-                on_progress(indice, len(samples))
+                on_progress(index, len(samples))
 
-        resultado.wer = errores_total / resultado.samples if resultado.samples else 1.0
-    except Exception as exc:  # noqa: BLE001 - una combinación rota no corta el barrido
-        resultado.error = f"{type(exc).__name__}: {exc}"
+        result.wer = errores_total / result.samples if result.samples else 1.0
+    except Exception as exc:  # noqa: BLE001 - one broken combination must not stop the sweep
+        result.error = f"{type(exc).__name__}: {exc}"
     finally:
-        # Soltar la GPU antes de la siguiente combinación
+        # Release the GPU before the next combination
         del transcriptor
         gc.collect()
 
-    return resultado
+    return result
 
 
 def run_all(
@@ -153,27 +153,27 @@ def run_all(
     on_combo: Callable[[Combo, ComboResult], None] | None = None,
     on_progress: Callable[[int, int], None] | None = None,
 ) -> list[ComboResult]:
-    """Recorre todas las combinaciones, de una en una."""
-    resultados = []
+    """Walk through every combination, one at a time."""
+    results = []
     for combo in combos:
-        resultado = run_combo(
+        result = run_combo(
             combo,
             samples,
             language=language,
             initial_prompt=initial_prompt,
             on_progress=on_progress,
         )
-        resultados.append(resultado)
+        results.append(result)
         if on_combo is not None:
-            on_combo(combo, resultado)
-    return resultados
+            on_combo(combo, result)
+    return results
 
 
 def save(results: list[ComboResult], path: str | Path) -> Path:
-    """Guarda los resultados en JSON, con fecha."""
-    destino = Path(path)
-    destino.parent.mkdir(parents=True, exist_ok=True)
-    destino.write_text(
+    """Store the results as JSON, with a timestamp."""
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(
         json.dumps(
             {
                 "fecha": datetime.now(UTC).isoformat(timespec="seconds"),
@@ -184,42 +184,42 @@ def save(results: list[ComboResult], path: str | Path) -> Path:
         ),
         encoding="utf-8",
     )
-    return destino
+    return target
 
 
 def load(path: str | Path) -> list[ComboResult]:
-    """Lee resultados guardados."""
-    crudo = json.loads(Path(path).read_text(encoding="utf-8"))
-    return [ComboResult(**r) for r in crudo.get("resultados", [])]
+    """Read back saved results."""
+    raw = json.loads(Path(path).read_text(encoding="utf-8"))
+    return [ComboResult(**r) for r in raw.get("resultados", [])]
 
 
 def pick_winner(
     results: list[ComboResult], max_wer: float = 0.10
 ) -> tuple[ComboResult | None, str]:
-    """Aplica la regla: descartar por encima del techo de error, y de los que
-    queden, el más rápido.
+    """Apply the rule: drop anything above the error ceiling and, among the rest,
+    take the fastest one.
 
     Returns:
-        El ganador y una explicación. Si nadie baja del techo, ganador None: es
-        mejor decirlo que elegir el menos malo.
+        The winner and an explanation. If nobody stays under the ceiling the
+        winner is None: better to say so than to crown the least bad one.
     """
-    validos = [r for r in results if r.error is None and r.samples > 0]
-    if not validos:
+    valid = [r for r in results if r.error is None and r.samples > 0]
+    if not valid:
         return None, "Ninguna combinación llegó a ejecutarse."
 
-    aptos = [r for r in validos if r.wer <= max_wer]
-    if not aptos:
-        mejor = min(validos, key=lambda r: r.wer)
+    eligible = [r for r in valid if r.wer <= max_wer]
+    if not eligible:
+        mejor = min(valid, key=lambda r: r.wer)
         return None, (
             f"Ninguna bajó del {max_wer:.0%} de WER. La más fiel fue "
             f"{mejor.label} con {mejor.wer:.1%}."
         )
 
-    ganador = min(aptos, key=lambda r: r.s_per_audio_s)
-    descartados = len(validos) - len(aptos)
-    return ganador, (
-        f"{ganador.label}: {ganador.wer:.1%} de WER y {ganador.speed_ratio:.1f}× "
-        f"tiempo real. Es la más rápida de las {len(aptos)} que bajan del "
+    winner = min(eligible, key=lambda r: r.s_per_audio_s)
+    descartados = len(valid) - len(eligible)
+    return winner, (
+        f"{winner.label}: {winner.wer:.1%} de WER y {winner.speed_ratio:.1f}× "
+        f"tiempo real. Es la más rápida de las {len(eligible)} que bajan del "
         f"{max_wer:.0%}; {descartados} quedaron fuera por error alto."
     )
 

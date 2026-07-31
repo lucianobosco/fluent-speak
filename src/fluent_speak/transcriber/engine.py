@@ -1,7 +1,7 @@
-"""Motor de transcripción sobre faster-whisper.
+"""Transcription engine on top of faster-whisper.
 
-Aislado detrás de un protocolo para poder cambiarlo o doblarlo en los tests sin
-tocar el resto del módulo.
+Isolated behind a protocol so it can be swapped out or stubbed in the tests
+without touching the rest of the module.
 """
 
 from __future__ import annotations
@@ -13,26 +13,26 @@ from fluent_speak.transcriber.models import Segment
 
 
 class Engine(Protocol):
-    """Lo mínimo que tiene que saber hacer un motor de transcripción."""
+    """The bare minimum a transcription engine has to know how to do."""
 
     def transcribe(self, pcm: Any, language: str | None) -> tuple[list[Segment], str | None]:
-        """Transcribe audio ya normalizado.
+        """Transcribe already normalised audio.
 
         Args:
-            pcm: float32 en [-1, 1] a 16 kHz.
-            language: Idioma forzado, o None para detectarlo.
+            pcm: float32 in [-1, 1] at 16 kHz.
+            language: Forced language, or None to detect it.
 
         Returns:
-            Los segmentos y el idioma detectado.
+            The segments and the detected language.
         """
         ...
 
 
 class FasterWhisperEngine(Engine):
-    """faster-whisper, que usa CTranslate2 y corre en CPU o GPU.
+    """faster-whisper, which uses CTranslate2 and runs on CPU or GPU.
 
-    El modelo se carga en la primera transcripción, no al construir: así el
-    objeto se puede crear en cualquier sitio sin pagar segundos ni memoria.
+    The model is loaded on the first transcription, not on construction: that
+    way the object can be created anywhere without paying seconds or memory.
     """
 
     def __init__(self, config: TranscriberConfig | None = None) -> None:
@@ -44,7 +44,7 @@ class FasterWhisperEngine(Engine):
         return self._model is not None
 
     def load(self) -> None:
-        """Carga el modelo. Útil para pagar el coste cuando uno quiere."""
+        """Load the model. Handy for paying the cost whenever you choose to."""
         if self._model is not None:
             return
         try:
@@ -67,8 +67,8 @@ class FasterWhisperEngine(Engine):
         opciones: dict[str, Any] = {
             "language": language,
             "beam_size": self._config.beam_size,
-            # Las tres defensas contra las alucinaciones sobre ruido. Whisper
-            # sobre silencio no devuelve vacío: suelta muletillas aprendidas.
+            # The three defences against hallucinations over noise. On silence
+            # Whisper does not return empty: it blurts out learned filler words.
             "vad_filter": self._config.vad_filter,
             "condition_on_previous_text": self._config.condition_on_previous_text,
             "no_speech_threshold": self._config.no_speech_threshold,
@@ -78,8 +78,8 @@ class FasterWhisperEngine(Engine):
 
         segmentos, info = self._model.transcribe(pcm, **opciones)
 
-        # `segmentos` es perezoso: consumirlo es lo que dispara la inferencia
-        resultado = [
+        # `segmentos` is lazy: consuming it is what triggers the inference
+        result = [
             Segment(
                 start=float(s.start),
                 end=float(s.end),
@@ -88,4 +88,4 @@ class FasterWhisperEngine(Engine):
             )
             for s in segmentos
         ]
-        return resultado, getattr(info, "language", None)
+        return result, getattr(info, "language", None)

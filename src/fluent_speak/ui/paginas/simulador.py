@@ -1,8 +1,8 @@
-"""Dos agentes hablando solos, en vivo.
+"""Two agents talking to each other, live.
 
-La página no carga ni un modelo: encarga la conversación por Redis y el
-simulador —que vive en otro proceso, con la GPU— la levanta y va publicando los
-turnos. Acá solo se leen.
+The page loads no model at all: it requests the conversation over Redis and the
+simulator — which lives in another process, with the GPU — picks it up and keeps
+publishing the turns. Here they are only read.
 """
 
 import base64
@@ -10,14 +10,14 @@ import base64
 import pandas as pd
 import streamlit as st
 
-from fluent_speak.simulator import PERFILES
-from fluent_speak.ui.comun import canal, diff_palabras
+from fluent_speak.simulator import PROFILES
+from fluent_speak.ui.comun import channel, word_diff
 
-A_MEDIDA = "Escribir el mío"
+CUSTOM_PROFILE = "Escribir el mío"
 
-# Los perfiles por defecto llevan un **objetivo en conflicto**, no solo un
-# carácter. Dos temperamentos distintos convergen igual en un rato; dos
-# objetivos incompatibles es lo que sostiene una charla larga.
+# The default profiles carry a **conflicting goal**, not just a character. Two
+# different temperaments converge anyway after a while; two incompatible goals
+# are what keep a long conversation going.
 PERSONA_A = (
     "Te llamás Ana. Querés que nada salga a producción sin estar probado, y "
     "cada vez que alguien propone ir rápido pedís una garantía concreta. "
@@ -30,32 +30,113 @@ PERSONA_B = (
 )
 
 
-def _perfil(nombre: str, columna, por_defecto: str, escrito: str) -> str:
-    """Un perfil de la lista, o el que escribas vos."""
-    elegido = columna.selectbox(
-        f"Perfil de {nombre}",
-        [*PERFILES, A_MEDIDA],
-        index=list(PERFILES).index(por_defecto),
-        key=f"perfil-{nombre}",
+def _profile_picker(name: str, column, default_: str, written: str) -> str:
+    """One profile from the list, or the one you write yourself."""
+    chosen = column.selectbox(
+        f"Perfil de {name}",
+        [*PROFILES, CUSTOM_PROFILE],
+        index=list(PROFILES).index(default_),
+        key=f"perfil-{name}",
     )
-    if elegido == A_MEDIDA:
-        return columna.text_area(f"Cómo es {nombre}", escrito, height=150)
-    columna.caption(PERFILES[elegido])
-    return f"Te llamás {nombre}. {PERFILES[elegido]}"
+    if chosen == CUSTOM_PROFILE:
+        return column.text_area(f"Cómo es {name}", written, height=150)
+    column.caption(PROFILES[chosen])
+    return f"Te llamás {name}. {PROFILES[chosen]}"
 
 
-def _marca(estado: str | None) -> str:
-    return {"corriendo": "⏺", "encargada": "⏳"}.get(estado or "", "✓")
+# The listing shows the numbers `finish()` stored when the conversation closed.
+# One still going has none of them, hence the dash instead of a misleading zero.
+def _secs(value) -> str:
+    return f"{value:.1f}s" if value else "—"
 
 
-st.title("Simulador · dos agentes hablando solos")
-st.caption(
-    "Vos tirás la primera frase, como si fueras uno más. De ahí en adelante hablan entre "
-    "ellos, y cada uno le contesta a **lo que entendió**, que no siempre es lo que el "
-    "otro dijo."
+def _pct(value, digits: int = 1) -> str:
+    return f"{value:.{digits}%}" if value is not None else "—"
+
+
+def _drift(values) -> str:
+    """Whether the second half is understood worse than the first."""
+    if not values or len(values) < 4:
+        return "—"
+    half = len(values) // 2
+    first = sum(values[:half]) / half
+    second = sum(values[half:]) / (len(values) - half)
+    return "📈 sube" if second > first * 1.5 else "estable"
+
+
+# No page title and no explanatory blurb on purpose: the two panels below —Chat
+# and Conversaciones— already say what this is, and the header was eating the top
+# of the screen on every load. It crept back in during the translation; it stays out.
+
+# Blue to start, red to stop. Streamlit only ships one accent colour (`primary`),
+# so the two buttons are painted by their `key`, which it turns into a
+# `st-key-<key>` class on the wrapper.
+st.markdown(
+    """
+    <style>
+      .st-key-arrancar button, .st-key-parar button { border: none; color: #fff; }
+      .st-key-arrancar button { background: #1f6feb; }
+      .st-key-arrancar button:hover { background: #1a5fd0; color: #fff; }
+      .st-key-parar button { background: #d43f3f; }
+      .st-key-parar button:hover { background: #b93333; color: #fff; }
+      .st-key-parar button:disabled { background: #6b4040; color: #ffffff88; }
+
+      /* Starting one and looking at the old ones are two different jobs, so
+         they are two panels: lifted off the page background and with real air
+         between them, not two boxes stuck together. */
+      /* Barely off the page: the border does most of the work. The theme tone
+         (#262730, the sidebar's) turned them into two slabs and the fields
+         inside them disappeared. */
+      .st-key-panel-nueva, .st-key-panel-lista, .st-key-panel-chat {
+        background: #181b22;
+        border-color: #ffffff1f;
+        border-radius: .6rem;
+        /* Streamlit's bordered container brings almost none, and the content
+           ended up glued to the edges. */
+        padding: 1.25rem 1.25rem 1rem;
+      }
+      /* Header and footer marked off by a hairline, so each panel reads as a
+         titled block with its action at the bottom. */
+      .st-key-panel-nueva h5, .st-key-panel-lista h5, .st-key-panel-chat h5 {
+        border-bottom: 1px solid #ffffff1f;
+        padding-bottom: .6rem;
+        margin-bottom: 1rem;
+      }
+      /* Streamlit hangs an anchor link off every heading. On a panel title it is
+         noise: there is nothing to link to. */
+      .st-key-panel-nueva h5 a, .st-key-panel-lista h5 a,
+      .st-key-panel-chat h5 a { display: none; }
+      .st-key-pie-nueva {
+        border-top: 1px solid #ffffff1f;
+        padding-top: 1rem;
+        margin-top: 1rem;
+      }
+      /* The table's header row is its footer's counterpart: a rule under the
+         column names is what makes the rows below read as rows. */
+      .st-key-cab-lista { border-bottom: 1px solid #ffffff1f; padding-bottom: .2rem; }
+
+      /* The gap belongs to the panel above: it is the one pushing the list away,
+         not the list pulling back from it. */
+      .st-key-panel-nueva { margin-bottom: 2rem; }
+
+      /* The prompt is the row's name, so it starts on the left; Streamlit
+         centres button text, which made the column look like a stack of buttons
+         rather than a table. Every other column is a number, and numbers read
+         better centred under their heading. */
+      [class*="st-key-go-"] button { justify-content: flex-start; text-align: left; }
+      /* The button wraps its label in two more flex boxes of its own, both
+         centring; aligning only the button leaves the text in the middle. */
+      [class*="st-key-go-"] button > div,
+      [class*="st-key-go-"] button > div > span { justify-content: flex-start; }
+      .st-key-panel-lista [data-testid="stCaptionContainer"] { text-align: center; }
+      .st-key-panel-lista [data-testid="stColumn"]:first-child
+        [data-testid="stCaptionContainer"] { text-align: left; }
+    </style>
+    """,
+    unsafe_allow_html=True,
 )
 
-c = canal()
+c = channel()
 if not c.available:
     st.error(
         "Falta el canal. El simulador publica los turnos en Redis y esta página los lee. "
@@ -65,109 +146,148 @@ if not c.available:
     st.stop()
 
 
-# ── Qué conversación estoy mirando ──────────────────────────────────
+# ── Which conversation am I looking at ──────────────────────────────
 
-c.sweep()  # por si quedó alguna a medio borrar de una sesión anterior
-# Y cerrar las que quedaron en "corriendo" sin nadie corriéndolas: si no, el
-# canal cree que está ocupado y no deja arrancar ninguna más
-if rescatadas := c.rescatar_colgadas():
+c.sweep()  # in case one was left half-deleted by a previous session
+# And close the ones left as "running" with nobody running them: otherwise the
+# channel thinks it is busy and refuses to start any new one
+if rescued := c.rescue_stale():
     st.warning(
-        f"Cerré {len(rescatadas)} conversación(es) que habían quedado a medias porque "
+        f"Cerré {len(rescued)} conversación(es) que habían quedado a medias porque "
         "el simulador se reinició. Ya podés arrancar otra.",
         icon="🧹",
     )
-guardadas = c.conversations()
-elegida = st.session_state.get("conversacion")
-if elegida not in {x["id"] for x in guardadas}:
-    elegida = c.current() or (guardadas[0]["id"] if guardadas else None)
-    st.session_state["conversacion"] = elegida
+saved = c.conversations()
+chosen = st.session_state.get("conv")
+if chosen not in {x["id"] for x in saved}:
+    chosen = c.current() or (saved[0]["id"] if saved else None)
+    st.session_state["conv"] = chosen
 
 
-def _olvidar_lo_mirado() -> None:
-    for clave in ("turnos_vistos", "audios", "_mirando", "_pista", "_pista_desde"):
+def _forget_viewed() -> None:
+    for clave in ("turnos_vistos", "audios", "_mirando", "_pista", "_pista_desde", "_last_state"):
         st.session_state.pop(clave, None)
 
 
-# El chat a la izquierda y las conversaciones a la derecha, como dos paneles
-# fijos. El de la derecha es angosto: es un índice, no contenido.
-corriendo_algo = c.busy()
-# La derecha se ensancha porque ahora no es solo un índice: lleva el formulario
-# entero y los perfiles, que hay que poder leer.
-CHAT, LISTA = st.columns([2, 1.25], gap="medium")
+# Conversations and the launch form on the left, the thread on the right: what
+# you do comes first, what they say takes the space. The left column is the
+# narrower of the two, but not by much — it holds the whole form and the
+# profiles, and those have to be readable.
+busy_now = c.busy()
+LISTA, CHAT = st.columns([1.25, 2], gap="medium")
 
-# Las dos columnas abren igual —línea y título— para que se lean como dos
-# paneles a la par y no como contenido suelto contra un índice
-with CHAT:
-    st.divider()
-    st.subheader("Chat")
+# The thread is a panel too, in the same key as the two on the left, so the page
+# reads as three blocks and not as a framed column beside a bare one. Its body is
+# filled further down, by the fragment that repaints itself.
+PANEL_CHAT = CHAT.container(border=True, key="panel-chat")
+PANEL_CHAT.markdown("##### Chat")
+CUERPO_CHAT = PANEL_CHAT.container()
 
-with LISTA:
-    st.divider()
-    st.subheader("Conversaciones")
-    if st.button("Nueva conversación", width="stretch", type="secondary", disabled=corriendo_algo):
-        st.session_state["conversacion"] = None
-        _olvidar_lo_mirado()
-        st.rerun()
-    if not guardadas:
+# No heading over the column: each panel carries its own, so the two of them read
+# as two separate things and not as one section split in half.
+#
+# The launch panel goes above the list, but its code lives further down —it needs
+# `running` and `queued`, which are worked out later. Reserving the slot with a
+# container is what lets it be drawn up here without moving the block and
+# reshuffling what depends on what.
+PANEL = LISTA.container()
+LISTADO = LISTA.container()
+
+with LISTADO, st.container(border=True, key="panel-lista"):
+    st.markdown("##### Listado de conversaciones")
+    # No "Nueva conversación" button: the panel above is always there, so
+    # starting one *is* the new conversation. Iniciar clears the opening and the
+    # turns already on screen, which is all that button ever did.
+    #
+    # A table: the prompt it started from and what came out of it. The numbers
+    # are the ones `finish()` left in the state when the conversation closed, so
+    # one still running shows dashes until it does. The prompt is the clickable
+    # part — one row, one conversation.
+    if not saved:
         st.caption("Ninguna todavía.")
     else:
-        for conversacion in guardadas:
-            ident = conversacion["id"]
-            actual = ident == elegida
-            fila, papelera = st.columns([5, 1])
-            etiqueta = (
-                f"{_marca(conversacion.get('estado'))} "
-                f"{(conversacion.get('apertura') or 'sin apertura')[:42]}"
-            )
-            if fila.button(
-                etiqueta,
-                key=f"ir-{ident}",
+        COLS = [6, 1.4, 1.6, 1.2, 1.4, 1.4, 1.4, 1]
+        head = st.container(key="cab-lista")
+        for col, name in zip(
+            head.columns(COLS, vertical_alignment="bottom"),
+            ("Prompt", "Iter.", "Típico", "Peor", "Se pierde", "Se repiten", "Deriva", ""),
+            strict=True,
+        ):
+            col.caption(name)
+
+        for conv in saved:
+            ident = conv["id"]
+            cells = st.columns(COLS, vertical_alignment="center")
+            what, many, typ, worst, lost, again, drift_col, bin_col = cells
+
+            label = (conv.get("opening") or "sin apertura").strip().replace("\n", " ")[:34]
+            if what.button(
+                f"**{label}**" if ident == chosen else label,
+                key=f"go-{ident}",
                 width="stretch",
-                type="primary" if actual else "secondary",
-                help=f"{conversacion.get('turnos_dados', 0)} turnos · {ident}",
+                type="tertiary",
+                help=ident,
             ):
-                st.session_state["conversacion"] = ident
-                _olvidar_lo_mirado()
+                st.session_state["conv"] = ident
+                _forget_viewed()
                 st.rerun()
-            if papelera.button("🗑", key=f"borrar-{ident}", help="Borrar esta"):
+
+            many.caption(str(conv.get("turnos_dados", 0)))
+            typ.caption(_secs(conv.get("median_turn_s")))
+            worst.caption(_secs(conv.get("worst_turn_s")))
+            lost.caption(_pct(conv.get("mean_wer")))
+            again.caption(_pct(conv.get("repetition"), 0))
+            drift_col.caption(_drift(conv.get("drift")))
+
+            if bin_col.button("🗑", key=f"borrar-{ident}", help="Eliminar esta"):
                 c.delete(ident)
-                st.session_state.pop("conversacion", None)
-                _olvidar_lo_mirado()
+                st.session_state.pop("conv", None)
+                _forget_viewed()
                 st.rerun()
 
-        st.divider()
-        if st.button("Borrar todas", width="stretch"):
-            c.delete_all()
-            st.session_state.pop("conversacion", None)
-            _olvidar_lo_mirado()
-            st.rerun()
+# ── Requesting a conversation ───────────────────────────────────────
 
-# ── Encargar una conversación ───────────────────────────────────────
+running = c.running(chosen)
+queued = c.state(chosen).get("state") == "queued"
 
-corriendo = c.running(elegida)
-encargada = c.state(elegida).get("estado") == "encargada"
+stopping = c.state(chosen).get("state") == "stopping"
 
-with LISTA, st.form("encargo", border=True):
-    apertura = st.text_area(
+# A plain bordered container and not `st.form`. The form only bought submitting
+# with Enter, and it cost the layout: every widget inside one is frozen until
+# submit, so "Escuchar seguido" —which has to take effect while they talk— could
+# not sit next to Turnos, and the fields ended up scattered above and below the
+# box. Out of the form they all commit on their own and the block reads in the
+# order you fill it: what you say, how long for, and then arrancar or parar.
+with PANEL, st.container(border=True, key="panel-nueva"):
+    st.markdown("##### Nueva conversación")
+    opening = st.text_area(
         "Decile algo para empezar",
         height=120,
         placeholder="se me cayó el deploy y no sé por dónde mirar",
-        disabled=corriendo or encargada,
+        disabled=running or queued,
+        key="apertura",
     )
-    cuantos, boton = st.columns([1, 1.4], vertical_alignment="bottom")
-    turnos = cuantos.number_input(
-        "Turnos",
+    how_many, listen = st.columns(2, vertical_alignment="bottom")
+    turns = how_many.number_input(
+        "Iteraciones",
         0,
         2000,
         20,
         step=2,
-        disabled=corriendo or encargada,
-        help="Cuántos turnos en total, contando a los dos. **Cero es sin límite**: "
-        "siguen hasta que les des a Parar. A unos cuatro segundos por turno, cien "
-        "turnos son casi siete minutos.",
+        disabled=running or queued,
+        help="Cuántas intervenciones en total, contando a los dos. **Cero es sin "
+        "límite**: siguen hasta que les des a Parar. A unos cuatro segundos cada una, "
+        "cien son casi siete minutos.",
     )
-    arrancar = boton.form_submit_button(
-        "Arrancar", type="primary", disabled=corriendo or encargada, width="stretch"
+    continuous = (
+        listen.selectbox(
+            "Reproducir automáticamente",
+            ("Sí", "No"),
+            index=0,
+            help="Reproduce lo que dicen uno detrás de otro, sin que tengas que darle "
+            "al play. Lo que vaya llegando se encola solo.",
+        )
+        == "Sí"
     )
 
     with st.expander("Quiénes son, y con qué voz", expanded=False):
@@ -188,14 +308,14 @@ with LISTA, st.form("encargo", border=True):
             "felicitándose.",
             icon="💡",
         )
-        # Uno debajo del otro: en una columna angosta, dos en paralelo no se leen
-        persona_a = _perfil("Ana", st, "El que inventa ejemplos", PERSONA_A)
+        # One below the other: in a narrow column, two side by side are unreadable
+        persona_a = _profile_picker("Ana", st, "El que inventa ejemplos", PERSONA_A)
         voz_a = st.text_input("Voz de Ana", "es-AR-ElenaNeural")
         st.divider()
-        persona_b = _perfil("Beto", st, "El que quiere cerrar", PERSONA_B)
+        persona_b = _profile_picker("Beto", st, "El que quiere cerrar", PERSONA_B)
         voz_b = st.text_input("Voz de Beto", "es-AR-TomasNeural")
         st.divider()
-        empujon = st.number_input(
+        nudge = st.number_input(
             "Empujón cada N turnos",
             0,
             30,
@@ -210,84 +330,128 @@ with LISTA, st.form("encargo", border=True):
             help="Si un turno contiene esta frase, la conversación termina ahí. Es lo "
             "que deja pararlas por acuerdo y no por número de turnos. Vacío la apaga.",
         )
-        modelo = st.text_input(
+        model = st.text_input(
             "Modelo para los dos", "", placeholder="por defecto, el de config/brain.toml"
         )
 
-if arrancar:
-    if not apertura.strip():
-        LISTA.warning("Escribile algo para arrancar.")
+    # One button, not two. While something is running the only thing you can do
+    # is stop it, so the same button turns into the red one instead of sitting
+    # there greyed out beside a Detener that was greyed out most of the time.
+    # The colours come from the CSS above, keyed by the button's `key`: Streamlit
+    # only offers its own primary colour, and here they have to differ.
+    pie_nueva = st.container(key="pie-nueva")
+    if busy_now:
+        start_clicked = False
+        stop_clicked = pie_nueva.button(
+            "Deteniendo…" if stopping else "Detener conversación",
+            key="parar",
+            width="stretch",
+            disabled=stopping,
+        )
+    else:
+        stop_clicked = False
+        start_clicked = pie_nueva.button("Iniciar conversación", key="arrancar", width="stretch")
+
+if start_clicked:
+    if not opening.strip():
+        LISTA.warning("Escribile algo para empezar.")
     elif not c.request(
         {
-            "apertura": apertura,
-            "turnos": turnos,
-            "modelo": modelo,
+            "opening": opening,
+            "turns": turns,
+            "model": model,
             "voz_a": voz_a,
             "voz_b": voz_b,
             "persona_a": persona_a,
             "persona_b": persona_b,
-            "empujon": empujon,
+            "nudge": nudge,
             "frase_final": frase_final,
         }
     ):
         LISTA.warning("Ya hay una en marcha. Esperá a que termine o pará esa.")
     else:
-        _olvidar_lo_mirado()
+        # Start from scratch: forget the turns of the previous one, empty the
+        # opening box and jump to the one just queued. Without that jump the
+        # selection stayed on the previous conversation —still in the list— and
+        # starting one looked like it had done nothing.
+        _forget_viewed()
+        st.session_state.pop("apertura", None)
+        st.session_state["conv"] = c.current()
         st.rerun()
 
-seguido_col, parar_col = CHAT.columns([2, 1], vertical_alignment="center")
-seguido = seguido_col.toggle(
-    "Escuchar seguido",
-    value=True,
-    help="Reproduce los turnos uno detrás de otro, sin que tengas que darle al play. "
-    "Los que vayan llegando se encolan solos.",
-)
-if parar_col.button("⏹ Parar", key="parar", width="stretch", disabled=not corriendo_algo):
-    c.ask_stop()
-    if not c.vivo():
-        # Nadie la está corriendo: pararla es cerrarla, no esperar a que se entere
-        c.finish({"error": "parada a mano"}, elegida)
+if stop_clicked:
+    c.ask_stop(chosen)
+    if not c.alive():
+        # Nobody is running it: stopping it means closing it, not waiting for it
+        # to find out
+        c.finish({"error": "parada a mano"}, chosen)
     st.rerun()
 
 
-# ── El hilo ─────────────────────────────────────────────────────────
+def _resync_if_state_changed() -> None:
+    """Force a full rerun on every change of state, not only when it ends.
+
+    The fragment repaints the thread by itself, but the controls, the mark in
+    the list and the form are drawn by the main script, which only runs again
+    on a full rerun. Without this the thread said "En marcha" while the list
+    still showed ⏳ and Arrancar stayed enabled — which is exactly what made
+    starting and stopping feel broken.
+    """
+    now = c.state(chosen).get("state") or "—"
+    if st.session_state.get("_last_state") != now:
+        # Stored before asking for the rerun: otherwise the next pass sees the
+        # same difference again and the page reruns in a loop
+        st.session_state["_last_state"] = now
+        st.rerun(scope="app")
 
 
-def _pintar() -> None:
+# ── The thread ──────────────────────────────────────────────────────
+
+
+def _paint() -> None:
+    # The controls above (Arrancar / Parar / Nueva) are drawn by the main script,
+    # which only runs on a full rerun. This fragment refreshes on its own, so
+    # when a conversation ends the thread shows it within a second while the form
+    # stays disabled until the user happens to click something. Asking for an
+    # app-scoped rerun the moment the active state flips is what keeps the two in
+    # sync — it is the whole reason start/stop/restart felt broken.
+    _resync_if_state_changed()
+
     from fluent_speak.simulator import Turn, summarize
 
-    estado = c.state(elegida)
-    vistos: list = st.session_state.setdefault("turnos_vistos", [])
+    state = c.state(chosen)
+    seen: list = st.session_state.setdefault("turnos_vistos", [])
     audios: dict = st.session_state.setdefault("audios", {})
 
-    # Cambiar de conversación en el selector no puede mezclar los turnos de una
-    # con los de otra
-    if st.session_state.get("_mirando") != elegida:
-        st.session_state["_mirando"] = elegida
-        vistos.clear()
+    # Switching conversation in the selector must not mix the turns of one with
+    # those of another
+    if st.session_state.get("_mirando") != chosen:
+        st.session_state["_mirando"] = chosen
+        seen.clear()
         audios.clear()
 
-    # Si la lista encogió, arrancó una conversación nueva
-    if c.count(elegida) < len(vistos):
-        vistos.clear()
+    # If the list shrank, a new conversation was started
+    if c.count(chosen) < len(seen):
+        seen.clear()
         audios.clear()
 
-    # Solo lo nuevo: traer los veinte turnos con su audio en cada refresco eran
-    # megas por sondeo, y con las voces que devuelven WAV se caía
-    for crudo in c.turns(desde=len(vistos), ident=elegida):
-        turno = Turn(**crudo)
-        if turno.audio_b64:
-            audios[turno.numero] = (base64.b64decode(turno.audio_b64), turno.audio_format)
-        turno.audio_b64 = ""
-        vistos.append(turno)
+    # Only what is new: pulling all twenty turns with their audio on every
+    # refresh meant megabytes per poll, and it fell over with the voices that
+    # return WAV
+    for raw in c.turns(desde=len(seen), ident=chosen):
+        turn = Turn(**raw)
+        if turn.audio_b64:
+            audios[turn.number] = (base64.b64decode(turn.audio_b64), turn.audio_format)
+        turn.audio_b64 = ""
+        seen.append(turn)
 
-    # El audio en memoria también se acota: en una charla sin límite guardar
-    # todos los bytes de la sesión no acaba bien
+    # The audio kept in memory is bounded too: in an unlimited conversation,
+    # keeping every byte of the session does not end well
     if len(audios) > 60:
-        for numero in sorted(audios)[:-60]:
-            audios.pop(numero, None)
+        for number in sorted(audios)[:-60]:
+            audios.pop(number, None)
 
-    if estado.get("estado") == "encargada":
+    if state.get("state") == "queued":
         st.info("Encargada. Esperando a que el simulador la levante…", icon="⏳")
         if not c.pending():
             st.caption("Ya la tomó alguien.")
@@ -297,151 +461,169 @@ def _pintar() -> None:
             )
         return
 
-    if not vistos:
+    if not seen:
         st.info("Todavía no hablaron. Tirales una frase y mirá qué hacen.")
         return
 
-    resumen = summarize(vistos)
+    summary = summarize(seen)
 
-    # Estado y métricas en un solo renglón de texto chico. Cuatro tarjetas
-    # `st.metric` se comían media pantalla para decir cuatro números, y lo que
-    # tiene que mandar acá es el chat.
-    tope = estado.get("turnos") or 0
-    if estado.get("estado") == "corriendo":
-        de_cuantos = f" de {tope}" if tope else " · sin límite"
-        marca = f"⏺ **En marcha** · turno {len(vistos)}{de_cuantos}"
+    # Status and metrics on a single line of small text. Four `st.metric` cards
+    # ate half the screen to say four numbers, and what has to dominate here is
+    # the chat.
+    cap = state.get("turns") or 0
+    if state.get("state") == "stopping":
+        mark = f"⏹ <b>Parando</b> · termina el turno {len(seen)} y cierra"
+    elif state.get("state") == "running":
+        of_how_many = f" de {cap}" if cap else " · sin límite"
+        mark = f"⏺ <b>En marcha</b> · turno {len(seen)}{of_how_many}"
     else:
-        marca = f"✓ **Terminada** · {len(vistos)} turnos"
+        mark = f"✓ <b>Terminada</b> · {len(seen)} turnos"
 
-    if resumen.turns:
-        deriva = "📈 va empeorando" if resumen.acumula_error else "estable"
+    if summary.turns:
+        drift_label = "📈 va empeorando" if summary.drifting else "estable"
         st.markdown(
-            f"<div style='font-size:0.82rem;opacity:.75;margin:-.4rem 0 .4rem'>{marca}"
-            f" &nbsp;·&nbsp; turno típico <b>{resumen.median_turn_s:.1f}s</b>"
-            f" &nbsp;·&nbsp; peor <b>{resumen.worst_turn_s:.1f}s</b>"
-            f" &nbsp;·&nbsp; se pierde al oír <b>{resumen.mean_wer:.1%}</b>"
-            f" &nbsp;·&nbsp; se repiten <b>{resumen.repeticion:.0%}</b>"
-            f" &nbsp;·&nbsp; {deriva}</div>",
+            f"<div style='font-size:0.82rem;opacity:.75;margin:-.4rem 0 .4rem'>{mark}"
+            f" &nbsp;·&nbsp; turno típico <b>{summary.median_turn_s:.1f}s</b>"
+            f" &nbsp;·&nbsp; peor <b>{summary.worst_turn_s:.1f}s</b>"
+            f" &nbsp;·&nbsp; se pierde al oír <b>{summary.mean_wer:.1%}</b>"
+            f" &nbsp;·&nbsp; se repiten <b>{summary.repetition:.0%}</b>"
+            f" &nbsp;·&nbsp; {drift_label}</div>",
             unsafe_allow_html=True,
         )
-        if resumen.acumula_error:
+        if summary.drifting:
             st.caption(
                 "⚠️ La segunda mitad se entiende peor que la primera: un malentendido "
                 "temprano se está arrastrando al resto de la charla."
             )
     else:
-        st.caption(marca)
+        st.caption(mark, unsafe_allow_html=True)
 
-    if apertura_dicha := estado.get("apertura"):
-        st.chat_message("user", avatar="🧑").write(apertura_dicha)
+    if opening_text := state.get("opening"):
+        st.chat_message("user", avatar="🧑").write(opening_text)
 
-    if seguido:
-        _reproductor_encadenado(vistos, audios)
+    # The player is always there. With automatic playback it chains the turns on
+    # its own; without it, it stays on the last one and waits for you to press
+    # play — but the control does not disappear, which was confusing.
+    _chained_player(seen, audios, auto=continuous)
 
     with st.container(height=680, border=True):
-        for turno in vistos:
-            _turno(turno, audios.get(turno.numero), estado, mudo=seguido)
+        for turn in seen:
+            _turn_bubble(turn, audios.get(turn.number), state, mudo=continuous)
 
-    if resumen.turns > 2 and estado.get("estado") != "corriendo":
-        st.subheader("¿Se acumula el error?")
-        st.caption("Cada punto es un turno. Si la línea sube, la charla se va degradando.")
-        st.line_chart(pd.DataFrame({"se perdió": resumen.drift}, index=range(1, resumen.turns + 1)))
+    if summary.turns > 2 and state.get("state") != "running":
+        # Folded away: it is worth a look once, at the end, and open by default it
+        # pushed the last turns off the screen every time.
+        with st.expander("¿Se acumula el error?", expanded=False):
+            st.caption("Cada punto es un turno. Si la línea sube, la charla se va degradando.")
+            st.line_chart(
+                pd.DataFrame({"se perdió": summary.drift}, index=range(1, summary.turns + 1))
+            )
 
 
-def _reproductor_encadenado(vistos: list, audios: dict) -> None:
-    """Encadena los turnos con un solo reproductor, sin iframe.
+def _chained_player(seen: list, audios: dict, auto: bool = True) -> None:
+    """Chain the turns through a single player, without an iframe.
 
-    Esto NO puede vivir en un componente HTML propio, que es donde estaba antes:
-    los componentes se dibujan dentro de un iframe, y el navegador solo deja
-    sonar sin permiso explícito en el documento donde hubo un clic. El clic en
-    "Arrancar" ocurre en la página, no dentro del iframe, así que ahí adentro el
-    audio quedaba mudo para siempre.
+    This can NOT live in a custom HTML component, which is where it used to be:
+    components are drawn inside an iframe, and the browser only lets audio play
+    without explicit permission in the document where a click happened. The click
+    on "Arrancar" happens on the page, not inside the iframe, so in there the
+    audio stayed mute forever.
 
-    Con `st.audio` el reproductor es del documento principal, hereda ese permiso
-    y suena. El encadenado lo lleva Python: sabe cuánto dura cada turno, así que
-    sabe cuándo toca el siguiente.
+    With `st.audio` the player belongs to the main document, inherits that
+    permission and plays. The chaining is done in Python: it knows how long each
+    turn lasts, so it knows when the next one is due.
     """
     import time
 
-    pistas = [t for t in vistos if t.numero in audios]
-    if not pistas:
+    tracks = [t for t in seen if t.number in audios]
+    if not tracks:
         return
 
-    indice = st.session_state.get("_pista", 0)
+    if not auto:
+        # No chaining: it sits on the last turn and waits to be pressed
+        last = tracks[-1]
+        blob, audio_format = audios[last.number]
+        st.caption(f"⏸ último turno {last.number} · {last.actor}")
+        st.audio(blob, format=f"audio/{audio_format}")
+        return
+
+    index = st.session_state.get("_pista", 0)
     desde = st.session_state.get("_pista_desde")
     if desde is None:
         st.session_state["_pista_desde"] = desde = time.monotonic()
 
-    # ¿Terminó el que sonaba? Entonces va el siguiente
-    while indice < len(pistas) - 1:
-        dura = pistas[indice].audio_s or 4.0
-        if time.monotonic() - desde < dura:
+    # Did the one playing finish? Then the next one goes
+    while index < len(tracks) - 1:
+        duration = tracks[index].audio_s or 4.0
+        if time.monotonic() - desde < duration:
             break
-        indice += 1
+        index += 1
         desde = time.monotonic()
-    st.session_state["_pista"] = indice
+    st.session_state["_pista"] = index
     st.session_state["_pista_desde"] = desde
 
-    actual = pistas[indice]
-    datos, formato = audios[actual.numero]
-    faltan = len(pistas) - indice - 1
+    current = tracks[index]
+    blob, audio_format = audios[current.number]
+    remaining = len(tracks) - index - 1
     st.caption(
-        f"▶ sonando el turno {actual.numero} · {actual.actor}"
-        + (f"  ·  {faltan} en cola" if faltan else "  ·  al día")
+        f"▶ sonando el turno {current.number} · {current.actor}"
+        + (f"  ·  {remaining} en cola" if remaining else "  ·  al día")
     )
-    # Los mismos bytes en el mismo sitio: Streamlit reusa el elemento y el audio
-    # sigue sonando entre refrescos. Solo se rehace al cambiar de turno.
-    st.audio(datos, format=f"audio/{formato}", autoplay=True)
+    # The same bytes in the same place: Streamlit reuses the element and the
+    # audio keeps playing across refreshes. It is only rebuilt when the turn
+    # changes.
+    st.audio(blob, format=f"audio/{audio_format}", autoplay=True)
 
 
-def _turno(turno, audio, estado, mudo: bool = False) -> None:
-    es_primero = turno.actor == estado.get("a", "Ana")
-    with st.chat_message("assistant", avatar="🅰️" if es_primero else "🅱️"):
+def _turn_bubble(turn, audio, state, mudo: bool = False) -> None:
+    is_first = turn.actor == state.get("a", "Ana")
+    with st.chat_message("assistant", avatar="🅰️" if is_first else "🅱️"):
         cabecera, tiempo = st.columns([4, 1])
-        cabecera.markdown(f"**{turno.actor}** · turno {turno.numero}")
-        tiempo.caption(f"{turno.total_s:.1f}s")
+        cabecera.markdown(f"**{turn.actor}** · turno {turn.number}")
+        tiempo.caption(f"{turn.total_s:.1f}s")
 
-        if not turno.dicho.strip():
+        if not turn.said.strip():
             st.warning("No contestó nada. La conversación se corta acá.")
             return
 
-        st.write(turno.dicho)
-        # Con "escuchar seguido" el audio lo maneja el reproductor de arriba;
-        # veinte reproductores redibujándose cada dos segundos no aportan nada
+        st.write(turn.said)
+        # With "escuchar seguido" the audio is handled by the player above;
+        # twenty players redrawing themselves every two seconds add nothing
         if audio and not mudo:
             st.audio(audio[0], format=f"audio/{audio[1]}")
 
-        otro = "Beto" if es_primero else "Ana"
-        if turno.wer > 0:
-            st.caption(f"{otro} oyó: {diff_palabras(turno.dicho, turno.entendido)}")
-            st.caption(f"se perdió el {turno.wer:.1%}")
+        other = "Beto" if is_first else "Ana"
+        if turn.wer > 0:
+            st.caption(f"{other} oyó: {word_diff(turn.said, turn.understood)}")
+            st.caption(f"se perdió el {turn.wer:.1%}")
         else:
-            st.caption(f"{otro} lo oyó entero, sin perder nada.")
+            st.caption(f"{other} lo oyó entero, sin perder nada.")
 
         with st.expander("Cuánto tardó cada parte"):
             st.bar_chart(
                 pd.DataFrame(
                     {
-                        "segundos": [turno.pensar_s, turno.hablar_s, turno.escuchar_s],
+                        "segundos": [turn.think_s, turn.speak_s, turn.listen_s],
                     },
                     index=["pensar", "hablar", "escuchar"],
                 ),
                 horizontal=True,
             )
-            st.caption(f"Le llegó: _{turno.escuchado}_")
+            st.caption(f"Le llegó: _{turn.heard}_")
 
 
-# El auto-refresco se apaga solo cuando no hay nada que esperar: dejarlo
-# golpeando Redis cada dos segundos para siempre no tiene sentido.
-# Con "escuchar seguido" hay que seguir refrescando aunque la conversación
-# haya terminado: el refresco es lo que hace avanzar la cola al turno siguiente.
-_activo = corriendo or encargada
-_en_cola = seguido and st.session_state.get("_pista", 0) + 1 < c.count(elegida)
+# The auto-refresh turns itself off when there is nothing left to wait for:
+# hammering Redis every two seconds forever makes no sense.
+# With "escuchar seguido" it has to keep refreshing even after the conversation
+# has ended: the refresh is what advances the queue to the next turn.
+was_active = running or queued
+_activo = was_active
+_en_cola = continuous and st.session_state.get("_pista", 0) + 1 < c.count(chosen)
 _cada = 1 if (_activo or _en_cola) else None
-with CHAT:
-    st.fragment(run_every=_cada)(_pintar)()
+with CUERPO_CHAT:
+    st.fragment(run_every=_cada)(_paint)()
 
-if _activo and not c.running(elegida) and not c.pending():
-    # Un fragmento no puede reevaluar su propio decorador: hace falta una
-    # ejecución completa del script para que run_every pase a None
+if _activo and not c.running(chosen) and not c.pending():
+    # A fragment cannot re-evaluate its own decorator: a full run of the script
+    # is needed for run_every to become None
     st.rerun()

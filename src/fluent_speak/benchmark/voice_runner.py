@@ -1,12 +1,12 @@
-"""Benchmark de la caja 3.
+"""Benchmark for box 3.
 
-La calidad de una voz no se puede medir sola, pero la **inteligibilidad** sí:
-se sintetiza un texto conocido, se transcribe de vuelta con la caja 2 y se mide
-el WER contra el original. Si el transcriptor no entiende la voz, una persona
-tampoco va a entenderla bien.
+The quality of a voice cannot be measured on its own, but its **intelligibility**
+can: a known text is synthesized, transcribed back with box 2, and the WER is
+measured against the original. If the transcriber cannot understand the voice, a
+person is not going to understand it well either.
 
-Lo que esto no mide es si suena natural o robótica. Para eso se guardan las
-muestras y se escuchan.
+What this does not measure is whether it sounds natural or robotic. For that the
+samples are saved so they can be listened to.
 """
 
 from __future__ import annotations
@@ -22,11 +22,12 @@ from fluent_speak.benchmark.wer import normalize, word_error_rate
 from fluent_speak.transcriber import Transcriber, TranscriberConfig
 from fluent_speak.voice import Voice, VoiceConfig
 
-# Frases con vocabulario técnico y voseo: es lo que se va a decir de verdad
-# Mitad afirmaciones con vocabulario técnico, que es donde se rompe el WER, y
-# mitad preguntas, que el WER no juzga pero el oído sí: una voz que no levanta
-# la entonación al final suena a robot aunque se la entienda perfecto.
-FRASES = [
+# Sentences with technical vocabulary and voseo: this is what will actually be said.
+# Half of them are statements packed with technical vocabulary, which is where the
+# WER breaks down, and half are questions, which the WER does not judge but the ear
+# does: a voice that fails to raise its intonation at the end sounds robotic even
+# when every word is perfectly understandable.
+PHRASES = [
     "Explicame qué es una lista por comprensión en Python.",
     "Revisá los logs del deploy y decime si hay errores.",
     "El pull request de ayer ya está mergeado en la rama principal.",
@@ -37,10 +38,10 @@ FRASES = [
     "¿Y si en vez de tocar la caché arreglamos la consulta?",
 ]
 
-# Los términos en inglés se cuentan aparte del WER porque son los que separan a
-# unas voces de otras: una voz que lee "Python" como si fuera castellano hunde
-# justo las palabras que más importan en una conversación de programación.
-TERMINOS_INGLES = [
+# English terms are counted apart from the WER because they are what tells voices
+# apart: a voice that reads "Python" as if it were Spanish sinks exactly the words
+# that matter most in a conversation about programming.
+ENGLISH_TERMS = [
     "Python",
     "logs",
     "deploy",
@@ -56,21 +57,21 @@ TERMINOS_INGLES = [
 ]
 
 
-def _ingles_en(frase: str) -> list[str]:
-    """Qué términos en inglés contiene una frase."""
-    dicho = normalize(frase)
-    return [t for t in TERMINOS_INGLES if normalize(t) in dicho]
+def _english_in(phrase: str) -> list[str]:
+    """Which English terms the sentence contains."""
+    said = normalize(phrase)
+    return [t for t in ENGLISH_TERMS if normalize(t) in said]
 
 
-def _ingles_perdido(frase: str, entendido: str) -> list[str]:
-    """De los términos en inglés de la frase, los que no sobrevivieron."""
-    devuelto = normalize(entendido)
-    return [t for t in _ingles_en(frase) if normalize(t) not in devuelto]
+def _english_lost_in(phrase: str, understood: str) -> list[str]:
+    """Of the English terms in the sentence, the ones that did not survive."""
+    returned = normalize(understood)
+    return [t for t in _english_in(phrase) if normalize(t) not in returned]
 
 
 @dataclass
 class VoiceResult:
-    """Lo que salió de medir un motor con una voz."""
+    """What came out of measuring one engine with one voice."""
 
     engine: str
     voice: str
@@ -92,14 +93,14 @@ class VoiceResult:
 
     @property
     def label(self) -> str:
-        nombre = Path(self.voice).stem if "/" in self.voice else self.voice
+        name = Path(self.voice).stem if "/" in self.voice else self.voice
         if self.speaker:
-            nombre = f"{nombre}#{self.speaker}"
-        return f"{self.engine} · {nombre}"
+            name = f"{name}#{self.speaker}"
+        return f"{self.engine} · {name}"
 
     @property
     def english_ratio(self) -> float:
-        """Proporción de términos en inglés que se entendieron."""
+        """Share of English terms that made it through."""
         return self.english_ok / self.english_total if self.english_total else 0.0
 
     @property
@@ -114,111 +115,113 @@ def run_voice(
     phrases: list[str] | None = None,
     samples_dir: str | Path = "data/muestras",
 ) -> VoiceResult:
-    """Mide un motor: lo hace hablar y comprueba si se le entiende.
+    """Measure one engine: make it talk and check whether it can be understood.
 
     Args:
-        config: Motor y voz a medir.
-        transcriber: La caja 2 ya construida, que hace de oído.
-        phrases: Qué decir. Por defecto, las de este módulo.
-        samples_dir: Dónde dejar una muestra de audio para poder escucharla.
+        config: Engine and voice to measure.
+        transcriber: Box 2, already built, acting as the ear.
+        phrases: What to say. The ones in this module by default.
+        samples_dir: Where to drop an audio sample so it can be listened to.
     """
     import time
 
-    frases = phrases or FRASES
-    resultado = VoiceResult(engine=config.engine, voice=config.voice, speaker=config.speaker)
+    phrases = phrases or PHRASES
+    result = VoiceResult(engine=config.engine, voice=config.voice, speaker=config.speaker)
     vram_antes = vram_used_mb()
 
     try:
-        voz = Voice(config)
-        inicio = time.monotonic()
-        voz.warm_up()
-        resultado.load_s = time.monotonic() - inicio
-        resultado.vram_mb = max(0, vram_used_mb() - vram_antes)
+        voice = Voice(config)
+        started = time.monotonic()
+        voice.warm_up()
+        result.load_s = time.monotonic() - started
+        result.vram_mb = max(0, vram_used_mb() - vram_antes)
 
-        errores = 0.0
-        for indice, frase in enumerate(frases):
-            habla = asyncio.run(voz.say(frase))
-            devuelto = asyncio.run(transcriber.transcribe(habla.audio))
-            medida = word_error_rate(frase, devuelto.text)
+        errors = 0.0
+        for index, phrase in enumerate(phrases):
+            speech = asyncio.run(voice.say(phrase))
+            returned = asyncio.run(transcriber.transcribe(speech.audio))
+            measured = word_error_rate(phrase, returned.text)
 
-            perdidos = _ingles_perdido(frase, devuelto.text)
-            resultado.english_total += len(_ingles_en(frase))
-            resultado.english_ok += len(_ingles_en(frase)) - len(perdidos)
-            resultado.english_lost.extend(perdidos)
+            lost = _english_lost_in(phrase, returned.text)
+            result.english_total += len(_english_in(phrase))
+            result.english_ok += len(_english_in(phrase)) - len(lost)
+            result.english_lost.extend(lost)
 
-            errores += medida.wer
-            resultado.phrases += 1
-            resultado.audio_s += habla.duration_s
-            resultado.elapsed_s += habla.elapsed_s
-            resultado.first_chunk_s += habla.first_chunk_s
-            resultado.samples.append(
+            errors += measured.wer
+            result.phrases += 1
+            result.audio_s += speech.duration_s
+            result.elapsed_s += speech.elapsed_s
+            result.first_chunk_s += speech.first_chunk_s
+            result.samples.append(
                 {
-                    "dicho": frase,
-                    "entendido": devuelto.text,
-                    "wer": round(medida.wer, 4),
-                    "primer_audio_s": round(habla.first_chunk_s, 3),
-                    "ingles_perdido": perdidos,
+                    "dicho": phrase,
+                    "entendido": returned.text,
+                    "wer": round(measured.wer, 4),
+                    "primer_audio_s": round(speech.first_chunk_s, 3),
+                    "ingles_perdido": lost,
                 }
             )
 
-            # Se guardan dos muestras por voz: una frase con extranjerismos, que
-            # es donde se oye si pronuncia el inglés, y una pregunta, que es
-            # donde se oye si levanta la entonación o la lee plana
-            es_pregunta = "?" in frase
-            if indice == 0 or (es_pregunta and not resultado.question_sample_path):
-                destino = Path(samples_dir)
-                destino.mkdir(parents=True, exist_ok=True)
-                sufijo = "-pregunta" if indice else ""
-                locutor = f"-{config.speaker}" if config.speaker else ""
-                fichero = destino / (
-                    f"{config.engine}-{Path(config.voice).stem}{locutor}{sufijo}.{habla.format}"
+            # Two samples are kept per voice: a sentence full of loanwords, which
+            # is where you hear whether it pronounces English, and a question,
+            # which is where you hear whether it raises the intonation or reads
+            # the line flat
+            is_question = "?" in phrase
+            if index == 0 or (is_question and not result.question_sample_path):
+                target = Path(samples_dir)
+                target.mkdir(parents=True, exist_ok=True)
+                suffix = "-question" if index else ""
+                speaker_id = f"-{config.speaker}" if config.speaker else ""
+                file_ = target / (
+                    f"{config.engine}-{Path(config.voice).stem}{speaker_id}{suffix}.{speech.format}"
                 )
-                fichero.write_bytes(habla.audio)
-                if indice == 0:
-                    resultado.sample_path = str(fichero)
+                file_.write_bytes(speech.audio)
+                if index == 0:
+                    result.sample_path = str(file_)
                 else:
-                    resultado.question_sample_path = str(fichero)
+                    result.question_sample_path = str(file_)
 
-        if resultado.phrases:
-            resultado.wer = errores / resultado.phrases
-            resultado.first_chunk_s /= resultado.phrases
-    except Exception as exc:  # noqa: BLE001 - un motor roto no corta el barrido
-        resultado.error = f"{type(exc).__name__}: {exc}"
+        if result.phrases:
+            result.wer = errors / result.phrases
+            result.first_chunk_s /= result.phrases
+    except Exception as exc:  # noqa: BLE001 - one broken engine must not stop the sweep
+        result.error = f"{type(exc).__name__}: {exc}"
 
-    return resultado
+    return result
 
 
 def pick_winner(
     results: list[VoiceResult], max_wer: float = 0.05
 ) -> tuple[VoiceResult | None, str]:
-    """Descartar lo que no se entienda y, de lo que quede, el que antes suene.
+    """Drop whatever cannot be understood and, among the rest, take the one that
+    starts sounding soonest.
 
-    A igualdad de espera, el que menos VRAM ocupe.
+    On a tie in waiting time, the one that takes up the least VRAM.
     """
-    validos = [r for r in results if r.error is None and r.phrases > 0]
-    if not validos:
+    valid = [r for r in results if r.error is None and r.phrases > 0]
+    if not valid:
         return None, "Ningún motor llegó a ejecutarse."
 
-    aptos = [r for r in validos if r.wer <= max_wer]
-    if not aptos:
-        mejor = min(validos, key=lambda r: r.wer)
+    eligible = [r for r in valid if r.wer <= max_wer]
+    if not eligible:
+        mejor = min(valid, key=lambda r: r.wer)
         return None, (
             f"Ninguno bajó del {max_wer:.0%} de WER de vuelta. El más inteligible fue "
             f"{mejor.label} con {mejor.wer:.1%}."
         )
 
-    ganador = min(aptos, key=lambda r: (round(r.first_chunk_s, 2), r.vram_mb))
-    return ganador, (
-        f"{ganador.label}: {ganador.wer:.1%} de WER de vuelta y {ganador.first_chunk_s:.2f}s "
-        f"hasta el primer audio. Es el más rápido en empezar de los {len(aptos)} que se "
-        f"entienden; {len(validos) - len(aptos)} quedaron fuera."
+    winner = min(eligible, key=lambda r: (round(r.first_chunk_s, 2), r.vram_mb))
+    return winner, (
+        f"{winner.label}: {winner.wer:.1%} de WER de vuelta y {winner.first_chunk_s:.2f}s "
+        f"hasta el primer audio. Es el más rápido en empezar de los {len(eligible)} que se "
+        f"entienden; {len(valid) - len(eligible)} quedaron fuera."
     )
 
 
 def save(results: list[VoiceResult], path: str | Path) -> Path:
-    destino = Path(path)
-    destino.parent.mkdir(parents=True, exist_ok=True)
-    destino.write_text(
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(
         json.dumps(
             {
                 "fecha": datetime.now(UTC).isoformat(timespec="seconds"),
@@ -229,14 +232,14 @@ def save(results: list[VoiceResult], path: str | Path) -> Path:
         ),
         encoding="utf-8",
     )
-    return destino
+    return target
 
 
 def load(path: str | Path) -> list[VoiceResult]:
-    crudo = json.loads(Path(path).read_text(encoding="utf-8"))
-    return [VoiceResult(**r) for r in crudo.get("resultados", [])]
+    raw = json.loads(Path(path).read_text(encoding="utf-8"))
+    return [VoiceResult(**r) for r in raw.get("resultados", [])]
 
 
 def default_transcriber() -> Transcriber:
-    """La caja 2 con la configuración elegida, que hace de oído del benchmark."""
+    """Box 2 with the chosen configuration, acting as the benchmark's ear."""
     return Transcriber(TranscriberConfig.load("config/transcriber.toml"))

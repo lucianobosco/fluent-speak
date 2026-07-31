@@ -1,4 +1,4 @@
-"""Lo que devuelve el transcriptor."""
+"""What the transcriber gives back."""
 
 from __future__ import annotations
 
@@ -7,25 +7,25 @@ from dataclasses import dataclass, field
 
 @dataclass(frozen=True)
 class Segment:
-    """Un tramo transcrito, con sus tiempos dentro del audio."""
+    """A transcribed stretch, with its timestamps inside the audio."""
 
     start: float
     end: float
     text: str
-    # Probabilidad de que el modelo crea que ahí no hay habla
+    # How likely the model thinks it is that there is no speech there
     no_speech_prob: float = 0.0
 
 
 @dataclass(frozen=True)
 class Transcription:
-    """Resultado de transcribir un audio.
+    """The result of transcribing one piece of audio.
 
     Attributes:
-        text: El texto, ya sin espacios sobrantes.
-        segments: Tramos con tiempos, para alinear o depurar.
-        language: Idioma detectado o forzado.
-        audio_duration_s: Cuánto duraba el audio.
-        elapsed_s: Cuánto costó transcribirlo.
+        text: The text, already stripped of surrounding whitespace.
+        segments: Stretches with timestamps, for alignment or debugging.
+        language: Detected or forced language.
+        audio_duration_s: How long the audio was.
+        elapsed_s: How long transcribing it took.
     """
 
     text: str
@@ -36,10 +36,10 @@ class Transcription:
 
     @property
     def empty(self) -> bool:
-        """True si no se reconoció nada."""
+        """True when nothing was recognised."""
         return not self.text.strip()
 
     @property
     def speed_ratio(self) -> float:
-        """Cuántas veces más rápido que tiempo real. Menos de 1 es inusable."""
+        """How many times faster than real time. Below 1 is unusable."""
         return self.audio_duration_s / self.elapsed_s if self.elapsed_s else 0.0

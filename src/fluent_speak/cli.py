@@ -1,11 +1,11 @@
-"""CLI de fluent-speak.
+"""fluent-speak command line.
 
-fluent-speak bench        mide todas las combinaciones de transcripción
-fluent-speak bench-voice  mide los motores de voz
-fluent-speak bench-brain  mide los modelos que razonan
-fluent-speak simulate     dos agentes conversando entre ellos
-fluent-speak winner       aplica la regla de decisión a lo ya medido
-fluent-speak ui           abre el benchmark en el navegador
+fluent-speak bench        measures every transcription combination
+fluent-speak bench-voice  measures the voice engines
+fluent-speak bench-brain  measures the models that reason
+fluent-speak simulate     two agents talking to each other
+fluent-speak winner       applies the decision rule to what has been measured
+fluent-speak ui           opens the benchmark in the browser
 """
 
 from __future__ import annotations
@@ -18,15 +18,15 @@ import typer
 
 app = typer.Typer(help="Transcriptor y su banco de pruebas.", no_args_is_help=True)
 
-RESULTADOS = Path("data/benchmark.json")
-RESULTADOS_VOZ = Path("data/benchmark-voz.json")
-RESULTADOS_CEREBRO = Path("data/benchmark-cerebro.json")
-VOCES = Path("data/voces")
+RESULTS = Path("data/benchmark.json")
+RESULTS_VOICE = Path("data/benchmark-voz.json")
+RESULTS_BRAIN = Path("data/benchmark-cerebro.json")
+VOICES = Path("data/voces")
 AUDIO = Path("data/es_ar_male")
-INDICE = Path("data/line_index_male.tsv")
+KEY_INDEX = Path("data/line_index_male.tsv")
 
-# Todo lo que entra en 16 GB, de menor a mayor coste. Se ejecutan de una en una.
-COMBINACIONES = [
+# Everything that fits in 16 GB, from cheapest to most expensive. They run one at a time.
+COMBOS = [
     ("tiny", "cuda", "float16"),
     ("base", "cuda", "float16"),
     ("small", "cuda", "float16"),
@@ -41,7 +41,7 @@ COMBINACIONES = [
     ("small", "cpu", "int8"),
 ]
 
-PROMPT = (
+VOCAB_PROMPT = (
     "Charla técnica en español rioplatense con voseo (fijate, mirá, decime, andá, "
     "tenés, podés, querés, sabés, contame)."
 )
@@ -57,44 +57,44 @@ def bench(
     from fluent_speak.benchmark.dataset import load_openslr, total_duration_s
     from fluent_speak.benchmark.runner import Combo, pick_winner, run_combo, save
 
-    if not INDICE.is_file():
+    if not KEY_INDEX.is_file():
         typer.secho(f"Faltan las muestras en {AUDIO}. Ver el README.", fg=typer.colors.RED)
         raise typer.Exit(1)
 
-    muestras = load_openslr(AUDIO, INDICE, limit=samples)
-    combos = [Combo(*c) for c in COMBINACIONES if not only or only in c[0]]
+    samples = load_openslr(AUDIO, KEY_INDEX, limit=samples)
+    combos = [Combo(*c) for c in COMBOS if not only or only in c[0]]
     typer.echo(
-        f"{len(muestras)} muestras ({total_duration_s(muestras):.0f}s) "
+        f"{len(samples)} muestras ({total_duration_s(samples):.0f}s) "
         f"× {len(combos)} combinaciones\n"
     )
 
-    resultados = []
-    for numero, combo in enumerate(combos, start=1):
-        typer.secho(f"[{numero}/{len(combos)}] {combo.label}", fg=typer.colors.CYAN)
-        resultado = run_combo(combo, muestras, initial_prompt=PROMPT)
-        resultados.append(resultado)
+    results = []
+    for number, combo in enumerate(combos, start=1):
+        typer.secho(f"[{number}/{len(combos)}] {combo.label}", fg=typer.colors.CYAN)
+        result = run_combo(combo, samples, initial_prompt=VOCAB_PROMPT)
+        results.append(result)
 
-        if resultado.error:
-            typer.secho(f"    falló: {resultado.error}", fg=typer.colors.RED)
+        if result.error:
+            typer.secho(f"    falló: {result.error}", fg=typer.colors.RED)
         else:
             typer.echo(
-                f"    WER {resultado.wer:.1%} · {resultado.speed_ratio:.1f}x tiempo real"
-                f" · carga {resultado.load_s:.0f}s · {resultado.vram_mb} MB"
+                f"    WER {result.wer:.1%} · {result.speed_ratio:.1f}x tiempo real"
+                f" · carga {result.load_s:.0f}s · {result.vram_mb} MB"
             )
-        # Guardar en cada vuelta: si se corta, no se pierde lo medido
-        save(resultados, RESULTADOS)
+        # Save on every pass: if it gets interrupted, nothing measured is lost
+        save(results, RESULTS)
 
-    ganador, motivo = pick_winner(resultados, max_wer=max_wer)
+    winner, reason = pick_winner(results, max_wer=max_wer)
     typer.echo()
-    typer.secho(motivo, fg=typer.colors.GREEN if ganador else typer.colors.YELLOW)
+    typer.secho(reason, fg=typer.colors.GREEN if winner else typer.colors.YELLOW)
 
 
-# Todas las voces de los tres locales de acento cercano: es-AR, es-UY y es-ES.
-# Nada clonado: se comparan voces enteras, tal como las publica cada motor.
-# (motor, voz, locutor). El locutor solo cuenta en las voces de Piper que traen
-# más de uno dentro del mismo fichero.
-VOCES_A_MEDIR = [
-    # edge-tts: las siete que existen en esos tres locales
+# Every voice from the three nearby-accent locales: es-AR, es-UY and es-ES.
+# Nothing cloned: whole voices are compared, exactly as each engine ships them.
+# (engine, voice, speaker_id). The speaker_id only matters for the Piper voices
+# that carry more than one inside the same file.
+VOICES_TO_MEASURE = [
+    # edge-tts: the seven that exist in those three locales
     ("edge", "es-AR-TomasNeural", 0),
     ("edge", "es-AR-ElenaNeural", 0),
     ("edge", "es-UY-MateoNeural", 0),
@@ -102,11 +102,11 @@ VOCES_A_MEDIR = [
     ("edge", "es-ES-AlvaroNeural", 0),
     ("edge", "es-ES-ElviraNeural", 0),
     ("edge", "es-ES-XimenaNeural", 0),
-    # Piper: la rioplatense entrenada y las castellanas publicadas
+    # Piper: the trained Rioplatense one and the published Castilian ones
     ("piper", "data/voces/es_AR-daniela-high.onnx", 0),
     ("piper", "data/voces/es_ES-davefx-medium.onnx", 0),
-    ("piper", "data/voces/es_ES-sharvard-medium.onnx", 0),  # locutor M
-    ("piper", "data/voces/es_ES-sharvard-medium.onnx", 1),  # locutor F
+    ("piper", "data/voces/es_ES-sharvard-medium.onnx", 0),  # speaker_id M
+    ("piper", "data/voces/es_ES-sharvard-medium.onnx", 1),  # speaker_id F
     ("piper", "data/voces/es_ES-carlfm-x_low.onnx", 0),
     ("piper", "data/voces/es_ES-mls_9972-low.onnx", 0),
 ]
@@ -127,43 +127,43 @@ def bench_voice(
     from fluent_speak.voice import VoiceConfig
 
     typer.echo("Cargando el transcriptor, que hace de oído...")
-    oido = default_transcriber()
-    oido.warm_up()
+    ear = default_transcriber()
+    ear.warm_up()
 
-    a_medir = [(m, v, s) for m, v, s in VOCES_A_MEDIR if not only or only in m]
-    resultados = []
+    to_measure = [(m, v, s) for m, v, s in VOICES_TO_MEASURE if not only or only in m]
+    results = []
 
-    for numero, (motor, voz, locutor) in enumerate(a_medir, start=1):
-        nombre = Path(voz).stem + (f"#{locutor}" if locutor else "")
-        typer.secho(f"[{numero}/{len(a_medir)}] {motor} · {nombre}", fg=typer.colors.CYAN)
-        resultado = run_voice(VoiceConfig(engine=motor, voice=voz, speaker=locutor), oido)
-        resultados.append(resultado)
+    for number, (engine, voice, speaker_id) in enumerate(to_measure, start=1):
+        name = Path(voice).stem + (f"#{speaker_id}" if speaker_id else "")
+        typer.secho(f"[{number}/{len(to_measure)}] {engine} · {name}", fg=typer.colors.CYAN)
+        result = run_voice(VoiceConfig(engine=engine, voice=voice, speaker=speaker_id), ear)
+        results.append(result)
 
-        if resultado.error:
-            typer.secho(f"    falló: {resultado.error}", fg=typer.colors.RED)
+        if result.error:
+            typer.secho(f"    falló: {result.error}", fg=typer.colors.RED)
         else:
             typer.echo(
-                f"    WER de vuelta {resultado.wer:.1%} · inglés "
-                f"{resultado.english_ok}/{resultado.english_total} · primer audio "
-                f"{resultado.first_chunk_s:.2f}s · {resultado.speed_ratio:.1f}x tiempo real"
-                f" · {resultado.vram_mb} MB"
+                f"    WER de vuelta {result.wer:.1%} · inglés "
+                f"{result.english_ok}/{result.english_total} · primer audio "
+                f"{result.first_chunk_s:.2f}s · {result.speed_ratio:.1f}x tiempo real"
+                f" · {result.vram_mb} MB"
             )
-            if resultado.english_lost:
-                perdidos = ", ".join(sorted(set(resultado.english_lost)))
-                typer.secho(f"    se le pierde en inglés: {perdidos}", fg=typer.colors.YELLOW)
-        save(resultados, RESULTADOS_VOZ)
+            if result.english_lost:
+                lost = ", ".join(sorted(set(result.english_lost)))
+                typer.secho(f"    se le pierde en inglés: {lost}", fg=typer.colors.YELLOW)
+        save(results, RESULTS_VOICE)
 
-    ganador, motivo = pick_winner(resultados, max_wer=max_wer)
+    winner, reason = pick_winner(results, max_wer=max_wer)
     typer.echo()
-    typer.secho(motivo, fg=typer.colors.GREEN if ganador else typer.colors.YELLOW)
+    typer.secho(reason, fg=typer.colors.GREEN if winner else typer.colors.YELLOW)
     typer.echo("\nEscuchá las muestras en la interfaz para juzgar la naturalidad.")
 
 
-# Todo lo que entra en 16 GB junto con el transcriptor, de menor a mayor.
-# Fuera quedan, por tamaño: qwen3.6 (empieza en 27B, 17 GB), qwen3-next (50 GB),
-# gemma4:31b (20 GB) y mistral-small3.2 (nada por debajo de 13 GB).
-MODELOS_A_MEDIR = [
-    # Familia Qwen
+# Everything that fits in 16 GB alongside the transcriber, from smallest to largest.
+# Left out, for size: qwen3.6 (starts at 27B, 17 GB), qwen3-next (50 GB),
+# gemma4:31b (20 GB) and mistral-small3.2 (nothing below 13 GB).
+MODELS_TO_MEASURE = [
+    # Qwen family
     "qwen3.5:0.8b",
     "qwen3.5:2b",
     "qwen3.5:4b",
@@ -172,14 +172,14 @@ MODELOS_A_MEDIR = [
     "qwen3:8b",
     "qwen3:14b",
     "qwen2.5:7b-instruct",
-    # Familia Gemma
+    # Gemma family
     "gemma3:4b",
     "gemma3:12b",
     "gemma4:e2b-it-qat",
     "gemma4:e4b-it-qat",
     "gemma4:12b-it-qat",
-    # Los demás. Los dos últimos entran por multilingües: aya está entrenado
-    # para eso y OpenEuroLLM-Spanish, directamente para castellano.
+    # The rest. The last two are here because they are multilingual: aya is
+    # trained for that and OpenEuroLLM-Spanish is trained for Spanish outright.
     "llama3.1:8b",
     "phi4-mini",
     "aya-expanse:8b",
@@ -207,56 +207,56 @@ def bench_brain(
     from fluent_speak.brain import BrainConfig
 
     typer.echo("Cargando las cajas 2 y 3, que hacen de oído y de boca...")
-    oido, boca = default_ears_and_mouth()
-    oido.warm_up()
-    boca.warm_up()
+    ear, mouth = default_ears_and_mouth()
+    ear.warm_up()
+    mouth.warm_up()
 
     typer.echo("Preparando la entrada sucia: frases dichas y transcritas de vuelta...")
-    entradas = dirty_inputs(boca, oido)
-    sucias = sum(1 for e in entradas if e["wer"] > 0)
-    typer.echo(f"  {len(entradas)} entradas, {sucias} con errores de transcripción\n")
+    inputs = dirty_inputs(mouth, ear)
+    dirty = sum(1 for e in inputs if e["wer"] > 0)
+    typer.echo(f"  {len(inputs)} entradas, {dirty} con errores de transcripción\n")
 
-    a_medir = [m for m in MODELOS_A_MEDIR if not only or only in m]
-    resultados = []
+    to_measure = [m for m in MODELS_TO_MEASURE if not only or only in m]
+    results = []
 
-    for numero, modelo in enumerate(a_medir, start=1):
-        typer.secho(f"[{numero}/{len(a_medir)}] {modelo}", fg=typer.colors.CYAN)
-        resultado = run_brain(BrainConfig(model=modelo), entradas, boca, oido)
-        resultados.append(resultado)
+    for number, model in enumerate(to_measure, start=1):
+        typer.secho(f"[{number}/{len(to_measure)}] {model}", fg=typer.colors.CYAN)
+        result = run_brain(BrainConfig(model=model), inputs, mouth, ear)
+        results.append(result)
 
-        if resultado.error:
-            typer.secho(f"    falló: {resultado.error}", fg=typer.colors.RED)
+        if result.error:
+            typer.secho(f"    falló: {result.error}", fg=typer.colors.RED)
         else:
             typer.echo(
-                f"    primera frase {resultado.first_sentence_median_s:.2f}s "
-                f"(peor {resultado.first_sentence_worst_s:.2f}s) · "
-                f"disciplina {resultado.discipline:.0%} · "
-                f"decibilidad {resultado.speakable_wer:.1%} de WER · "
-                f"{resultado.tokens_per_s:.0f} tok/s · {resultado.vram_mb} MB"
+                f"    primera frase {result.first_sentence_median_s:.2f}s "
+                f"(peor {result.first_sentence_worst_s:.2f}s) · "
+                f"disciplina {result.discipline:.0%} · "
+                f"decibilidad {result.speakable_wer:.1%} de WER · "
+                f"{result.tokens_per_s:.0f} tok/s · {result.vram_mb} MB"
             )
-            fallos = {s["disciplina"] for s in resultado.samples if s["disciplina"]}
-            if fallos:
+            failures = {s["disciplina"] for s in result.samples if s["disciplina"]}
+            if failures:
                 typer.secho(
-                    f"    se le va en formato: {', '.join(sorted(fallos))}",
+                    f"    se le va en formato: {', '.join(sorted(failures))}",
                     fg=typer.colors.YELLOW,
                 )
-        save(resultados, RESULTADOS_CEREBRO)
+        save(results, RESULTS_BRAIN)
 
-    ganador, motivo = pick_winner(
-        resultados,
+    winner, reason = pick_winner(
+        results,
         max_first_sentence_s=max_first_sentence,
         min_discipline=min_discipline,
         max_wer=max_wer,
     )
     typer.echo()
-    typer.secho(motivo, fg=typer.colors.GREEN if ganador else typer.colors.YELLOW)
+    typer.secho(reason, fg=typer.colors.GREEN if winner else typer.colors.YELLOW)
     typer.echo("\nLeé las respuestas en la interfaz para juzgar si dicen algo útil.")
 
 
-# Solo definen **quién** es cada uno: un nombre y un carácter, sin tema ni
-# agenda. De qué hablan lo decide la apertura que escribís vos, y a partir de
-# ahí razonan por su cuenta —cada uno contestando a lo que el otro dijo, o mejor
-# dicho a lo que el transcriptor entendió que dijo.
+# These only define **who** each one is: a name and a personality, with no topic
+# and no agenda. What they talk about is decided by the opening line you write,
+# and from there on they reason on their own — each one answering what the other
+# said, or rather what the transcriber understood it said.
 PERSONA_A = (
     "Te llamás Ana. Sos concreta y te gusta entender el por qué de las cosas "
     "antes de aceptar una propuesta."
@@ -267,66 +267,66 @@ PERSONA_B = (
 )
 
 
-def _correr_conversacion(
-    apertura: str,
-    turnos: int,
-    modelo: str,
+def _run_conversation(
+    opening: str,
+    turns: int,
+    model: str,
     voz_a: str,
     voz_b: str,
     persona_a: str,
     persona_b: str,
     ident: str = "",
-    oido=None,
-    empujon: int = 6,
+    ear=None,
+    nudge: int = 6,
     frase_final: str = "",
 ) -> None:
-    """Una conversación, venga de la terminal o de un encargo de la interfaz."""
+    """One conversation, whether it comes from the terminal or from a UI job."""
     from fluent_speak.simulator import Actor, default_ear, run, summarize
 
-    if oido is None:
-        oido = default_ear()
-        oido.warm_up()
+    if ear is None:
+        ear = default_ear()
+        ear.warm_up()
 
-    a = Actor.build("Ana", persona_a, voz_a, modelo or None)
-    b = Actor.build("Beto", persona_b, voz_b, modelo or None)
+    a = Actor.build("Ana", persona_a, voz_a, model or None)
+    b = Actor.build("Beto", persona_b, voz_b, model or None)
     a.warm_up()
     b.warm_up()
 
-    typer.secho(f"\nApertura: {apertura}\n", fg=typer.colors.BRIGHT_BLACK)
+    typer.secho(f"\nApertura: {opening}\n", fg=typer.colors.BRIGHT_BLACK)
 
-    def mostrar(turno) -> None:
-        color = typer.colors.CYAN if turno.actor == "Ana" else typer.colors.MAGENTA
-        typer.secho(f"[{turno.numero}] {turno.actor}:", fg=color, bold=True)
-        typer.echo(f"    {turno.dicho or '(no contestó nada)'}")
-        if turno.entendido and turno.wer > 0:
-            typer.secho(f"    el otro oyó: {turno.entendido}", fg=typer.colors.YELLOW)
+    def show(turn) -> None:
+        color = typer.colors.CYAN if turn.actor == "Ana" else typer.colors.MAGENTA
+        typer.secho(f"[{turn.number}] {turn.actor}:", fg=color, bold=True)
+        typer.echo(f"    {turn.said or '(no contestó nada)'}")
+        if turn.understood and turn.wer > 0:
+            typer.secho(f"    el otro oyó: {turn.understood}", fg=typer.colors.YELLOW)
         typer.secho(
-            f"    pensar {turno.pensar_s:.2f}s · hablar {turno.hablar_s:.2f}s · "
-            f"escuchar {turno.escuchar_s:.2f}s · turno {turno.total_s:.2f}s · "
-            f"WER {turno.wer:.1%}",
+            f"    pensar {turn.think_s:.2f}s · hablar {turn.speak_s:.2f}s · "
+            f"escuchar {turn.listen_s:.2f}s · turno {turn.total_s:.2f}s · "
+            f"WER {turn.wer:.1%}",
             fg=typer.colors.BRIGHT_BLACK,
         )
 
-    dados = run(
+    recorded = run(
         a,
         b,
-        oido,
-        opening=apertura,
-        turns=turnos,
-        on_turn=mostrar,
+        ear,
+        opening=opening,
+        turns=turns,
+        on_turn=show,
         ident=ident,
-        nudge_every=empujon,
+        nudge_every=nudge,
         stop_phrase=frase_final,
     )
 
-    resumen = summarize(dados)
+    summary = summarize(recorded)
     typer.echo()
     typer.secho(
-        f"{resumen.turns} turnos · mediana {resumen.median_turn_s:.2f}s "
-        f"(peor {resumen.worst_turn_s:.2f}s) · WER medio {resumen.mean_wer:.1%}",
+        f"{summary.turns} turnos · mediana {summary.median_turn_s:.2f}s "
+        f"(peor {summary.worst_turn_s:.2f}s) · WER medio {summary.mean_wer:.1%}",
         fg=typer.colors.GREEN,
     )
-    if resumen.acumula_error:
+    if summary.drifting:
         typer.secho(
             "Ojo: la segunda mitad se entiende peor que la primera. El error se acumula.",
             fg=typer.colors.RED,
@@ -342,66 +342,65 @@ def simulate_serve() -> None:
     """
     from fluent_speak.channel import Channel
 
-    canal = Channel()
-    if not canal.available:
+    channel = Channel()
+    if not channel.available:
         typer.secho("No hay Redis. Levantalo con `docker compose up -d redis`.", fg="red")
         raise typer.Exit(1)
 
-    # El transcriptor se carga una vez y se reusa: son varios segundos de GPU
-    # y no depende de la conversación
+    # The transcriber is loaded once and reused: it costs several seconds of GPU
+    # and does not depend on the conversation
     from fluent_speak.simulator import default_ear
 
     typer.echo("Cargando el transcriptor...")
-    oido = default_ear()
-    oido.warm_up()
+    ear = default_ear()
+    ear.warm_up()
 
-    colgadas = canal.rescatar_colgadas()
-    if colgadas:
+    stale = channel.rescue_stale()
+    if stale:
         typer.secho(
-            f"Cerradas {len(colgadas)} conversaciones que quedaron a medias: "
-            + ", ".join(colgadas),
+            f"Cerradas {len(stale)} conversaciones que quedaron a medias: " + ", ".join(stale),
             fg=typer.colors.YELLOW,
         )
 
     typer.secho("Esperando encargos de la interfaz...", fg=typer.colors.GREEN)
     while True:
-        encargo = canal.take_job(timeout=10)
-        if not encargo:
+        job = channel.take_job(timeout=10)
+        if not job:
             continue
-        typer.secho(f"\n==> {encargo.get('apertura', '')[:70]}", fg=typer.colors.CYAN)
+        typer.secho(f"\n==> {job.get('opening', '')[:70]}", fg=typer.colors.CYAN)
         try:
-            _correr_conversacion(
-                encargo["apertura"],
-                int(encargo.get("turnos", 10)),
-                encargo.get("modelo", ""),
-                encargo.get("voz_a", "es-AR-ElenaNeural"),
-                encargo.get("voz_b", "es-AR-TomasNeural"),
-                encargo.get("persona_a", PERSONA_A),
-                encargo.get("persona_b", PERSONA_B),
-                encargo.get("id", ""),
-                oido,
-                int(encargo.get("empujon", 6)),
-                encargo.get("frase_final", ""),
+            _run_conversation(
+                job["opening"],
+                int(job.get("turns", 10)),
+                job.get("model", ""),
+                job.get("voz_a", "es-AR-ElenaNeural"),
+                job.get("voz_b", "es-AR-TomasNeural"),
+                job.get("persona_a", PERSONA_A),
+                job.get("persona_b", PERSONA_B),
+                job.get("id", ""),
+                ear,
+                int(job.get("nudge", 6)),
+                job.get("frase_final", ""),
             )
-        except Exception as exc:  # noqa: BLE001 - un encargo roto no tumba el servicio
+        except Exception as exc:  # noqa: BLE001 - a broken job must not take down the service
             typer.secho(f"    falló: {exc}", fg=typer.colors.RED)
-            canal.finish({"error": str(exc)}, encargo.get("id", ""))
+            channel.finish({"error": str(exc)}, job.get("id", ""))
         else:
-            # Si murió antes de publicar nada, no puede quedarse en "encargada"
-            # para siempre: eso es lo que se ve como "esperando" sin fin
-            ident = encargo.get("id", "")
-            if canal.state(ident).get("estado") == "encargada":
-                canal.finish({"error": "no llegó a arrancar"}, ident)
+            # If it died before publishing anything, it cannot stay "queued"
+            # forever: that is what shows up as an endless "esperando"
+            ident = job.get("id", "")
+            if channel.state(ident).get("state") == "queued":
+                channel.finish({"error": "no llegó a arrancar"}, ident)
 
 
 @app.command()
 def simulate(
-    apertura: str = typer.Argument(
+    opening: str = typer.Argument(
         ...,
         help="Lo que escribís vos para arrancar, como si fueras uno más. Lo único que se les da.",
     ),
-    turnos: int = typer.Option(20, help="Cuántos turnos en total, contando a los dos."),
-    modelo: str = typer.Option("", help="Modelo para los dos. Por defecto, el de config."),
+    turns: int = typer.Option(20, help="Cuántos turnos en total, contando a los dos."),
+    model: str = typer.Option("", help="Modelo para los dos. Por defecto, el de config."),
     voz_a: str = typer.Option("es-AR-ElenaNeural", help="Voz del primero."),
     voz_b: str = typer.Option("es-AR-TomasNeural", help="Voz del segundo."),
     persona_a: str = typer.Option(PERSONA_A, help="Quién es el primero. Carácter, no guion."),
@@ -417,7 +416,7 @@ def simulate(
     mientras la conversación todavía está pasando.
     """
     typer.echo("Cargando las cajas...")
-    _correr_conversacion(apertura, turnos, modelo, voz_a, voz_b, persona_a, persona_b)
+    _run_conversation(opening, turns, model, voz_a, voz_b, persona_a, persona_b)
 
 
 @app.command()
@@ -427,21 +426,21 @@ def winner(
     """Aplica la regla de decisión a los resultados ya guardados."""
     from fluent_speak.benchmark.runner import load, pick_winner
 
-    if not RESULTADOS.is_file():
+    if not RESULTS.is_file():
         typer.secho("No hay resultados todavía: ejecutá `fluent-speak bench`.", fg="red")
         raise typer.Exit(1)
 
-    ganador, motivo = pick_winner(load(RESULTADOS), max_wer=max_wer)
-    typer.secho(motivo, fg=typer.colors.GREEN if ganador else typer.colors.YELLOW)
+    winner, reason = pick_winner(load(RESULTS), max_wer=max_wer)
+    typer.secho(reason, fg=typer.colors.GREEN if winner else typer.colors.YELLOW)
 
 
 @app.command()
 def ui(port: int = typer.Option(8501, help="Puerto.")) -> None:
     """Abre la interfaz en el navegador."""
-    vista = Path(__file__).parent / "ui" / "app.py"
+    page = Path(__file__).parent / "ui" / "app.py"
     raise typer.Exit(
         subprocess.call(
-            [sys.executable, "-m", "streamlit", "run", str(vista), "--server.port", str(port)]
+            [sys.executable, "-m", "streamlit", "run", str(page), "--server.port", str(port)]
         )
     )
 

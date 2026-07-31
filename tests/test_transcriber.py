@@ -1,4 +1,4 @@
-"""Tests de la caja 2 con un motor de mentira: se prueba el cableado, no Whisper."""
+"""Box 2 tests with a fake engine: what is under test is the wiring, not Whisper."""
 
 from __future__ import annotations
 
@@ -9,22 +9,22 @@ from fluent_speak.transcriber import RawAudio, Segment, Transcriber, Transcriber
 
 
 class MotorFalso:
-    """Devuelve lo que se le diga y anota con qué lo llamaron."""
+    """Returns whatever it is told to and records how it was called."""
 
-    def __init__(self, texto: str = "hola que tal", idioma: str = "es"):
-        self.texto = texto
+    def __init__(self, text: str = "hola que tal", idioma: str = "es"):
+        self.text = text
         self.idioma = idioma
         self.llamadas: list[tuple[int, str | None]] = []
 
     def transcribe(self, pcm, language):
         self.llamadas.append((len(pcm) if hasattr(pcm, "__len__") else -1, language))
-        if not self.texto:
+        if not self.text:
             return [], self.idioma
-        return [Segment(0.0, 1.0, self.texto)], self.idioma
+        return [Segment(0.0, 1.0, self.text)], self.idioma
 
 
 def wav(segundos: float = 1.0) -> bytes:
-    """Un WAV de silencio, para pasar por el camino de fichero codificado."""
+    """A WAV of silence, to exercise the encoded-file path."""
     import io
     import wave
 
@@ -38,45 +38,45 @@ def wav(segundos: float = 1.0) -> bytes:
 
 
 @pytest.fixture
-def motor() -> MotorFalso:
+def engine() -> MotorFalso:
     return MotorFalso()
 
 
-async def test_it_returns_the_text(motor):
-    r = await Transcriber(engine=motor).transcribe(wav())
+async def test_it_returns_the_text(engine):
+    r = await Transcriber(engine=engine).transcribe(wav())
 
     assert r.text == "hola que tal"
     assert not r.empty
 
 
-async def test_raw_pcm_is_normalized_before_the_model(motor):
-    """El grabador puede entregar estéreo a 48 kHz porque es lo único que
-    aceptaba el dispositivo; el modelo solo entiende mono a 16 kHz."""
+async def test_raw_pcm_is_normalized_before_the_model(engine):
+    """The recorder may hand over 48 kHz stereo because that was all the device
+    accepted; the model only understands 16 kHz mono."""
     estereo = RawAudio(np.tile([100, 200], 48000).astype(np.int16).tobytes(), 48000, 2)
 
-    r = await Transcriber(engine=motor).transcribe(estereo)
+    r = await Transcriber(engine=engine).transcribe(estereo)
 
-    muestras, _ = motor.llamadas[0]
-    assert muestras == 16000  # un segundo ya convertido
+    samples, _ = engine.llamadas[0]
+    assert samples == 16000  # one second, already converted
     assert r.audio_duration_s == pytest.approx(1.0)
 
 
-async def test_the_configured_language_is_used(motor):
-    await Transcriber(TranscriberConfig(language="es"), engine=motor).transcribe(wav())
+async def test_the_configured_language_is_used(engine):
+    await Transcriber(TranscriberConfig(language="es"), engine=engine).transcribe(wav())
 
-    assert motor.llamadas[0][1] == "es"
+    assert engine.llamadas[0][1] == "es"
 
 
-async def test_the_call_can_override_the_language(motor):
-    await Transcriber(TranscriberConfig(language="es"), engine=motor).transcribe(
+async def test_the_call_can_override_the_language(engine):
+    await Transcriber(TranscriberConfig(language="es"), engine=engine).transcribe(
         wav(), language="en"
     )
 
-    assert motor.llamadas[0][1] == "en"
+    assert engine.llamadas[0][1] == "en"
 
 
 async def test_silence_gives_an_empty_result():
-    t = Transcriber(engine=MotorFalso(texto=""))
+    t = Transcriber(engine=MotorFalso(text=""))
 
     r = await t.transcribe(wav())
 
@@ -84,17 +84,17 @@ async def test_silence_gives_an_empty_result():
     assert r.text == ""
 
 
-async def test_it_measures_how_long_it_took(motor):
-    r = await Transcriber(engine=motor).transcribe(wav())
+async def test_it_measures_how_long_it_took(engine):
+    r = await Transcriber(engine=engine).transcribe(wav())
 
     assert r.elapsed_s > 0
 
 
-# ─── Diagnóstico ─────────────────────────────────────────────────────
+# ─── Diagnostics ─────────────────────────────────────────────────────
 
 
-async def test_attempts_are_counted(motor):
-    t = Transcriber(engine=motor)
+async def test_attempts_are_counted(engine):
+    t = Transcriber(engine=engine)
 
     await t.transcribe(wav())
     await t.transcribe(wav())
@@ -104,7 +104,7 @@ async def test_attempts_are_counted(motor):
 
 
 async def test_empty_results_are_counted_apart():
-    t = Transcriber(engine=MotorFalso(texto=""))
+    t = Transcriber(engine=MotorFalso(text=""))
 
     await t.transcribe(wav())
 
@@ -126,14 +126,14 @@ async def test_failures_are_recorded_and_reraised():
     assert t.diagnostics.history[-1].error is not None
 
 
-async def test_the_summary_is_serializable(motor):
-    t = Transcriber(engine=motor)
+async def test_the_summary_is_serializable(engine):
+    t = Transcriber(engine=engine)
     await t.transcribe(wav())
 
-    resumen = t.diagnostics.summary()
+    summary = t.diagnostics.summary()
 
-    assert resumen["total"] == 1
-    assert "veces_tiempo_real" in resumen
+    assert summary["total"] == 1
+    assert "veces_tiempo_real" in summary
 
 
 def test_history_is_bounded():
@@ -141,7 +141,7 @@ def test_history_is_bounded():
 
     d = Diagnostics(max_history=3)
     for i in range(10):
-        d.record(Attempt(1.0, 0.1, f"texto {i}"))
+        d.record(Attempt(1.0, 0.1, f"text {i}"))
 
     assert len(d.history) == 3
-    assert d.total == 10  # los contadores no se recortan
+    assert d.total == 10  # the counters are not trimmed

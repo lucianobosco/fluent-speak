@@ -1,98 +1,100 @@
-"""Cortar en frases y comprobar que lo dicho se pueda pronunciar.
+"""Cutting into sentences and checking that what was said can be pronounced.
 
-Vive en la caja 4 y no en el banco de pruebas porque las dos cosas son parte
-del contrato con la caja 3: se le entregan frases enteras, y tienen que ser
-frases que un motor de voz sepa leer.
+This lives in box 4 and not in the benchmark harness because both things are
+part of the contract with box 3: it is handed whole sentences, and they have to
+be sentences a voice engine knows how to read out loud.
 """
 
 from __future__ import annotations
 
 import re
 
-# Fin de frase: un punto, interrogación o exclamación seguido de espacio o final.
-# El negativo de delante evita cortar en decimales ("2.5") y en iniciales.
-_FIN_DE_FRASE = re.compile(r"(?<![0-9A-Z])([.!?…])(?=\s|$)")
+# End of sentence: a period, question or exclamation mark followed by a space or
+# by the end of the text. The negative lookbehind avoids cutting inside decimals
+# ("2.5") and after initials.
+_SENTENCE_END = re.compile(r"(?<![0-9A-Z])([.!?…])(?=\s|$)")
 
-# Abreviaturas que llevan punto y no terminan frase
-_ABREVIATURAS = ("sr.", "sra.", "dr.", "dra.", "etc.", "vs.", "p.ej.", "ej.")
+# Abbreviations that carry a period without ending a sentence
+_ABBREVIATIONS = ("sr.", "sra.", "dr.", "dra.", "etc.", "vs.", "p.ej.", "ej.")
 
 _MARKDOWN = (
-    re.compile(r"```"),  # bloque de código
-    re.compile(r"(?m)^\s{0,3}[-*+]\s+"),  # viñeta
-    re.compile(r"(?m)^\s{0,3}\d+[.)]\s+"),  # lista numerada
-    re.compile(r"(?m)^\s{0,3}#{1,6}\s+"),  # título
-    re.compile(r"\*\*[^*\n]+\*\*"),  # negrita
-    re.compile(r"`[^`\n]+`"),  # código en línea
-    re.compile(r"\[[^\]\n]+\]\([^)\n]+\)"),  # enlace
-    re.compile(r"(?m)^\s*\|.*\|\s*$"),  # tabla
+    re.compile(r"```"),  # code block
+    re.compile(r"(?m)^\s{0,3}[-*+]\s+"),  # bullet
+    re.compile(r"(?m)^\s{0,3}\d+[.)]\s+"),  # numbered list
+    re.compile(r"(?m)^\s{0,3}#{1,6}\s+"),  # heading
+    re.compile(r"\*\*[^*\n]+\*\*"),  # bold
+    re.compile(r"`[^`\n]+`"),  # inline code
+    re.compile(r"\[[^\]\n]+\]\([^)\n]+\)"),  # link
+    re.compile(r"(?m)^\s*\|.*\|\s*$"),  # table
 )
 
-# Rangos de emoji y símbolos decorativos. No se pronuncian: o se pierden o el
-# motor lee su nombre en inglés, y las dos cosas son malas.
+# Emoji and decorative symbol ranges. They cannot be pronounced: either they are
+# dropped or the engine reads their English name out loud, and both are bad.
 _EMOJI = re.compile("[\U0001f300-\U0001faff\U00002600-\U000027bf\U0001f1e6-\U0001f1ff⬀-⯿️]")
 
 
 def split_sentences(text: str) -> list[str]:
-    """Parte un texto en frases enteras, sin perder la puntuación."""
-    frases: list[str] = []
-    resto = text
+    """Splits a text into whole sentences, keeping the punctuation."""
+    phrases: list[str] = []
+    rest = text
     while True:
-        frase, resto = _primera_frase(resto)
-        if frase is None:
+        phrase, rest = _first_sentence(rest)
+        if phrase is None:
             break
-        frases.append(frase)
-    cola = resto.strip()
-    if cola:
-        frases.append(cola)
-    return frases
+        phrases.append(phrase)
+    queue = rest.strip()
+    if queue:
+        phrases.append(queue)
+    return phrases
 
 
-def _primera_frase(buffer: str) -> tuple[str | None, str]:
-    """Devuelve (frase completa, resto) o (None, buffer) si aún no hay una."""
-    for coincidencia in _FIN_DE_FRASE.finditer(buffer):
-        corte = coincidencia.end()
-        candidata = buffer[:corte].strip()
-        if candidata and not candidata.lower().endswith(_ABREVIATURAS):
-            return candidata, buffer[corte:]
+def _first_sentence(buffer: str) -> tuple[str | None, str]:
+    """Returns (complete sentence, remainder) or (None, buffer) if there isn't one yet."""
+    for match in _SENTENCE_END.finditer(buffer):
+        cut = match.end()
+        candidate = buffer[:cut].strip()
+        if candidate and not candidate.lower().endswith(_ABBREVIATIONS):
+            return candidate, buffer[cut:]
     return None, buffer
 
 
 def sentence_buffer():
-    """Acumula trozos de un flujo y va soltando frases enteras.
+    """Accumulates chunks from a stream and releases whole sentences.
 
-    Se usa así, para poder ir hablando mientras el modelo todavía escribe:
+    It is used like this, so speaking can start while the model is still
+    writing:
 
-        alimentar = sentence_buffer()
-        for trozo in flujo:
-            for frase in alimentar(trozo):
-                await voz.say(frase)
-        for frase in alimentar(None):   # None cierra y suelta lo que quede
-            await voz.say(frase)
+        feed = sentence_buffer()
+        for chunk in stream:
+            for phrase in feed(chunk):
+                await voice.say(phrase)
+        for phrase in feed(None):   # None closes it and releases what is left
+            await voice.say(phrase)
     """
-    pendiente = ""
+    pending_text = ""
 
-    def alimentar(trozo: str | None) -> list[str]:
-        nonlocal pendiente
-        if trozo is None:
-            cola = pendiente.strip()
-            pendiente = ""
-            return [cola] if cola else []
+    def feed(chunk: str | None) -> list[str]:
+        nonlocal pending_text
+        if chunk is None:
+            queue = pending_text.strip()
+            pending_text = ""
+            return [queue] if queue else []
 
-        pendiente += trozo
-        sueltas = []
+        pending_text += chunk
+        released = []
         while True:
-            frase, resto = _primera_frase(pendiente)
-            if frase is None:
+            phrase, rest = _first_sentence(pending_text)
+            if phrase is None:
                 break
-            pendiente = resto
-            sueltas.append(frase)
-        return sueltas
+            pending_text = rest
+            released.append(phrase)
+        return released
 
-    return alimentar
+    return feed
 
 
 def has_markdown(text: str) -> bool:
-    """Si trae algo que en voz alta no se puede pronunciar."""
+    """Whether it carries anything that cannot be pronounced out loud."""
     return any(patron.search(text) for patron in _MARKDOWN)
 
 
@@ -101,11 +103,11 @@ def has_emoji(text: str) -> bool:
 
 
 def looks_spanish(text: str) -> bool:
-    """Heurística barata para cazar respuestas que se fueron al inglés.
+    """Cheap heuristic to catch replies that drifted into English.
 
-    No pretende detectar idioma: solo mira si aparecen palabras funcionales
-    inglesas, que es como se manifiesta el fallo real —el modelo empieza en
-    castellano y se va— y no las tiene ningún texto castellano normal.
+    It does not try to detect the language: it only looks for English function
+    words, which is how the real failure shows up —the model starts in Spanish
+    and wanders off— and which no normal Spanish text contains.
     """
     palabras = set(re.findall(r"[a-záéíóúñü]+", text.lower()))
     if not palabras:
@@ -116,10 +118,10 @@ def looks_spanish(text: str) -> bool:
 
 
 def is_speakable(text: str, *, max_sentences: int = 3) -> tuple[bool, list[str]]:
-    """Comprueba que una respuesta sirva para decirse en voz alta.
+    """Checks that a reply is fit to be said out loud.
 
-    Devuelve si pasa y, si no, por qué. Los motivos se acumulan: una respuesta
-    puede fallar por varias cosas a la vez y conviene verlas todas.
+    Returns whether it passes and, if not, why. The reasons pile up: one reply
+    can fail for several things at once and it is worth seeing them all.
     """
     motivos = []
     if not text.strip():

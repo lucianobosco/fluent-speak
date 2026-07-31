@@ -1,11 +1,12 @@
-"""Punto de entrada de la interfaz.
+"""Entry point of the interface.
 
-Dos secciones, porque son dos cosas de naturaleza distinta: el **banco de
-pruebas** es archivo —ya ocurrió, está en JSON versionado, se consulta— y **en
-vivo** es la aplicación funcionando.
+Two sections, because they are two different kinds of thing: the **test bench**
+is an archive — it already happened, it lives in versioned JSON, you look it up —
+and **en vivo** is the application actually running.
 
-Cada página es su propio script, así que los imports pesados de una no los paga
-la otra: entrar a mirar una tabla no arrastra el simulador ni sus modelos.
+Each page is its own script, so the heavy imports of one are not paid by the
+other: dropping in to look at a table does not drag in the simulator or its
+models.
 """
 
 import streamlit as st
@@ -25,8 +26,30 @@ BANCO = [
     st.Page("paginas/voz.py", title="Voz · caja 3", icon="🔊", url_path="voz"),
 ]
 
-st.logo("https://placehold.co/1x1/00000000/00000000.png")
-st.sidebar.title("fluent-speak")
-st.sidebar.caption("Cuatro cajas, elegidas midiendo.")
+# The name goes in the sidebar header, above the navigation, which is where a
+# brand belongs — written with `st.sidebar.title` it landed *under* the list of
+# pages. Streamlit gives no API for that slot, so it is filled from the empty
+# space `st.logo` would have used.
+#
+# And no `st.logo`: it used to point at a 1x1 transparent PNG on an external
+# service, which showed up as a grey square and made every page load fetch an
+# image over the network — in an app meant to run offline in Docker.
+st.markdown(
+    """
+    <style>
+      [data-testid="stSidebarHeader"] { align-items: flex-start; height: auto; }
+      [data-testid="stLogoSpacer"] {
+        display: flex; flex-direction: column; flex: 1; height: auto; width: auto;
+      }
+      [data-testid="stLogoSpacer"]::before {
+        content: "fluent-speak"; font-size: 1.4rem; font-weight: 700; line-height: 1.25;
+      }
+      [data-testid="stLogoSpacer"]::after {
+        content: "Cuatro cajas, elegidas midiendo."; font-size: .8rem; opacity: .6;
+      }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
 
 st.navigation({"En vivo": EN_VIVO, "Banco de pruebas": BANCO}).run()

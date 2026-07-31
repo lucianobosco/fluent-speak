@@ -1,7 +1,7 @@
-"""La caja 3: recibe texto, devuelve audio.
+"""Box 3: takes text, returns audio.
 
-Sin hardware —no reproduce, solo genera— y sin estado más allá de los contadores
-de diagnóstico. Reproducir es cosa de quien la use.
+No hardware —it does not play anything back, it only generates— and no state
+beyond the diagnostic counters. Playing the audio is the caller's business.
 """
 
 from __future__ import annotations
@@ -15,12 +15,12 @@ from fluent_speak.voice.models import Speech
 
 
 class Voice:
-    """Texto a audio.
+    """Text to audio.
 
-    Uso:
+    Usage:
         v = Voice(VoiceConfig(engine="piper", voice="data/voces/daniela.onnx"))
-        habla = await v.say("Hola, ¿cómo va?")
-        open("salida.wav", "wb").write(habla.audio)
+        speech = await v.say("Hola, ¿cómo va?")
+        open("out.wav", "wb").write(speech.audio)
     """
 
     def __init__(self, config: VoiceConfig | None = None, engine: Engine | None = None) -> None:
@@ -29,27 +29,27 @@ class Voice:
         self.diagnostics = Diagnostics()
 
     async def say(self, text: str) -> Speech:
-        """Sintetiza un texto.
+        """Synthesise a piece of text.
 
-        Con texto vacío devuelve audio vacío en vez de fallar: es lo razonable
-        cuando el modelo que razona no contesta nada.
+        With empty text it returns empty audio instead of failing: that is the
+        sensible thing to do when the reasoning model answers nothing.
         """
         if not text.strip():
             return Speech(audio=b"", format="wav")
 
         try:
-            habla = await asyncio.to_thread(self._engine.synthesize, text)
+            speech = await asyncio.to_thread(self._engine.synthesize, text)
         except Exception as exc:
             self.diagnostics.record(Attempt(len(text), 0.0, 0.0, 0.0, error=str(exc)))
             raise
 
         self.diagnostics.record(
-            Attempt(len(text), habla.duration_s, habla.first_chunk_s, habla.elapsed_s)
+            Attempt(len(text), speech.duration_s, speech.first_chunk_s, speech.elapsed_s)
         )
-        return habla
+        return speech
 
     def warm_up(self) -> None:
-        """Carga el motor ahora, para que la primera frase no lo pague."""
+        """Load the engine now, so the first phrase does not pay for it."""
         self._engine.load()
 
     @property

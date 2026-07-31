@@ -1,7 +1,7 @@
-"""La caja 2: recibe audio, devuelve texto.
+"""Box 2: it takes audio and gives back text.
 
-Sin hardware y sin estado de conversación. Lo único que guarda son contadores de
-diagnóstico, que no cambian lo que devuelve.
+No hardware and no conversation state. The only thing it keeps are diagnostic
+counters, which do not change what it returns.
 """
 
 from __future__ import annotations
@@ -25,13 +25,13 @@ SAMPLE_RATE = 16000
 
 
 class Transcriber:
-    """Audio a texto.
+    """Audio to text.
 
-    Acepta tanto ficheros ya codificados (WAV, MP3, Ogg…) como PCM crudo, porque
-    quien graba no siempre puede entregar 16 kHz mono: casi ningún dispositivo
-    ALSA abre así.
+    It accepts both already encoded files (WAV, MP3, Ogg…) and raw PCM, because
+    whoever is recording cannot always hand over 16 kHz mono: hardly any ALSA
+    device opens that way.
 
-    Uso:
+    Usage:
         t = Transcriber()
         r = await t.transcribe(open("frase.wav", "rb").read())
         print(r.text)
@@ -51,52 +51,50 @@ class Transcriber:
         audio: bytes | RawAudio,
         language: str | None = None,
     ) -> Transcription:
-        """Transcribe un audio completo.
+        """Transcribe one complete piece of audio.
 
         Args:
-            audio: Bytes de un fichero de audio, o RawAudio si es PCM crudo y hay
-                que decir en qué formato viene.
-            language: Idioma forzado para esta llamada. None usa el de la config.
+            audio: The bytes of an audio file, or a RawAudio when it is raw PCM
+                and the format it comes in has to be stated.
+            language: Language forced for this call. None uses the one in the config.
 
         Returns:
-            La transcripción, vacía si no se reconoció nada.
+            The transcription, empty if nothing was recognised.
         """
         idioma = language if language is not None else self.config.language
-        inicio = time.monotonic()
+        started = time.monotonic()
 
         try:
-            entrada, duracion = self._preparar(audio)
-            segmentos, detectado = await asyncio.to_thread(self._engine.transcribe, entrada, idioma)
+            entry, duracion = self._preparar(audio)
+            segmentos, detectado = await asyncio.to_thread(self._engine.transcribe, entry, idioma)
         except Exception as exc:
-            self.diagnostics.record(Attempt(0.0, time.monotonic() - inicio, "", error=str(exc)))
+            self.diagnostics.record(Attempt(0.0, time.monotonic() - started, "", error=str(exc)))
             raise
 
-        transcurrido = time.monotonic() - inicio
-        texto = "".join(s.text for s in segmentos).strip()
+        elapsed = time.monotonic() - started
+        text = "".join(s.text for s in segmentos).strip()
 
-        self.diagnostics.record(
-            Attempt(duracion, transcurrido, texto, language=detectado or idioma)
-        )
+        self.diagnostics.record(Attempt(duracion, elapsed, text, language=detectado or idioma))
         return Transcription(
-            text=texto,
+            text=text,
             segments=segmentos,
             language=detectado or idioma,
             audio_duration_s=duracion,
-            elapsed_s=transcurrido,
+            elapsed_s=elapsed,
         )
 
     def warm_up(self) -> None:
-        """Carga el modelo ahora, para que la primera transcripción no lo pague."""
+        """Load the model now, so the first transcription does not pay for it."""
         if isinstance(self._engine, FasterWhisperEngine):
             self._engine.load()
 
-    # -- interno --------------------------------------------------------------
+    # -- internal --------------------------------------------------------------
 
     def _preparar(self, audio: bytes | RawAudio) -> tuple[Any, float]:
-        """Deja el audio como lo quiere el motor y calcula cuánto dura.
+        """Leave the audio the way the engine wants it and work out its duration.
 
-        Los ficheros codificados se pasan tal cual: faster-whisper los decodifica
-        con ffmpeg y evita una conversión de más.
+        Encoded files are passed straight through: faster-whisper decodes them
+        with ffmpeg, which saves one conversion.
         """
         import io
 
@@ -104,11 +102,11 @@ class Transcriber:
 
         if isinstance(audio, bytes):
             if is_encoded(audio):
-                # Se pasa tal cual: faster-whisper lo decodifica con ffmpeg y
-                # se evita una conversión de más
+                # Passed straight through: faster-whisper decodes it with ffmpeg
+                # and one conversion is saved
                 return io.BytesIO(audio), duration_of_encoded(audio)
             audio = RawAudio(audio)
 
         pcm = to_mono_16k(audio)
-        muestras = np.frombuffer(pcm, dtype=np.int16).astype(np.float32) / 32768.0
-        return muestras, len(muestras) / SAMPLE_RATE
+        samples = np.frombuffer(pcm, dtype=np.int16).astype(np.float32) / 32768.0
+        return samples, len(samples) / SAMPLE_RATE

@@ -1,8 +1,8 @@
-"""Normalización de audio a lo que espera el modelo.
+"""Normalising audio into what the model expects.
 
-Whisper quiere PCM mono a 16 kHz. Lo que llega puede ser cualquier cosa: un WAV
-del navegador, un MP3 de una síntesis, o PCM crudo de un grabador que abrió el
-micrófono en estéreo a 48 kHz porque es lo único que aceptaba el dispositivo.
+Whisper wants mono PCM at 16 kHz. What arrives can be anything: a WAV from the
+browser, an MP3 from a synthesis, or raw PCM from a recorder that opened the
+microphone in stereo at 48 kHz because that was the only thing the device took.
 """
 
 from __future__ import annotations
@@ -14,7 +14,7 @@ SAMPLE_RATE = 16000
 
 @dataclass(frozen=True)
 class RawAudio:
-    """PCM crudo con su formato declarado."""
+    """Raw PCM together with its declared format."""
 
     pcm: bytes
     sample_rate: int = SAMPLE_RATE
@@ -27,11 +27,11 @@ class RawAudio:
 
 
 def is_encoded(data: bytes) -> bool:
-    """True si son bytes de un fichero de audio, no PCM suelto.
+    """True when the bytes are an audio file, not bare PCM.
 
-    El MP3 sin etiqueta ID3 empieza por el sincronismo de trama MPEG y hay que
-    reconocerlo: tratarlo como PCM da ruido, y sobre ruido Whisper no calla,
-    inventa muletillas.
+    An MP3 without an ID3 tag starts with the MPEG frame sync and has to be
+    recognised: treating it as PCM yields noise, and over noise Whisper does not
+    stay quiet, it makes up filler words.
     """
     if len(data) < 4:
         return False
@@ -39,15 +39,16 @@ def is_encoded(data: bytes) -> bool:
         return True
     if data[:3] == b"ID3":
         return True
-    return data[0] == 0xFF and (data[1] & 0xE0) == 0xE0  # sincronismo MPEG
+    return data[0] == 0xFF and (data[1] & 0xE0) == 0xE0  # MPEG frame sync
 
 
 def duration_of_encoded(data: bytes) -> float:
-    """Segundos de un fichero de audio, sin decodificarlo entero.
+    """Seconds of an audio file, without decoding the whole thing.
 
-    El WAV la trae en la cabecera. Para el resto —MP3 sobre todo, que es lo que
-    devuelve edge-tts— se lee de los metadatos del contenedor con av, que ya
-    viene con faster-whisper. Sin esto, la velocidad de esos motores salía cero.
+    WAV carries it in the header. For the rest —MP3 above all, which is what
+    edge-tts returns— it is read from the container metadata with av, which
+    already ships with faster-whisper. Without this, the speed of those engines
+    came out as zero.
     """
     import io
     import wave
@@ -68,71 +69,71 @@ def duration_of_encoded(data: bytes) -> float:
         with av.open(io.BytesIO(data)) as contenedor:
             if contenedor.duration:
                 return contenedor.duration / av.time_base
-            pista = contenedor.streams.audio[0]
-            if pista.duration and pista.time_base:
-                return float(pista.duration * pista.time_base)
-    except Exception:  # noqa: BLE001 - formato ilegible: se informa cero
+            track = contenedor.streams.audio[0]
+            if track.duration and track.time_base:
+                return float(track.duration * track.time_base)
+    except Exception:  # noqa: BLE001 - unreadable format: report zero
         pass
     return 0.0
 
 
 def to_mono_16k(audio: RawAudio) -> bytes:
-    """Convierte a PCM mono de 16 kHz.
+    """Convert to mono PCM at 16 kHz.
 
-    Mezcla canales promediando y remuestrea. Con ratio entero (48k, 32k) se
-    promedian grupos, que además hace de filtro; si no, interpolación lineal,
-    suficiente para voz.
+    Channels are mixed by averaging, then the signal is resampled. With an
+    integer ratio (48k, 32k) groups of samples are averaged, which doubles as a
+    filter; otherwise linear interpolation, which is good enough for speech.
     """
     import numpy as np
 
     if not audio.pcm:
         return b""
 
-    muestras = np.frombuffer(audio.pcm, dtype=np.int16).astype(np.float32)
+    samples = np.frombuffer(audio.pcm, dtype=np.int16).astype(np.float32)
 
     if audio.channels > 1:
-        util = (len(muestras) // audio.channels) * audio.channels
-        muestras = muestras[:util].reshape(-1, audio.channels).mean(axis=1)
+        util = (len(samples) // audio.channels) * audio.channels
+        samples = samples[:util].reshape(-1, audio.channels).mean(axis=1)
 
     if audio.sample_rate != SAMPLE_RATE:
         if audio.sample_rate % SAMPLE_RATE == 0:
             factor = audio.sample_rate // SAMPLE_RATE
-            util = (len(muestras) // factor) * factor
-            muestras = muestras[:util].reshape(-1, factor).mean(axis=1)
+            util = (len(samples) // factor) * factor
+            samples = samples[:util].reshape(-1, factor).mean(axis=1)
         else:
-            destino = int(len(muestras) * SAMPLE_RATE / audio.sample_rate)
-            muestras = np.interp(
-                np.linspace(0, len(muestras) - 1, destino),
-                np.arange(len(muestras)),
-                muestras,
+            target = int(len(samples) * SAMPLE_RATE / audio.sample_rate)
+            samples = np.interp(
+                np.linspace(0, len(samples) - 1, target),
+                np.arange(len(samples)),
+                samples,
             )
 
-    return np.clip(muestras, -32768, 32767).astype(np.int16).tobytes()
+    return np.clip(samples, -32768, 32767).astype(np.int16).tobytes()
 
 
 def apply_gain(pcm: bytes, gain: float) -> bytes:
-    """Sube o baja el volumen, recortando para no desbordar el entero."""
+    """Turn the volume up or down, clipping so the integer does not overflow."""
     if gain == 1.0 or not pcm:
         return pcm
 
     import numpy as np
 
-    muestras = np.frombuffer(pcm, dtype=np.int16).astype(np.float32) * gain
-    return np.clip(muestras, -32768, 32767).astype(np.int16).tobytes()
+    samples = np.frombuffer(pcm, dtype=np.int16).astype(np.float32) * gain
+    return np.clip(samples, -32768, 32767).astype(np.int16).tobytes()
 
 
 def level(pcm: bytes) -> int:
-    """Nivel de 0 a 100 en escala de decibelios, como un vúmetro.
+    """Level from 0 to 100 on a decibel scale, like a VU meter.
 
-    Lineal no sirve: la voz vive entre -40 y -10 dBFS y se aplastaría contra el
-    cero. Se mapea [-60, 0] dBFS a [0, 100].
+    A linear scale is no use: speech lives between -40 and -10 dBFS and would be
+    squashed against zero. [-60, 0] dBFS is mapped to [0, 100].
     """
     import numpy as np
 
     if not pcm:
         return 0
-    muestras = np.frombuffer(pcm, dtype=np.int16).astype(np.float32) / 32768.0
-    rms = float(np.sqrt(np.mean(muestras**2)))
+    samples = np.frombuffer(pcm, dtype=np.int16).astype(np.float32) / 32768.0
+    rms = float(np.sqrt(np.mean(samples**2)))
     if rms <= 0:
         return 0
     dbfs = 20 * np.log10(rms)

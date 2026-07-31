@@ -1,1 +1,1 @@
-"""La interfaz. Solo lee: no mide nada ni carga modelos."""
+"""The interface. Read-only: it measures nothing and loads no models."""

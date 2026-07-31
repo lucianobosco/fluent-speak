@@ -1,8 +1,8 @@
-"""Lo que comparten las páginas: lectura de resultados, canal y veredicto.
+"""What the pages share: reading results, the channel and the verdict widget.
 
-Todo el trabajo de entrada y salida vive acá y va cacheado. La interfaz **no
-mide nada** ni carga modelos: lee lo que dejaron los barridos y lo que el
-simulador publica en Redis.
+All the input/output work lives here and is cached. The interface **measures
+nothing** and loads no models: it reads what the sweeps left behind and what the
+simulator publishes on Redis.
 """
 
 from __future__ import annotations
@@ -13,27 +13,27 @@ from pathlib import Path
 
 import streamlit as st
 
-HISTORICOS = Path("benchmarks")
+ARCHIVE = Path("benchmarks")
 CONFIG = Path("config")
 
-# Lo recién medido, antes de versionarlo con `make save`
-RESULTADOS_TRANSCRIPTOR = Path("data/benchmark.json")
-RESULTADOS_VOZ = Path("data/benchmark-voz.json")
-RESULTADOS_CEREBRO = Path("data/benchmark-cerebro.json")
+# Freshly measured, before versioning it with `make save`
+RESULTS_TRANSCRIBER = Path("data/benchmark.json")
+RESULTS_VOICE = Path("data/benchmark-voz.json")
+RESULTS_BRAIN = Path("data/benchmark-cerebro.json")
 
 
-def ultimas_mediciones(patron: str) -> list[Path]:
-    """Las mediciones guardadas, de la más nueva a la más vieja.
+def saved_measurements(patron: str) -> list[Path]:
+    """The saved measurements, newest first.
 
-    Se versionan a propósito en benchmarks/, así que la interfaz tiene que
-    dejar mirarlas todas y no solo la última.
+    They are versioned in benchmarks/ on purpose, so the interface has to let
+    you look at all of them and not only at the latest one.
     """
-    return sorted(HISTORICOS.glob(patron), reverse=True)
+    return sorted(ARCHIVE.glob(patron), reverse=True)
 
 
-def elegir_medicion(reciente: Path, patron: str) -> Path | None:
-    """Selector de qué medición mirar: la recién hecha o cualquier guardada."""
-    opciones = ultimas_mediciones(patron)
+def pick_measurement(reciente: Path, patron: str) -> Path | None:
+    """Selector for which measurement to look at: the fresh one or any saved one."""
+    opciones = saved_measurements(patron)
     if reciente.is_file() and reciente not in opciones:
         opciones.insert(0, reciente)
     if not opciones:
@@ -50,148 +50,149 @@ def elegir_medicion(reciente: Path, patron: str) -> Path | None:
 
 
 @st.cache_data(show_spinner=False)
-def _texto(ruta: str, _mtime: float) -> str:
-    """El mtime entra en la clave: tocar el fichero invalida la caché solo."""
+def _read_text(ruta: str, _mtime: float) -> str:
+    """The mtime is part of the key: touching the file invalidates only its cache entry."""
     return Path(ruta).read_text(encoding="utf-8")
 
 
-def leer(origen: Path, parser):
-    """Parsea un fichero de resultados, sin releerlo en cada movimiento de slider."""
+def load_results(source: Path, parser):
+    """Parse a results file, without re-reading it on every slider move."""
     import json
 
-    return parser(json.loads(_texto(str(origen), origen.stat().st_mtime)))
+    return parser(json.loads(_read_text(str(source), source.stat().st_mtime)))
 
 
 @st.cache_resource(ttl=300)
-def _conexion():
-    """La conexión a Redis, una por servidor y no una nueva en cada refresco."""
+def _connection():
+    """The Redis connection: one per server, not a new one on every refresh."""
     from fluent_speak.channel import _client
 
     return _client()
 
 
-def canal():
-    """El canal, construido de nuevo en cada ejecución sobre la conexión cacheada.
+def channel():
+    """The channel, rebuilt on every run on top of the cached connection.
 
-    Lo que se cachea es la conexión, no el objeto. Cachear el `Channel` entero
-    guardaba una instancia de la **clase vieja**: al tocar `channel.py` la
-    página seguía usando el objeto anterior y fallaba con AttributeError hasta
-    reiniciar el contenedor. Construirlo es gratis; la conexión no.
+    What gets cached is the connection, not the object. Caching the whole
+    `Channel` kept an instance of the **old class** alive: touching
+    `channel.py` left the page using the previous object, failing with
+    AttributeError until the container was restarted. Building it is free; the
+    connection is not.
     """
     from fluent_speak.channel import Channel
 
-    return Channel(_conexion())
+    return Channel(_connection())
 
 
-# ── Qué está puesto de verdad ───────────────────────────────────────
+# ── What is actually installed ──────────────────────────────────────
 
 
 @dataclass(frozen=True)
-class Puesto:
-    """Lo que hay en config/, que no siempre es lo que elige la regla."""
+class Installed:
+    """What sits in config/, which is not always what the rule picks."""
 
-    etiqueta: str
+    label: str
     detalle: str
 
 
-def puesto_transcriptor() -> Puesto:
+def installed_transcriber() -> Installed:
     from fluent_speak.transcriber import TranscriberConfig
 
     c = TranscriberConfig.load(CONFIG / "transcriber.toml")
-    return Puesto(f"{c.model} · {c.device} · {c.compute_type}", f"idioma {c.language}")
+    return Installed(f"{c.model} · {c.device} · {c.compute_type}", f"idioma {c.language}")
 
 
-def puesto_voz() -> Puesto:
+def installed_voice() -> Installed:
     from fluent_speak.voice import VoiceConfig
 
     c = VoiceConfig.load(CONFIG / "voice.toml")
-    nombre = Path(c.voice).stem if "/" in c.voice else c.voice
-    return Puesto(f"{c.engine} · {nombre}", f"velocidad {c.speed}")
+    name = Path(c.voice).stem if "/" in c.voice else c.voice
+    return Installed(f"{c.engine} · {name}", f"velocidad {c.speed}")
 
 
-def puesto_cerebro() -> Puesto:
+def installed_brain() -> Installed:
     from fluent_speak.brain import BrainConfig
 
     c = BrainConfig.load(CONFIG / "brain.toml")
-    return Puesto(c.model, f"{c.engine}, recuerda {c.history_turns} turnos")
+    return Installed(c.model, f"{c.engine}, recuerda {c.history_turns} turnos")
 
 
-def veredicto(regla: str | None, motivo: str, puesto: Puesto, porque: str = "") -> None:
-    """Muestra siempre las dos cosas: qué elige la regla y qué está puesto.
+def verdict(regla: str | None, reason: str, puesto: Installed, porque: str = "") -> None:
+    """Always show both things: what the rule picks and what is installed.
 
-    Separarlas es deliberado. En dos de las tres cajas se desobedeció la regla a
-    conciencia, y esconderlo detrás de un trofeo verde haría que la pantalla
-    dijera lo contrario de lo que el proyecto sostiene.
+    Keeping them apart is deliberate. In two of the three boxes the rule was
+    knowingly disobeyed, and hiding that behind a green trophy would make the
+    screen say the opposite of what the project argues.
     """
-    coinciden = bool(regla) and regla in puesto.etiqueta
+    coinciden = bool(regla) and regla in puesto.label
 
     if coinciden:
-        st.success(f"**Lo que está puesto es lo que elige la regla** — {motivo}", icon="🏆")
+        st.success(f"**Lo que está puesto es lo que elige la regla** — {reason}", icon="🏆")
         return
 
-    izquierda, derecha = st.columns(2)
-    with izquierda:
-        st.info(f"**La regla elige** · {regla or 'nada'}\n\n{motivo}", icon="🏆")
-    with derecha:
+    left, right = st.columns(2)
+    with left:
+        st.info(f"**La regla elige** · {regla or 'nada'}\n\n{reason}", icon="🏆")
+    with right:
         st.warning(
-            f"**Lo que está puesto** · {puesto.etiqueta}\n\n"
+            f"**Lo que está puesto** · {puesto.label}\n\n"
             f"{porque or 'Ver RESULTS.md para el porqué.'}",
             icon="📌",
         )
 
 
-def criterio(titulo: str, cambiado: bool, cuerpo) -> None:
-    """Los sliders de umbral, pegados al veredicto y no sueltos en el sidebar.
+def criterion(title: str, changed: bool, body) -> None:
+    """The threshold sliders, next to the verdict instead of loose in the sidebar.
 
-    Con el valor visible en la cabecera aunque esté plegado: un criterio
-    cambiado no puede ser invisible, porque entonces la tabla ordenada bajo un
-    criterio inventado parece la verdad.
+    With the value visible in the header even when collapsed: a criterion you
+    changed cannot be invisible, because then a table sorted under a made-up
+    criterion looks like the truth.
     """
-    marca = " ⚠️ cambiado por vos" if cambiado else " (el de la regla)"
-    with st.expander(f"Criterio: {titulo}{marca}", expanded=cambiado):
-        cuerpo()
+    mark = " ⚠️ cambiado por vos" if changed else " (el de la regla)"
+    with st.expander(f"Criterio: {title}{mark}", expanded=changed):
+        body()
 
 
-def recordado(clave: str, por_defecto):
-    """Devuelve el valor de un widget y hace que sobreviva al cambio de página.
+def remembered(clave: str, default_):
+    """Return a widget's value and make it survive a page change.
 
-    Streamlit tira el estado de los widgets que no se pintaron en la ejecución
-    anterior; devolvérselo a sí mismo es lo que evita que un umbral se resetee
-    cuando volvés a la página.
+    Streamlit throws away the state of widgets that were not painted on the
+    previous run; handing the value back to itself is what keeps a threshold
+    from resetting when you come back to the page.
     """
-    st.session_state.setdefault(clave, por_defecto)
+    st.session_state.setdefault(clave, default_)
     st.session_state[clave] = st.session_state[clave]
     return st.session_state[clave]
 
 
-# ── Diferencias palabra a palabra ───────────────────────────────────
+# ── Word-by-word differences ────────────────────────────────────────
 
 
-def diff_palabras(dicho: str, oido: str) -> str:
-    """Marca solo lo que cambió al pasar por la voz y el transcriptor.
+def word_diff(said: str, ear: str) -> str:
+    """Mark only what changed on the way through the voice and the transcriber.
 
-    Repetir la frase entera obliga a cazar a ojo la palabra distinta. Lo que
-    interesa es esa palabra, no la frase.
+    Repeating the whole phrase forces you to hunt for the odd word by eye. What
+    matters is that word, not the phrase.
     """
     from fluent_speak.benchmark.wer import normalize
 
-    a, b = dicho.split(), oido.split()
+    a, b = said.split(), ear.split()
     comparador = difflib.SequenceMatcher(None, [normalize(p) for p in a], [normalize(p) for p in b])
 
-    partes: list[str] = []
-    for etiqueta, i1, i2, j1, j2 in comparador.get_opcodes():
-        if etiqueta == "equal":
-            partes.append(" ".join(b[j1:j2]))
-        elif etiqueta == "delete":
-            partes.append(f"~~{' '.join(a[i1:i2])}~~")
-        elif etiqueta == "insert":
-            partes.append(f"**{' '.join(b[j1:j2])}**")
+    parts: list[str] = []
+    for label, i1, i2, j1, j2 in comparador.get_opcodes():
+        if label == "equal":
+            parts.append(" ".join(b[j1:j2]))
+        elif label == "delete":
+            parts.append(f"~~{' '.join(a[i1:i2])}~~")
+        elif label == "insert":
+            parts.append(f"**{' '.join(b[j1:j2])}**")
         else:
-            partes.append(f"~~{' '.join(a[i1:i2])}~~ **{' '.join(b[j1:j2])}**")
-    return " ".join(p for p in partes if p)
+            parts.append(f"~~{' '.join(a[i1:i2])}~~ **{' '.join(b[j1:j2])}**")
+    return " ".join(p for p in parts if p)
 
 
-def ayuda(texto: str) -> None:
-    """Un bloque de 'qué mide cada columna', plegado."""
+def column_help(text: str) -> None:
+    """A collapsed 'what each column measures' block."""
     with st.expander("Qué mide cada columna"):
-        st.markdown(texto)
+        st.markdown(text)

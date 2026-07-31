@@ -1,4 +1,4 @@
-"""Lo que entra y lo que sale de la caja 4."""
+"""What goes into and what comes out of box 4."""
 
 from __future__ import annotations
 
@@ -7,10 +7,10 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class Message:
-    """Un turno de la conversación.
+    """One turn of the conversation.
 
-    `role` es "system", "user" o "assistant": los tres nombres que entienden
-    tanto Ollama como las APIs de la nube.
+    `role` is "system", "user" or "assistant": the three names understood by
+    both Ollama and the cloud APIs.
     """
 
     role: str
@@ -19,16 +19,17 @@ class Message:
 
 @dataclass(frozen=True)
 class Reply:
-    """La respuesta del modelo y lo que costó producirla.
+    """The model's reply and what it cost to produce it.
 
     Attributes:
-        text: La respuesta entera.
-        first_token_s: Cuánto tardó en llegar el primer trozo.
-        first_sentence_s: Cuánto tardó en haber una **frase completa**. Es el
-            número que manda: la caja 3 puede empezar a hablar en cuanto hay un
-            punto, así que el primer token no sirve de nada por sí solo.
-        elapsed_s: Total hasta tener la respuesta entera.
-        tokens: Cuántos generó, si el motor lo dice.
+        text: The whole reply.
+        first_token_s: How long the first chunk took to arrive.
+        first_sentence_s: How long it took until there was one **complete
+            sentence**. This is the number that matters: box 3 can start
+            speaking as soon as there is a full stop, so the first token is
+            worth nothing on its own.
+        elapsed_s: Total time until the whole reply is in.
+        tokens: How many it generated, if the engine says so.
     """
 
     text: str

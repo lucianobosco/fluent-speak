@@ -1,15 +1,15 @@
-"""Caja 3: texto a audio.
+"""Box 3: text to audio.
 
 from fluent_speak.voice import Voice, VoiceConfig
 
 v = Voice(VoiceConfig(engine="piper", voice="data/voces/es_AR-daniela-high.onnx"))
-habla = await v.say("Hola, ¿cómo va?")
+speech = await v.say("Hola, ¿cómo va?")
 """
 
 from fluent_speak.voice.config import VoiceConfig
 from fluent_speak.voice.diagnostics import Attempt, Diagnostics
 from fluent_speak.voice.engines import (
-    MOTORES,
+    ENGINES,
     EdgeEngine,
     Engine,
     PiperEngine,
@@ -21,7 +21,7 @@ from fluent_speak.voice.module import Voice
 from fluent_speak.voice.wav import pcm_to_wav
 
 __all__ = [
-    "MOTORES",
+    "ENGINES",
     "Attempt",
     "Diagnostics",
     "EdgeEngine",

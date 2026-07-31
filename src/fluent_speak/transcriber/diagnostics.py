@@ -1,8 +1,9 @@
-"""Diagnóstico del transcriptor: qué hizo, cuánto tardó y qué descartó.
+"""Transcriber diagnostics: what it did, how long it took and what it dropped.
 
-Sin esto la caja es opaca: no se sabe si va lenta porque el modelo carga, porque
-el audio es largo o porque llega basura. Vive dentro del módulo para que quien
-lo use no tenga que montar su propio registro.
+Without this the box is opaque: there is no telling whether it is slow because
+the model is loading, because the audio is long, or because garbage is coming
+in. It lives inside the module so that whoever uses it does not have to set up
+their own bookkeeping.
 """
 
 from __future__ import annotations
@@ -13,7 +14,7 @@ from dataclasses import dataclass, field
 
 @dataclass(frozen=True)
 class Attempt:
-    """Un intento de transcripción, salga texto o no."""
+    """One transcription attempt, whether or not any text came out of it."""
 
     audio_duration_s: float
     elapsed_s: float
@@ -32,7 +33,7 @@ class Attempt:
 
 @dataclass
 class Diagnostics:
-    """Contadores y últimos intentos. Acotado: vive en memoria."""
+    """Counters and the most recent attempts. Bounded: it lives in memory."""
 
     max_history: int = 50
     total: int = 0
@@ -57,21 +58,22 @@ class Diagnostics:
 
     @property
     def average_speed_ratio(self) -> float:
-        """Veces más rápido que tiempo real. Por debajo de 1 no sirve para hablar."""
+        """Times faster than real time. Below 1 it is no good for conversation."""
         if not self.total_elapsed_s:
             return 0.0
         return self.total_audio_s / self.total_elapsed_s
 
     @property
     def empty_rate(self) -> float:
-        """Proporción de intentos que no devolvieron nada.
+        """Share of attempts that returned nothing.
 
-        Alta suele significar que llega ruido o silencio, no que el modelo falle.
+        A high value usually means noise or silence is coming in, not that the
+        model is failing.
         """
         return self.empty / self.total if self.total else 0.0
 
     def summary(self) -> dict:
-        """Resumen plano, listo para enseñar o serializar."""
+        """Flat summary, ready to display or serialise."""
         return {
             "total": self.total,
             "vacíos": self.empty,

@@ -1,12 +1,13 @@
-"""Motores de razonamiento, cada uno detrás del mismo protocolo.
+"""Reasoning engines, each one behind the same protocol.
 
-Hoy hay uno solo, Ollama por HTTP. El protocolo existe igual porque es lo que
-permite doblarlo en los tests —que corren sin GPU y sin red— y porque añadir la
-nube después es escribir otra clase, no tocar la caja.
+Today there is only one, Ollama over HTTP. The protocol exists anyway because it
+is what lets the tests stub it out —they run with no GPU and no network— and
+because adding a cloud backend later means writing another class, not touching
+the box.
 
-Todos entregan la respuesta en trozos. No es un lujo: la caja 3 puede empezar a
-hablar en cuanto hay una frase completa, así que esperar a la respuesta entera
-duplicaría la espera que se nota.
+They all deliver the reply in chunks. That is not a luxury: box 3 can start
+speaking as soon as there is one complete sentence, so waiting for the whole
+reply would double the latency you actually notice.
 """
 
 from __future__ import annotations
@@ -21,29 +22,29 @@ from fluent_speak.brain.models import Message
 
 
 class Engine(Protocol):
-    """Lo mínimo que tiene que saber hacer un motor de razonamiento."""
+    """The bare minimum a reasoning engine has to know how to do."""
 
     name: str
 
     def stream(self, messages: list[Message]) -> Iterator[str]:
-        """Va soltando la respuesta en trozos, según la genera."""
+        """Releases the reply in chunks, as it is generated."""
         ...
 
     def load(self) -> None:
-        """Deja el motor listo. Separado para poder pagar el coste cuando uno quiera."""
+        """Gets the engine ready. Separate so the cost can be paid when we choose to."""
         ...
 
     def list_models(self) -> list[str]:
-        """Qué modelos hay. Lista vacía si el motor no responde, nunca excepción."""
+        """Which models are available. Empty list if the engine is down, never an exception."""
         ...
 
 
 class OllamaEngine(Engine):
-    """Ollama por HTTP.
+    """Ollama over HTTP.
 
-    El modelo vive en otro contenedor y sigue cargado entre llamadas, que es
-    justo lo que hace falta: cargar uno de 8B cuesta segundos y pagarlo en cada
-    turno haría la conversación inservible.
+    The model lives in another container and stays loaded between calls, which
+    is exactly what is needed: loading an 8B model costs seconds, and paying
+    that on every turn would make the conversation useless.
     """
 
     name = "ollama"
@@ -56,7 +57,7 @@ class OllamaEngine(Engine):
         if self._cliente is None:
             try:
                 import httpx
-            except ImportError as exc:  # pragma: no cover - httpx es dependencia del núcleo
+            except ImportError as exc:  # pragma: no cover - httpx is a core dependency
                 raise RuntimeError(
                     "httpx es necesario para hablar con Ollama. Instalalo con: pip install httpx"
                 ) from exc
@@ -67,17 +68,17 @@ class OllamaEngine(Engine):
         return self._cliente
 
     def load(self) -> None:
-        """Carga el modelo en la GPU sin generar nada, para no pagarlo en el primer turno."""
-        cliente = self._get_client()
-        respuesta = cliente.post(
+        """Loads the model onto the GPU without generating anything, so the first turn is free."""
+        client = self._get_client()
+        reply = client.post(
             "/api/generate",
             json={"model": self._config.model, "prompt": "", "stream": False},
         )
-        respuesta.raise_for_status()
+        reply.raise_for_status()
 
     def stream(self, messages: list[Message]) -> Iterator[str]:
-        cliente = self._get_client()
-        cuerpo = {
+        client = self._get_client()
+        body = {
             "model": self._config.model,
             "messages": [{"role": m.role, "content": m.content} for m in messages],
             "stream": True,
@@ -88,64 +89,67 @@ class OllamaEngine(Engine):
                 "repeat_last_n": self._config.repeat_last_n,
             },
         }
-        # "think": false NO apaga el razonamiento en Ollama 0.32: lo que hace es
-        # dejar de separarlo, y entonces el modelo vuelca su monólogo interno
-        # dentro de la respuesta. Omitiendo el campo, Ollama lo manda a
-        # `message.thinking`, que aquí se ignora, y `content` queda limpio.
-        # Eso sí: el contenido no empieza a salir hasta que el modelo terminó de
-        # pensar, y ese retraso cuenta, que es exactamente lo que hay que medir.
+        # "think": false does NOT turn reasoning off in Ollama 0.32: what it does
+        # is stop keeping it apart, and then the model dumps its inner monologue
+        # into the reply. By omitting the field, Ollama sends it to
+        # `message.thinking`, which is ignored here, and `content` stays clean.
+        # Mind you: content does not start coming out until the model has
+        # finished thinking, and that delay counts — which is exactly what has
+        # to be measured.
         if self._config.think:
-            cuerpo["think"] = True
-        with cliente.stream("POST", "/api/chat", json=cuerpo) as respuesta:
-            respuesta.raise_for_status()
-            for linea in respuesta.iter_lines():
-                if not linea:
+            body["think"] = True
+        with client.stream("POST", "/api/chat", json=body) as reply:
+            reply.raise_for_status()
+            for line in reply.iter_lines():
+                if not line:
                     continue
-                trozo = json.loads(linea)
-                if trozo.get("error"):
-                    raise RuntimeError(f"Ollama: {trozo['error']}")
-                # Solo `content`: el razonamiento va en `thinking` y no se dice
-                contenido = trozo.get("message", {}).get("content", "")
+                chunk = json.loads(line)
+                if chunk.get("error"):
+                    raise RuntimeError(f"Ollama: {chunk['error']}")
+                # Only `content`: the reasoning goes in `thinking` and is not spoken
+                contenido = chunk.get("message", {}).get("content", "")
                 if contenido:
                     yield contenido
-                if trozo.get("done"):
+                if chunk.get("done"):
                     break
 
     def list_models(self) -> list[str]:
-        """Qué modelos tiene descargados. Vacío si no contesta: no es un error fatal."""
+        """Which models it has downloaded. Empty if it does not answer: that is not fatal."""
         try:
-            respuesta = self._get_client().get("/api/tags")
-            respuesta.raise_for_status()
-            return sorted(m["name"] for m in respuesta.json().get("models", []))
-        except Exception:  # noqa: BLE001 - preguntar qué hay no debería tumbar nada
+            reply = self._get_client().get("/api/tags")
+            reply.raise_for_status()
+            return sorted(m["name"] for m in reply.json().get("models", []))
+        except Exception:  # noqa: BLE001 - asking what is there should not bring anything down
             return []
 
     def vram_mb(self) -> int:
-        """Cuánta VRAM ocupa **este** modelo.
+        """How much VRAM **this** model takes up.
 
-        Filtrando por nombre, no sumando lo que haya: Ollama deja los modelos
-        cargados unos minutos después de usarlos, así que en un barrido conviven
-        varios y el total no diría nada de ninguno.
+        Filtering by name rather than adding up whatever is loaded: Ollama keeps
+        models on the GPU for a few minutes after they are used, so during a
+        sweep several of them coexist and the total would say nothing about any
+        of them.
         """
         try:
-            respuesta = self._get_client().get("/api/ps")
-            respuesta.raise_for_status()
-            # Ollama devuelve el nombre con la etiqueta puesta ("phi4-mini:latest")
-            # aunque se haya pedido sin ella, así que se comparan normalizados
-            buscado = _sin_latest(self._config.model)
-            for cargado in respuesta.json().get("models", []):
-                nombres = {
-                    _sin_latest(cargado.get("name", "")),
-                    _sin_latest(cargado.get("model", "")),
+            reply = self._get_client().get("/api/ps")
+            reply.raise_for_status()
+            # Ollama returns the name with the tag attached ("phi4-mini:latest")
+            # even when it was asked for without one, so names are compared
+            # normalized
+            wanted = _without_latest(self._config.model)
+            for loaded in reply.json().get("models", []):
+                names = {
+                    _without_latest(loaded.get("name", "")),
+                    _without_latest(loaded.get("model", "")),
                 }
-                if buscado in nombres:
-                    return cargado.get("size_vram", 0) // (1024 * 1024)
+                if wanted in names:
+                    return loaded.get("size_vram", 0) // (1024 * 1024)
             return 0
-        except Exception:  # noqa: BLE001 - la VRAM es informativa, no crítica
+        except Exception:  # noqa: BLE001 - VRAM is informative, not critical
             return 0
 
     def unload(self) -> None:
-        """Saca el modelo de la GPU. Entre medidas, para que no se pisen."""
+        """Takes the model off the GPU. Between measurements, so they don't overlap."""
         with contextlib.suppress(Exception):
             self._get_client().post(
                 "/api/generate",
@@ -153,20 +157,20 @@ class OllamaEngine(Engine):
             )
 
 
-def _sin_latest(nombre: str) -> str:
-    return nombre[: -len(":latest")] if nombre.endswith(":latest") else nombre
+def _without_latest(name: str) -> str:
+    return name[: -len(":latest")] if name.endswith(":latest") else name
 
 
-MOTORES: dict[str, type[Engine]] = {
+ENGINES: dict[str, type[Engine]] = {
     "ollama": OllamaEngine,
 }
 
 
 def build(config: BrainConfig) -> Engine:
-    """Devuelve el motor que pida la configuración."""
-    clase = MOTORES.get(config.engine)
-    if clase is None:
+    """Returns the engine the configuration asks for."""
+    cls_ = ENGINES.get(config.engine)
+    if cls_ is None:
         raise ValueError(
-            f"Motor de razonamiento desconocido: {config.engine!r}. Hay: {list(MOTORES)}"
+            f"Motor de razonamiento desconocido: {config.engine!r}. Hay: {list(ENGINES)}"
         )
-    return clase(config)
+    return cls_(config)

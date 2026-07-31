@@ -1,4 +1,4 @@
-"""Caja 3: de texto a audio."""
+"""Box 3: from text to audio."""
 
 from pathlib import Path
 
@@ -7,14 +7,14 @@ import streamlit as st
 
 from fluent_speak.benchmark import voice_runner
 from fluent_speak.ui.comun import (
-    RESULTADOS_VOZ,
-    ayuda,
-    criterio,
-    elegir_medicion,
-    leer,
-    puesto_voz,
-    recordado,
-    veredicto,
+    RESULTS_VOICE,
+    column_help,
+    criterion,
+    installed_voice,
+    load_results,
+    pick_measurement,
+    remembered,
+    verdict,
 )
 
 st.title("La voz · de texto a audio")
@@ -23,23 +23,23 @@ st.caption(
     "las tienen. Nada clonado."
 )
 
-origen = elegir_medicion(RESULTADOS_VOZ, "*-benchmark-voz-*.json")
-if origen is None:
+source = pick_measurement(RESULTS_VOICE, "*-benchmark-voz-*.json")
+if source is None:
     st.info("Todavía no hay resultados de voz. Ejecutá `make bench-voice`.")
     st.stop()
 
-resultados = leer(
-    origen, lambda c: [voice_runner.VoiceResult(**r) for r in c.get("resultados", [])]
+results = load_results(
+    source, lambda c: [voice_runner.VoiceResult(**r) for r in c.get("resultados", [])]
 )
-validos = [r for r in resultados if not r.error]
+valid = [r for r in results if not r.error]
 
-techo = recordado("techo_voz", 0.05)
-ganador, motivo = voice_runner.pick_winner(resultados, max_wer=techo)
+cap = remembered("techo_voz", 0.05)
+winner, reason = voice_runner.pick_winner(results, max_wer=cap)
 
-veredicto(
-    ganador.label if ganador else None,
-    motivo,
-    puesto_voz(),
+verdict(
+    winner.label if winner else None,
+    reason,
+    installed_voice(),
     porque=(
         "Tomás es el único primero en las dos mediciones, con y sin chuleta. La voz que "
         "elige la regla solo baja del techo **gracias** a la chuleta del transcriptor, y "
@@ -62,7 +62,7 @@ def _controles() -> None:
         st.rerun()
 
 
-criterio(f"descartar por encima del {techo:.0%} de WER de vuelta", techo != 0.05, _controles)
+criterion(f"descartar por encima del {cap:.0%} de WER de vuelta", cap != 0.05, _controles)
 
 st.error(
     "**Ojo: este número mide la tubería, no la voz.** Al transcriptor se le pasa de "
@@ -73,7 +73,7 @@ st.error(
     icon="⚠️",
 )
 
-ayuda("""
+column_help("""
 **WER de vuelta** — Se le hace decir una frase que ya conocemos, ese audio se transcribe
 con la caja 2 y se compara con el original. Si la máquina no la entiende, vos tampoco.
 Lo que **no** te dice es si suena natural ni si levanta la entonación al preguntar: una
@@ -100,7 +100,7 @@ st.dataframe(
                 "Veces tiempo real": round(r.speed_ratio, 1),
                 "Error": r.error or "",
             }
-            for r in resultados
+            for r in results
         ]
     ).sort_values("WER de vuelta", na_position="last"),
     width="stretch",
@@ -120,26 +120,26 @@ st.caption(
     "Ni la inteligibilidad ni el inglés dicen si suena natural, y la entonación de las "
     "preguntas no la mide ninguna métrica. Eso solo lo decide tu oído."
 )
-for r in validos:
+for r in valid:
     if not r.sample_path or not Path(r.sample_path).is_file():
         continue
     st.markdown(
         f"**{r.label}** — {r.wer:.1%} de WER, inglés {r.english_ok}/{r.english_total}, "
         f"{r.first_chunk_s:.2f}s al primer audio"
     )
-    izquierda, derecha = st.columns(2)
-    with izquierda:
+    left, right = st.columns(2)
+    with left:
         st.caption("Frase con extranjerismos")
         ruta = Path(r.sample_path)
         st.audio(ruta.read_bytes(), format=f"audio/{ruta.suffix[1:]}")
-    with derecha:
+    with right:
         if r.question_sample_path and Path(r.question_sample_path).is_file():
             st.caption("Pregunta, para juzgar la entonación")
             ruta = Path(r.question_sample_path)
             st.audio(ruta.read_bytes(), format=f"audio/{ruta.suffix[1:]}")
 
-if validos:
+if valid:
     st.subheader("Qué entendió el transcriptor")
-    elegido = st.selectbox("Voz", [r.label for r in validos], key="detalle_voz")
-    r = next(x for x in validos if x.label == elegido)
+    chosen = st.selectbox("Voz", [r.label for r in valid], key="detalle_voz")
+    r = next(x for x in valid if x.label == chosen)
     st.dataframe(pd.DataFrame(r.samples), width="stretch", hide_index=True)

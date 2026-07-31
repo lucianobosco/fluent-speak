@@ -1,11 +1,11 @@
-"""La caja 4: recibe texto, devuelve texto.
+"""Box 4: it takes text and gives back text.
 
-Es la única de las tres con estado: se acuerda de lo que se dijo antes. Ese
-historial es suyo y no se comparte, que es lo que permite tener dos cerebros
-distintos hablando entre sí sobre el mismo motor.
+It is the only one of the three with state: it remembers what was said before.
+That history belongs to it and is not shared, which is what makes it possible to
+have two different brains talking to each other over the same engine.
 
-No sabe nada de audio. Lo que le llega ya es texto y lo que devuelve lo dirá
-otro.
+It knows nothing about audio. What reaches it is already text, and what it
+returns will be spoken by someone else.
 """
 
 from __future__ import annotations
@@ -20,19 +20,19 @@ from fluent_speak.brain.engines import Engine, build
 from fluent_speak.brain.models import Message, Reply
 from fluent_speak.brain.text import sentence_buffer, split_sentences
 
-_FIN = object()  # centinela para cerrar la cola del productor
+_END = object()  # sentinel that closes the producer's queue
 
 
 class Brain:
-    """Texto a texto, con memoria.
+    """Text to text, with memory.
 
-    Uso:
-        cerebro = Brain(BrainConfig(model="qwen3:4b"))
-        respuesta = await cerebro.think("¿me escuchás?")
+    Usage:
+        brain = Brain(BrainConfig(model="qwen3:4b"))
+        reply = await brain.think("¿me escuchás?")
 
-        # o, para ir hablando mientras todavía escribe:
-        async for frase in cerebro.think_aloud("contame algo"):
-            await voz.say(frase)
+        # or, to start speaking while it is still writing:
+        async for phrase in brain.think_aloud("contame algo"):
+            await voice.say(phrase)
     """
 
     def __init__(self, config: BrainConfig | None = None, engine: Engine | None = None) -> None:
@@ -42,139 +42,139 @@ class Brain:
         self.history: list[Message] = []
 
     async def think(self, text: str) -> Reply:
-        """Contesta a un turno, entero.
+        """Answers one turn, in full.
 
-        Con texto vacío devuelve respuesta vacía en vez de fallar: es lo
-        razonable cuando el transcriptor no entendió nada.
+        With empty text it returns an empty reply instead of failing: that is
+        the reasonable thing to do when the transcriber understood nothing.
         """
         if not text.strip():
             return Reply(text="")
 
-        mensajes = self._compose(text)
+        messages = self._compose(text)
         try:
-            respuesta = await asyncio.to_thread(self._collect, mensajes)
+            reply = await asyncio.to_thread(self._collect, messages)
         except Exception as exc:
             self.diagnostics.record(Attempt(len(text), 0, 0.0, 0.0, error=str(exc)))
             raise
 
-        self._remember(text, respuesta.text)
+        self._remember(text, reply.text)
         self.diagnostics.record(
             Attempt(
                 len(text),
-                len(respuesta.text),
-                respuesta.first_sentence_s,
-                respuesta.elapsed_s,
-                respuesta.tokens,
+                len(reply.text),
+                reply.first_sentence_s,
+                reply.elapsed_s,
+                reply.tokens,
             )
         )
-        return respuesta
+        return reply
 
     async def think_aloud(self, text: str) -> AsyncIterator[str]:
-        """Va soltando frases enteras según las escribe, para poder ir hablando.
+        """Releases whole sentences as it writes them, so speaking can start early.
 
-        Es la forma que importa en una conversación: la primera frase sale
-        mucho antes que la última, y la caja 3 puede empezar con ella.
+        This is the form that matters in a conversation: the first sentence
+        comes out long before the last one, and box 3 can get going with it.
         """
         if not text.strip():
             return
 
-        mensajes = self._compose(text)
-        cola: asyncio.Queue = asyncio.Queue()
+        messages = self._compose(text)
+        queue: asyncio.Queue = asyncio.Queue()
         bucle = asyncio.get_running_loop()
-        inicio = time.monotonic()
+        started = time.monotonic()
 
-        def producir() -> None:
-            alimentar = sentence_buffer()
+        def produce() -> None:
+            feed = sentence_buffer()
             try:
-                for trozo in self._engine.stream(mensajes):
-                    for frase in alimentar(trozo):
-                        bucle.call_soon_threadsafe(cola.put_nowait, frase)
-                for frase in alimentar(None):
-                    bucle.call_soon_threadsafe(cola.put_nowait, frase)
-            except Exception as exc:  # noqa: BLE001 - viaja por la cola y se relanza fuera
-                bucle.call_soon_threadsafe(cola.put_nowait, exc)
+                for chunk in self._engine.stream(messages):
+                    for phrase in feed(chunk):
+                        bucle.call_soon_threadsafe(queue.put_nowait, phrase)
+                for phrase in feed(None):
+                    bucle.call_soon_threadsafe(queue.put_nowait, phrase)
+            except Exception as exc:  # noqa: BLE001 - travels through the queue, re-raised outside
+                bucle.call_soon_threadsafe(queue.put_nowait, exc)
             finally:
-                bucle.call_soon_threadsafe(cola.put_nowait, _FIN)
+                bucle.call_soon_threadsafe(queue.put_nowait, _END)
 
-        tarea = asyncio.create_task(asyncio.to_thread(producir))
-        dichas: list[str] = []
-        primera = 0.0
+        task = asyncio.create_task(asyncio.to_thread(produce))
+        spoken: list[str] = []
+        first = 0.0
         try:
             while True:
-                elemento = await cola.get()
-                if elemento is _FIN:
+                item = await queue.get()
+                if item is _END:
                     break
-                if isinstance(elemento, Exception):
-                    self.diagnostics.record(Attempt(len(text), 0, 0.0, 0.0, error=str(elemento)))
-                    raise elemento
-                if not dichas:
-                    primera = time.monotonic() - inicio
-                dichas.append(elemento)
-                yield elemento
+                if isinstance(item, Exception):
+                    self.diagnostics.record(Attempt(len(text), 0, 0.0, 0.0, error=str(item)))
+                    raise item
+                if not spoken:
+                    first = time.monotonic() - started
+                spoken.append(item)
+                yield item
         finally:
-            await tarea
+            await task
 
-        completa = " ".join(dichas)
-        self._remember(text, completa)
+        full_text = " ".join(spoken)
+        self._remember(text, full_text)
         self.diagnostics.record(
-            Attempt(len(text), len(completa), primera, time.monotonic() - inicio)
+            Attempt(len(text), len(full_text), first, time.monotonic() - started)
         )
 
-    def _collect(self, mensajes: list[Message]) -> Reply:
-        """Consume el flujo entero midiendo los dos tiempos que importan."""
-        inicio = time.monotonic()
-        primer_token = 0.0
-        primera_frase = 0.0
-        trozos: list[str] = []
-        alimentar = sentence_buffer()
+    def _collect(self, messages: list[Message]) -> Reply:
+        """Consumes the whole stream while measuring the two timings that matter."""
+        started = time.monotonic()
+        first_token = 0.0
+        first_sentence = 0.0
+        chunks: list[str] = []
+        feed = sentence_buffer()
 
-        for trozo in self._engine.stream(mensajes):
-            if not trozos:
-                primer_token = time.monotonic() - inicio
-            trozos.append(trozo)
-            if not primera_frase and alimentar(trozo):
-                primera_frase = time.monotonic() - inicio
+        for chunk in self._engine.stream(messages):
+            if not chunks:
+                first_token = time.monotonic() - started
+            chunks.append(chunk)
+            if not first_sentence and feed(chunk):
+                first_sentence = time.monotonic() - started
 
-        texto = "".join(trozos).strip()
-        transcurrido = time.monotonic() - inicio
-        # Si no llegó a cerrar ninguna frase, la respuesta entera es la frase
-        if not primera_frase:
-            primera_frase = transcurrido
+        text = "".join(chunks).strip()
+        elapsed = time.monotonic() - started
+        # If it never closed a single sentence, the whole reply is the sentence
+        if not first_sentence:
+            first_sentence = elapsed
 
         return Reply(
-            text=texto,
-            first_token_s=primer_token,
-            first_sentence_s=primera_frase,
-            elapsed_s=transcurrido,
-            tokens=_tokens_aproximados(texto),
+            text=text,
+            first_token_s=first_token,
+            first_sentence_s=first_sentence,
+            elapsed_s=elapsed,
+            tokens=_tokens_aproximados(text),
         )
 
     def _compose(self, text: str) -> list[Message]:
-        """El prompt del sistema, lo que se recuerda y el turno nuevo."""
+        """The system prompt, what is remembered and the new turn."""
         return [
             Message("system", self.config.system_prompt),
             *self.history,
             Message("user", text),
         ]
 
-    def _remember(self, pregunta: str, respuesta: str) -> None:
-        """Guarda el turno y recorta por los más viejos.
+    def _remember(self, question: str, reply: str) -> None:
+        """Stores the turn and trims the oldest ones.
 
-        El prompt del sistema no está en el historial, así que recortar no puede
-        hacer que el modelo se olvide de cómo tiene que contestar.
+        The system prompt is not part of the history, so trimming can never make
+        the model forget how it is supposed to answer.
         """
-        self.history.append(Message("user", pregunta))
-        self.history.append(Message("assistant", respuesta))
-        de_mas = len(self.history) - self.config.history_turns * 2
-        if de_mas > 0:
-            del self.history[:de_mas]
+        self.history.append(Message("user", question))
+        self.history.append(Message("assistant", reply))
+        excess = len(self.history) - self.config.history_turns * 2
+        if excess > 0:
+            del self.history[:excess]
 
     def forget(self) -> None:
-        """Empieza una conversación nueva sin tocar la configuración."""
+        """Starts a new conversation without touching the configuration."""
         self.history.clear()
 
     def warm_up(self) -> None:
-        """Carga el modelo ahora, para que el primer turno no lo pague."""
+        """Loads the model now, so the first turn does not pay for it."""
         self._engine.load()
 
     @property
@@ -182,9 +182,10 @@ class Brain:
         return self._engine.name
 
 
-def _tokens_aproximados(texto: str) -> int:
-    """Cuenta de tokens a ojo, para no depender de que el motor la dé.
+def _tokens_aproximados(text: str) -> int:
+    """Rough token count, so we do not depend on the engine reporting one.
 
-    Sirve para comparar modelos entre sí, que es lo único que se le pide.
+    It is good enough to compare models against each other, which is all that is
+    asked of it.
     """
-    return len(split_sentences(texto)) + len(texto.split())
+    return len(split_sentences(text)) + len(text.split())

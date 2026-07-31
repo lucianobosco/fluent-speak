@@ -4,109 +4,114 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-`fluent-speak` — voice-driven programming assistant (STT → LLM → TTS) in Python 3.11+, built as a hexagonal / ports-and-adapters application. Docstrings, comments and user-facing strings are in Spanish; keep that convention.
+`fluent-speak` — a voice-driven programming assistant, Python 3.11+, built as **four independent boxes** rather than as layers. See `PLAN.md` for the design and `RESULTS.md` for the measurements behind every model choice.
+
+An earlier version of this repo was a hexagonal / ports-and-adapters application (`domain/`, `application/`, `infrastructure/`, `adapters/`, `kernel/`, `shared/`). **That tree was removed.** If you find those directories on disk they are empty leftovers with stale `__pycache__`; git has none of them. Do not restore that structure or write code against it.
+
+### Language convention
+
+Code, identifiers, comments and docstrings are in **English**. Everything the user reads — Streamlit labels, CLI output, log lines, help strings — stays in **Spanish** (rioplatense). Keep both halves of that rule.
+
+A few Spanish identifiers survived the translation and are load-bearing because they cross process boundaries as Redis keys or job fields: `frase_final`, `persona_a` / `persona_b`, `voz_a` / `voz_b`, `turnos_dados`, `Channel._cliente`, the `desde=` keyword in `Channel.turns()`. Renaming any of them means renaming it in the UI, the CLI worker and whatever is already sitting in Redis, all at once. Leave them unless you are doing exactly that.
 
 ## Commands
 
 ```bash
-make                                                # self-documenting target list
-make setup && make ui                               # the short path; `make ui` installs if needed
+make                       # self-documenting target list
+make up                    # everything + the UI on http://localhost:8501
+make down / logs / shell
 
-python -m venv .venv && source .venv/bin/activate   # or by hand
-pip install -e ".[dev]"                             # no .venv is committed; create one first
-pip install -e ".[cloud,mic,dev]"                   # extras: cloud, mic, tts-local, dev, all
+make data                  # OpenSLR SLR61 samples with transcripts (~530 MB)
+make bench                 # box 2, every transcriber combination
+make bench-voice           # box 3, every voice engine
+make modelos && make bench-brain   # box 4, pulls the Ollama models first
+make save                  # version the last benchmark into benchmarks/
+make winner                # apply the decision rule to what is already measured
 
-pytest tests/ -v                                    # asyncio_mode = "auto" (no @pytest.mark.asyncio needed)
-pytest tests/unit/test_settings.py::test_legacy_silence_level_maps_to_sensitivity -v   # single test
+make simulate APERTURA="..." TURNOS=10    # two agents talking, from the terminal
+make test / lint / fmt     # inside the container
 
-ruff check src/ tests/                              # rule set pinned in pyproject
-ruff format src/ tests/                             # CI runs --check, keep it formatted
-
-fluent-speak ui                                     # also: listen, config, devices, models
-streamlit run src/fluent_speak/adapters/streamlit_components/app.py
-
-docker compose up -d                                # app + ollama
-docker compose --profile mic run --rm mic           # local microphone (Linux only)
-docker build --build-arg EXTRAS=cloud,mic -t fluent-speak .
+pytest tests/ -q                          # or on the host, needs a .venv
+pytest tests/test_channel.py -q           # a single file
+ruff check src/ tests/ && ruff format src/ tests/
 ```
 
-The unit + integration suites run without torch, pyaudio, webrtcvad or network access, because every adapter imports its heavy dependency lazily. Keep it that way: a new adapter that imports its SDK at module scope breaks the suite on machines that don't have it — and inflates the Docker image for everyone who doesn't use that provider.
+`tests/` is **not** mounted into the container, so `docker compose exec app pytest tests/...` fails. Use `make test`, which mounts it, or a host `.venv` (`pip install -e ".[dev]"`).
 
 ## Architecture
 
-Dependencies point inward. `domain/` imports nothing from outer layers; `infrastructure/` implements domain ports; `application/` wires and orchestrates; `adapters/` are the entry points.
+Four boxes. None of them knows the others exist; each has its own config, its own diagnostics and its own tests.
 
 ```
-domain/model      Message, Conversation, ConversationStatus, VoiceSettings
-domain/port       Protocols: LLMProvider, SpeechToTextProvider,
-                  TextToSpeechProvider, VoiceActivityDetector
-domain/service    ConversationService (history, truncation) — no adapter knowledge
-infrastructure/   llm/{openai,ollama,groq}, stt/faster_whisper, tts/{edge_tts,coqui}, vad/webrtc
-                  audio/playback.py — CLI playback, no domain port (a UI detail)
-application/      providers.py = composition root (build_llm/stt/tts/vad + Providers bundle)
-                  voice_turn.py = the STT→LLM→TTS use case + DEFAULT_SYSTEM_PROMPT
-                  listen_session.py = continuous VAD-driven loop over voice_turn
-                  mic_session.py = that loop in a background thread, for UIs
-                                   that cannot block (the CLI blocks on purpose)
-kernel/           settings.py — loads config/settings.toml into dataclasses
-adapters/         cli/commands.py (typer), streamlit_components/ (app.py + volume_meter.py)
-shared/           audio_utils.py (PCM→WAV, chunking), logger_config.py (loguru)
+transcriber/   box 2 — audio in, text out, no state, no hardware
+voice/         box 3 — text in, audio out
+brain/         box 4 — text in, text out, with memory
+                        (box 1, the recorder, is not built yet)
+
+benchmark/     measures the three built boxes and picks a winner by rule
+simulator.py   two brains talking to each other THROUGH boxes 2 and 3
+channel.py     Redis: the UI requests, the simulator runs, turns stream back
+cli.py         typer entry point (bench, bench-voice, bench-brain,
+               simulate, simulate-serve, winner, ui)
+ui/            Streamlit: portada + one page per box + the simulator
+config/        transcriber.toml, voice.toml, brain.toml
 ```
 
-Two entry points, one use case: `fluent-speak listen` drives the WebRTC VAD from the local microphone via `run_listen_session`, the Streamlit app records in the browser. Both end up in `run_voice_turn`. Presentation (printing, playback) is injected as `on_turn`, so the session logic stays testable with doubles — see `tests/integration/test_listen_session.py`, which fakes the VAD's worker thread.
+Every box has the same shape, and a new one should copy it:
 
-Shared port doubles live in `tests/fakes.py`; don't import fakes from another test module.
+- `Engine(Protocol)` — the third-party thing behind a protocol, so tests run with a double.
+- `build(config)` — the only place a concrete engine class is named.
+- `XxxConfig` with `from_dict` / `load(path)`, unknown keys logged and ignored, env vars winning over the file.
+- `Xxx` — the box itself, taking `engine` by constructor injection.
+- `diagnostics.py` — counters and the last N attempts, bounded, in memory.
 
-Concrete adapter classes are only named inside `application/providers.py`. Everything else talks to the ports.
+Third-party imports happen **inside** methods or a lazy `_get_*()`, never at module scope. The whole suite runs with no torch, no GPU, no models and no network, and that is what keeps it fast; an adapter that imports its SDK at import time breaks it for everyone.
 
-### Port contracts
+### The simulator
 
-- `LLMProvider.generate(messages: Sequence[Message], model=None, temperature=0.1, max_tokens=8192) -> str`, plus `generate_stream(...) -> AsyncIterator[str]` and `list_available_models() -> list[str]` (returns `[]` instead of raising when the backend is unreachable).
-- `SpeechToTextProvider.transcribe(audio_data, sample_rate=16000, language=None, **kwargs) -> Transcript` (`text`, `timings`, `language`).
-- `TextToSpeechProvider.synthesize(text, voice=None, speed=1.0, **kwargs) -> SynthesisResult` (`audio_data`, `format`, `sample_rate`, `duration`). The method is `synthesize`, not `speak`. Check `format` before playing — edge-tts returns `mp3`, Coqui returns `wav`.
-- `VoiceActivityDetector.listen(on_speech_start, on_speech_end, silence_threshold_seconds=1.5)`. `WebRTCVAD.listen` also accepts `on_audio_chunk`, runs the capture loop in a worker thread (`asyncio.to_thread`) and only returns once `stop()` is called from elsewhere. **Its callbacks fire on that worker thread.**
+`simulate()` alternates two `Brain`s. What travels between them is **what the other one understood** (`turn.understood`), not what was said: the reply is synthesised by box 3 and transcribed back by box 2, so transcription error accumulates along the conversation. That line — `heard = turn.understood` — is the whole point of the exercise. Do not "fix" it to pass `said`.
 
-### Adapter conventions
+The UI never runs a conversation. It pushes a job onto Redis (`Channel.request`) and the `simulate-serve` worker in the `simulador` container picks it up with a blocking `blpop`. Turns are published one by one as they happen, so the page can show them live.
 
-Every adapter follows the same shape — copy it when adding one:
+### Redis contract — the parts that bite
 
-- A plain (non-dataclass) `XxxConfig` class with keyword defaults, and `XxxAdapter(Port)` taking `config: XxxConfig | None = None`.
-- A `NAME` class constant (`"ollama"`, `"faster-whisper"`, `"edge-tts"`, …).
-- Third-party imports happen **inside** methods or a lazy `_get_model()` / `_get_client()`, re-raising `ImportError` as a `RuntimeError` with the pip install hint.
-- Blocking work goes through `loop.run_in_executor(...)` / `asyncio.to_thread(...)`; async SDK clients (`AsyncOpenAI`) are awaited directly, never wrapped in an executor.
-- Module-level private helpers (`_build_ollama_prompt`, `_message_to_openai`, `_prepare_audio`) live at the bottom of the file and are unit-tested directly in `tests/unit/test_adapters.py`.
+These four were all real bugs. They look like details and they are not:
 
-Adding a provider: new file under the matching `infrastructure/` subpackage implementing the port, then a branch in the matching `build_*` factory in `application/providers.py`, then the key in `config/settings.toml`.
+- **`rescue_stale()` is called by the page on every rerun**, not only by the simulator on startup. A conversation that was just requested is `queued` and has **no heartbeat yet** — nobody has picked it up. Without `QUEUE_GRACE_S` the page killed the conversation the user had just started, half a second before the simulator got to it, and then froze on that false `finished`. That grace period is the fix; keep it.
+- **`Channel.deleted(ident)`** exists because `publish()` and `finish()` refusing to write is not the same as stopping. Deleting a conversation while it ran left the loop thinking and speaking into the void, holding the GPU and leaving the next job queued behind it. `simulate()` checks it once per turn.
+- **`start()` merges into the stored state, it does not replace it.** The worker only knows four fields; writing just those erased the nudge, the closing phrase and both profiles, so there was no way to tell what a conversation had been launched with.
+- **The heartbeat has a TTL.** `busy()` ignores a `running` conversation with no heartbeat, which is what stops a dead simulator from blocking every future conversation forever.
 
-### Configuration
+### Streamlit notes
 
-`kernel/settings.py` reads `config/settings.toml` into `Settings` dataclasses; a missing file falls back to defaults and unknown keys are logged and ignored. Precedence is **env > file > defaults** — `OPENAI_API_KEY`, `GROQ_API_KEY` and `OLLAMA_HOST` override the TOML, which is how the container points at `http://ollama:11434`. The file itself is located via `$FLUENT_SPEAK_SETTINGS`, then `./config/settings.toml`, then a repo-relative path (only correct for editable installs). `vad.silence_level` is accepted as a legacy alias of `vad.sensitivity`.
+- `@st.cache_resource` must cache **only the Redis connection**, never the `Channel` object. Caching the instance means the page keeps an object of the old class after any edit to `channel.py`, and you get `AttributeError` on a method you just wrote.
+- A fragment cannot re-evaluate its own `run_every`. When the state changes, the page needs a full `st.rerun(scope="app")` — the fragment repaints the thread, but the buttons, the list marks and the form are drawn by the main script.
+- Autoplay only works from a user gesture **in the same document**; a component iframe does not inherit it. That is why the chained player is `st.audio(autoplay=True)` in the main document and not a custom component.
 
 ### Docker
 
-Multi-stage build; `--build-arg EXTRAS` selects the optional-dependency groups, so image size tracks what you actually use (measured: 1.38 GB core, 1.41 GB with `cloud,mic`, 2.9 GB with `tts-local`). Models are **not** baked in — they live in the `models` and `ollama` named volumes. The compose `mic` profile passes `/dev/snd` plus the PulseAudio socket into the container and runs `fluent-speak listen`; that only works on Linux, since Docker Desktop on macOS/Windows has no audio passthrough.
+`./src` and `./config` are mounted, so edits take effect without rebuilding. **But Python caches modules**: after touching anything under `src/`, `docker compose restart app simulador`. Half a day was lost to containers running pre-translation code.
 
-The Makefile's default `EXTRAS` deliberately excludes `mic`: pyaudio compiles against portaudio headers, so a plain `make setup` would fail on a clean machine. `make setup-mic` checks for `portaudio19-dev` and says what to install. Don't "simplify" it back into the default.
+`config/` in particular has to stay mounted. Without it every `Config.load("config/…")` silently falls back to defaults — the transcriber ran a whole benchmark with no `initial_prompt` and nobody noticed until the numbers looked wrong.
 
-### CI
+`app` and `simulador` share the image; `ollama` and `redis` are separate services. Models live in named volumes, never baked in.
 
-`.github/workflows/ci.yml` runs lint, `ruff format --check`, and the suite on 3.11 and 3.12, then builds the Docker image and boots it. One step asserts torch is **absent** from the test environment — that guard is what keeps the lazy-import rule from silently rotting. Don't add `tts-local` to the CI install to make something pass.
+### Benchmarks
 
-### Domain notes
+- **Do not prime the transcriber with the phrases being measured.** Passing the test vocabulary as `initial_prompt` inflates every voice and compresses the differences between them. `RESULTS.md` reports both the primed and unprimed numbers for exactly this reason.
+- Box 4's latency metric is **time to first complete sentence**, not first token: box 3 cannot start speaking until there is a full stop.
+- VRAM has to be read from `/api/ps` **filtered by model name** (normalising `:latest`), with models unloaded between measurements. Summing everything loaded attributes the whole GPU to whichever model is being measured.
+- Ollama's `"think": false` does **not** disable reasoning — it stops separating it, and the monologue lands in the reply. Omitting the field routes it to `message.thinking` instead.
+- piper ignores `speed` unless it is passed as `SynthesisConfig(length_scale=1/speed)`.
 
-- `domain/model/message.py` is a deprecated re-export shim; import `Message` from `domain.model.conversation`.
-- Audio format across the pipeline: raw PCM, 16 kHz, mono, 16-bit signed LE. `_prepare_audio` in the STT adapter also accepts already-encoded WAV/Ogg/FLAC/MP3, which is what the browser recorder hands over.
-- WebRTC VAD only accepts 10/20/30 ms frames, and `pyaudio.Stream.read()` counts **frames, not bytes** — `_frames_per_chunk` vs `_bytes_per_chunk` in `webrtc_vad.py` exists for exactly that reason.
+## CI
 
-### Still pending
+`.github/workflows/ci.yml` runs ruff, `ruff format --check` and the suite on 3.11 and 3.12, then builds the image and boots it. One step asserts torch is **absent** from the test environment; that guard is what keeps the lazy-import rule from rotting. Don't add heavy extras to the CI install to make something pass.
 
-- **Global hotkey** (F9 / Ctrl+Space per `IMPLEMENTATION_PLAN.md`): `fluent-speak listen` opens and closes each turn with the VAD, not with a key. `pynput` sits in the `mic` extra for that work.
-- **Echo cancellation**: `listen` ignores input while the assistant is talking (`busy` flag), but on speakers the tail of a response can still bleed into the next turn. Headphones for now. The flip side is covered by `test_speech_while_processing_is_dropped`: speaking over the assistant loses that phrase, by design.
-- **Streaming is dead code**: all three LLM adapters implement `generate_stream`, and nothing calls it. The UI and the CLI both wait for the full response before synthesising.
-- **The terminal is the primary interface.** `fluent-speak listen` is the point of the project; the Streamlit UI is a monitor and config panel over the same `application/` code. Put shared behaviour in `application/`, never in the Streamlit adapter.
-- **The web UI records the *server's* microphone**, via `MicSession`, not the browser's. There is no manual recorder any more. On a remote browser that means it captures the wrong machine — a known limit of the chosen approach, not a bug.
-- **Nothing has been run against the real services.** Only edge-tts was exercised for real. Whisper, Ollama, OpenAI, Groq and Coqui are fixed-by-reading, not verified — treat them as suspect when something misbehaves.
-- **Third-party gotchas, all load-bearing — don't "simplify" them away:**
-  - `mic` uses the `webrtcvad-wheels` fork, not `webrtcvad`: the original imports `pkg_resources`, which setuptools 81+ no longer ships.
-  - `tts-local` pins `transformers<5` and installs `coqui-tts[codec]`. coqui-tts declares neither, and without them `from TTS.api import TTS` raises on import (`isin_mps_friendly` gone in 5.x; torchcodec required since torch 2.9).
-  - The Dockerfile sets `NUMBA_CACHE_DIR` and `MPLCONFIGDIR` under `/models`. librosa/numba write a cache at import time and default to site-packages, which the unprivileged container user cannot write.
+## Known state
+
+- **Box 1, the recorder, does not exist.** Everything downstream is fed from files or from the simulator.
+- **The chosen models**: `large-v3-turbo` (box 2), `edge` + `es-AR-TomasNeural` (box 3), `llama3.1:8b` (box 4). Each won on measurements recorded in `RESULTS.md` and `benchmarks/`.
+- **The simulator's profiles do not do their job yet.** *El que quiere cerrar* closes subtopics instead of forcing the decision, and with a single idea on the table "descarten sin piedad" pushes the other one to invent proposals to reject. Both observed across two runs.
+- **Transcripts are written when the conversation ends, not as it goes.** A finished conversation only lives in Redis under a 24 h TTL, so anything not archived before then is gone.
+- **Proper nouns are box 2's blind spot**: "Stripe" became "Constraip", "Contraip" and "Contraib" across four turns, and both agents carried on discussing the invented provider. WER stays low because it is one word among many — which is exactly why WER alone does not tell you the conversation broke.

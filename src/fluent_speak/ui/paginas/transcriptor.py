@@ -1,18 +1,18 @@
-"""Caja 2: de audio a texto."""
+"""Box 2: from audio to text."""
 
 import pandas as pd
 import streamlit as st
 
 from fluent_speak.benchmark.runner import ComboResult, pick_winner
 from fluent_speak.ui.comun import (
-    RESULTADOS_TRANSCRIPTOR,
-    ayuda,
-    criterio,
-    elegir_medicion,
-    leer,
-    puesto_transcriptor,
-    recordado,
-    veredicto,
+    RESULTS_TRANSCRIBER,
+    column_help,
+    criterion,
+    installed_transcriber,
+    load_results,
+    pick_measurement,
+    remembered,
+    verdict,
 )
 
 st.title("El transcriptor · de audio a texto")
@@ -21,21 +21,21 @@ st.caption(
     "rioplatense grabadas por personas, con su texto exacto al lado."
 )
 
-origen = elegir_medicion(RESULTADOS_TRANSCRIPTOR, "*-benchmark-nvidia*.json")
-if origen is None:
+source = pick_measurement(RESULTS_TRANSCRIBER, "*-benchmark-nvidia*.json")
+if source is None:
     st.info("Todavía no hay resultados. Ejecutá `make bench`.")
     st.stop()
 
-resultados = leer(origen, lambda c: [ComboResult(**r) for r in c.get("resultados", [])])
-validos = [r for r in resultados if not r.error]
+results = load_results(source, lambda c: [ComboResult(**r) for r in c.get("resultados", [])])
+valid = [r for r in results if not r.error]
 
-techo = recordado("techo_transcriptor", 0.10)
-ganador, motivo = pick_winner(resultados, max_wer=techo)
+cap = remembered("techo_transcriptor", 0.10)
+winner, reason = pick_winner(results, max_wer=cap)
 
-veredicto(
-    ganador.label if ganador else None,
-    motivo,
-    puesto_transcriptor(),
+verdict(
+    winner.label if winner else None,
+    reason,
+    installed_transcriber(),
     porque=(
         "La regla mira solo la velocidad entre los que aprueban, y `turbo` en GPU acierta "
         "casi tres veces más con seis centésimas de diferencia. Se le desobedeció a "
@@ -58,9 +58,9 @@ def _controles() -> None:
         st.rerun()
 
 
-criterio(f"descartar por encima del {techo:.0%} de error", techo != 0.10, _controles)
+criterion(f"descartar por encima del {cap:.0%} de error", cap != 0.10, _controles)
 
-ayuda("""
+column_help("""
 **WER** — De cada cien palabras, cuántas salieron mal: cambiadas, inventadas o comidas.
 2% es una cada cincuenta; 20% es una de cada cinco y ya no se entiende nada. Se compara
 contra lo que la persona dijo de verdad, pasando todo a minúsculas y sin tildes ni
@@ -86,7 +86,7 @@ st.dataframe(
                 "VRAM (MB)": r.vram_mb,
                 "Error": r.error or "",
             }
-            for r in resultados
+            for r in results
         ]
     ).sort_values("WER", na_position="last"),
     width="stretch",
@@ -96,15 +96,15 @@ st.dataframe(
     },
 )
 
-if validos:
+if valid:
     st.subheader("Error contra velocidad")
     st.caption("Abajo a la izquierda es lo bueno: poco error y poco tiempo.")
     st.scatter_chart(
         pd.DataFrame(
             {
-                "s por s de audio": [r.s_per_audio_s for r in validos],
-                "WER": [r.wer for r in validos],
-                "combinación": [r.label for r in validos],
+                "s por s de audio": [r.s_per_audio_s for r in valid],
+                "WER": [r.wer for r in valid],
+                "combinación": [r.label for r in valid],
             }
         ),
         x="s por s de audio",
@@ -113,10 +113,10 @@ if validos:
     )
 
     st.subheader("Qué transcribió cada uno")
-    elegido = st.selectbox("Combinación", [r.label for r in validos], key="detalle_transcriptor")
-    resultado = next(r for r in validos if r.label == elegido)
+    chosen = st.selectbox("Combinación", [r.label for r in valid], key="detalle_transcriptor")
+    result = next(r for r in valid if r.label == chosen)
     st.dataframe(
-        pd.DataFrame(resultado.transcriptions),
+        pd.DataFrame(result.transcriptions),
         width="stretch",
         hide_index=True,
         column_config={

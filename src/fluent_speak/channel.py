@@ -1,59 +1,68 @@
-"""Canal entre procesos, para mirar una conversación mientras ocurre.
+"""Cross-process channel, so a conversation can be watched while it happens.
 
-El simulador corre en su propio proceso, con los modelos y la GPU. La interfaz
-corre en otro y no debe cargar nada. Así que hace falta un canal, y no vale ni
-un fichero —tosco, y obliga a tocar disco para algo que es efímero— ni meter los
-modelos en la página.
+The simulator runs in its own process, with the models and the GPU. The UI runs
+in another one and must not load anything. So a channel is needed, and neither
+of the obvious options works: a file is crude and forces a disk round-trip for
+something ephemeral, and loading the models into the page is out of the question.
 
-Redis hace de canal: el simulador empuja cada turno a una lista, la interfaz la
-lee entera cada par de segundos. Sin servidor que escribir, sin ciclo de vida
-que gestionar y sin exponer el socket de Docker a nadie.
+Redis plays the part of the channel: the simulator pushes every turn onto a
+list and the UI reads the whole list every couple of seconds. No server to
+write, no lifecycle to manage and no Docker socket exposed to anyone.
 
-Si Redis no está, todo esto se degrada a no hacer nada: el simulador sigue
-funcionando por terminal y los tests no necesitan un servicio levantado.
+If Redis is missing, all of this degrades into doing nothing: the simulator
+still works from the terminal and the tests don't need a running service.
 """
 
 from __future__ import annotations
 
 import json
 import os
+import time
 from typing import Any
 
-# Cada conversación vive en su propio juego de claves, y hay un índice con
-# todas para poder listarlas y borrarlas. Antes había una sola ranura y cada
-# conversación pisaba a la anterior sin avisar.
-INDICE = "fluent-speak:conversaciones"
-ACTUAL = "fluent-speak:actual"
-# Cola de encargos: la interfaz pide una conversación, el simulador la levanta.
-# Así el botón de "Arrancar" no obliga a cargar un solo modelo en la página.
-CLAVE_ENCARGOS = "fluent-speak:encargos"
-CLAVE_PARAR = "fluent-speak:parar"
-# Latido del simulador mientras trabaja. Caduca solo, y por eso sirve: si el
-# proceso se muere o se reinicia a mitad de una charla, el latido se apaga y
-# esa charla deja de contar como "en marcha". Sin esto quedaba "corriendo" para
-# siempre y bloqueaba todas las siguientes.
-CLAVE_LATIDO = "fluent-speak:latido"
-LATIDO_S = 45
+# Every conversation lives in its own set of keys, and there is an index with
+# all of them so they can be listed and deleted. There used to be a single slot
+# and each conversation silently overwrote the previous one.
+KEY_INDEX = "fluent-speak:convs"
+KEY_CURRENT = "fluent-speak:current"
+# Job queue: the UI asks for a conversation, the simulator brings it up. That is
+# what keeps the "Arrancar" button from having to load a single model in the page.
+KEY_JOBS = "fluent-speak:jobs"
+KEY_STOP = "fluent-speak:parar"
+# Heartbeat of the simulator while it works. It expires on its own, and that is
+# exactly why it is useful: if the process dies or restarts halfway through a
+# conversation, the heartbeat goes silent and that conversation stops counting
+# as "running". Without this it stayed "running" forever and blocked every
+# conversation after it.
+KEY_HEARTBEAT = "fluent-speak:latido"
+HEARTBEAT_S = 45
 
-# Cuánto viven si nadie las borra. Un día: suficiente para volver a mirarlas
-# mañana, poco como para que se acumulen sin control. Se pueden borrar a mano.
-CADUCIDAD_S = 60 * 60 * 24
+# How long they live if nobody deletes them. One day: long enough to come back
+# and look at them tomorrow, short enough that they don't pile up unchecked.
+# They can also be deleted by hand.
+TTL_S = 60 * 60 * 24
 
-# Lo que como mucho se queda bloqueado `take_job` esperando un encargo
-ESPERA_MAXIMA_S = 10
+# The longest `take_job` will ever stay blocked waiting for a job
+MAX_WAIT_S = 10
 
-# De cuántos turnos se guarda el audio. El texto se conserva entero siempre;
-# el audio son unos 60 KB por turno, así que una charla indefinida llenaría
-# Redis sola. Los viejos ya se escucharon.
-AUDIO_RECIENTE = 40
+# How long a conversation is allowed to sit queued before it counts as
+# abandoned. A queued one has no heartbeat yet —nobody is running it— so
+# without this grace period the page rescued the very conversation it had just
+# requested, in the gap between `request` and the simulator's first beat.
+QUEUE_GRACE_S = 60
+
+# How many turns keep their audio. The text is always kept in full; the audio is
+# around 60 KB per turn, so an open-ended conversation would fill Redis on its
+# own. The old ones have already been listened to.
+RECENT_AUDIO = 40
 
 
-def _turnos(ident: str) -> str:
-    return f"fluent-speak:conv:{ident}:turnos"
+def _turns_key(ident: str) -> str:
+    return f"fluent-speak:conv:{ident}:turns"
 
 
-def _estado(ident: str) -> str:
-    return f"fluent-speak:conv:{ident}:estado"
+def _state_key(ident: str) -> str:
+    return f"fluent-speak:conv:{ident}:state"
 
 
 def host() -> str:
@@ -61,291 +70,336 @@ def host() -> str:
 
 
 def _client() -> Any | None:
-    """El cliente, o None si no se puede hablar con Redis.
+    """The client, or None if Redis cannot be reached.
 
-    No es un error fatal que falte: el simulador tiene que poder correr por
-    terminal en una máquina sin el servicio levantado.
+    A missing Redis is not a fatal error: the simulator has to be able to run
+    from the terminal on a machine with no such service running.
     """
     try:
         import redis
     except ImportError:
         return None
     try:
-        # El socket tiene que aguantar más que la espera bloqueante más larga
-        # (`take_job`), o el propio cliente aborta antes con TimeoutError y
-        # tumba al que esperaba.
-        cliente = redis.Redis(
+        # The socket has to outlast the longest blocking wait (`take_job`), or
+        # the client itself aborts first with a TimeoutError and takes down
+        # whoever was waiting.
+        client = redis.Redis(
             host=host(),
             port=6379,
             decode_responses=True,
             socket_connect_timeout=2,
-            socket_timeout=ESPERA_MAXIMA_S + 5,
+            socket_timeout=MAX_WAIT_S + 5,
         )
-        cliente.ping()
-        return cliente
-    except Exception:  # noqa: BLE001 - sin canal se sigue trabajando igual
+        client.ping()
+        return client
+    except Exception:  # noqa: BLE001 - work carries on without a channel
         return None
 
 
 class Channel:
-    """Publica y lee turnos. Si no hay Redis, se calla y no rompe nada."""
+    """Publishes and reads turns. With no Redis it keeps quiet and breaks nothing."""
 
-    def __init__(self, cliente: Any | None = None) -> None:
-        self._cliente = cliente if cliente is not None else _client()
+    def __init__(self, client: Any | None = None) -> None:
+        self._cliente = client if client is not None else _client()
 
     @property
     def available(self) -> bool:
         return self._cliente is not None
 
-    def _registrar(self, ident: str) -> None:
-        """Mete la conversación en el índice una sola vez.
+    def _register(self, ident: str) -> None:
+        """Puts the conversation in the index exactly once.
 
-        Una encargada desde la interfaz se registra al encargarse y otra vez al
-        arrancar; sin esto aparecería dos veces en la lista.
+        One queued from the UI is registered when it is requested and again
+        when it starts; without this it would show up twice in the list.
         """
-        self._cliente.lrem(INDICE, 0, ident)
-        self._cliente.lpush(INDICE, ident)
-        self._cliente.expire(INDICE, CADUCIDAD_S)
+        self._cliente.lrem(KEY_INDEX, 0, ident)
+        self._cliente.lpush(KEY_INDEX, ident)
+        self._cliente.expire(KEY_INDEX, TTL_S)
 
     def start(self, meta: dict) -> str:
-        """Abre una conversación nueva. No pisa las anteriores."""
-        ident = meta.get("id") or _nuevo_id()
+        """Opens a new conversation. It does not overwrite the previous ones."""
+        ident = meta.get("id") or _new_id()
         if not self._cliente:
             return ident
-        self._registrar(ident)
-        self._cliente.set(ACTUAL, ident, ex=CADUCIDAD_S)
+        self._register(ident)
+        self._cliente.set(KEY_CURRENT, ident, ex=TTL_S)
+        # Merged, not replaced: whoever starts it only knows the four things it
+        # needs to run, and writing just those threw away everything the job was
+        # requested with —the nudge, the closing phrase, the two profiles— so
+        # there was no way to tell afterwards what a conversation had been
+        # launched with.
+        previous = self.state(ident)
         self._cliente.set(
-            _estado(ident),
-            json.dumps({**meta, "id": ident, "estado": "corriendo"}),
-            ex=CADUCIDAD_S,
+            _state_key(ident),
+            json.dumps({**previous, **meta, "id": ident, "state": "running"}),
+            ex=TTL_S,
         )
         return ident
 
-    def _vive(self, ident: str) -> bool:
-        """Si la conversación sigue en el índice, o sea si nadie la borró.
+    def _alive(self, ident: str) -> bool:
+        """Whether the conversation is still in the index, i.e. nobody deleted it.
 
-        Hay que preguntarlo antes de escribir: si se borra una conversación
-        mientras el simulador todavía la está corriendo, el turno siguiente
-        recrearía sus claves y quedaría un zombi fuera del índice, invisible en
-        la lista y ocupando Redis igual.
+        This has to be asked before writing: if a conversation is deleted while
+        the simulator is still running it, the next turn would recreate its keys
+        and leave a zombie outside the index — invisible in the list and taking
+        up Redis all the same.
         """
-        return bool(self._cliente) and self._cliente.lpos(INDICE, ident) is not None
+        return bool(self._cliente) and self._cliente.lpos(KEY_INDEX, ident) is not None
 
-    def publish(self, turno: dict, ident: str | None = None) -> None:
+    def deleted(self, ident: str | None = None) -> bool:
+        """Whether the conversation was removed from the list while it was running.
+
+        `publish` and `finish` already refuse to write for a deleted
+        conversation, but refusing to write is not the same as stopping: the
+        loop went on thinking and speaking into the void, holding the GPU and
+        the queue behind it. Whoever is running it has to ask this and stop.
+        """
+        if not self._cliente:
+            return False
+        ident = ident or self.current()
+        return bool(ident) and not self._alive(ident)
+
+    def publish(self, turn: dict, ident: str | None = None) -> None:
         if not self._cliente:
             return
         ident = ident or self.current()
-        if not ident or not self._vive(ident):
+        if not ident or not self._alive(ident):
             return
-        self._cliente.rpush(_turnos(ident), json.dumps(turno, ensure_ascii=False))
-        self._cliente.expire(_turnos(ident), CADUCIDAD_S)
-        self._olvidar_audio_viejo(ident)
+        self._cliente.rpush(_turns_key(ident), json.dumps(turn, ensure_ascii=False))
+        self._cliente.expire(_turns_key(ident), TTL_S)
+        self._drop_old_audio(ident)
 
-    def _olvidar_audio_viejo(self, ident: str) -> None:
-        """Le saca el audio a los turnos que ya quedaron atrás.
+    def _drop_old_audio(self, ident: str) -> None:
+        """Strips the audio from turns that have already scrolled past.
 
-        Sin esto una conversación sin límite crece indefinidamente: el texto de
-        un turno son unos cientos de bytes, su audio unos sesenta mil.
+        Without this an unbounded conversation grows forever: the text of a turn
+        is a few hundred bytes, its audio some sixty thousand.
         """
-        indice = self._cliente.llen(_turnos(ident)) - AUDIO_RECIENTE - 1
-        if indice < 0:
+        index = self._cliente.llen(_turns_key(ident)) - RECENT_AUDIO - 1
+        if index < 0:
             return
-        crudo = self._cliente.lindex(_turnos(ident), indice)
-        if not crudo:
+        raw = self._cliente.lindex(_turns_key(ident), index)
+        if not raw:
             return
-        viejo = json.loads(crudo)
-        if not viejo.get("audio_b64"):
+        old = json.loads(raw)
+        if not old.get("audio_b64"):
             return
-        viejo["audio_b64"] = ""
-        self._cliente.lset(_turnos(ident), indice, json.dumps(viejo, ensure_ascii=False))
+        old["audio_b64"] = ""
+        self._cliente.lset(_turns_key(ident), index, json.dumps(old, ensure_ascii=False))
 
-    def finish(self, resumen: dict, ident: str | None = None) -> None:
+    def finish(self, summary: dict, ident: str | None = None) -> None:
         if not self._cliente:
             return
+        # The stop flag and the heartbeat are cleared even if the conversation is
+        # already gone: if they survive, they kill the next one on its first turn
+        self._cliente.delete(KEY_STOP, KEY_HEARTBEAT)
         ident = ident or self.current()
-        if not ident or not self._vive(ident):
+        if not ident or not self._alive(ident):
             return
-        anterior = self.state(ident)
+        previous = self.state(ident)
         self._cliente.set(
-            _estado(ident),
-            json.dumps({**anterior, **resumen, "id": ident, "estado": "terminada"}),
-            ex=CADUCIDAD_S,
+            _state_key(ident),
+            json.dumps({**previous, **summary, "id": ident, "state": "finished"}),
+            ex=TTL_S,
         )
-        # La señal de parada muere con la conversación: si sobrevive, mata a la
-        # siguiente en su primer turno
-        self._cliente.delete(CLAVE_PARAR, CLAVE_LATIDO)
 
     def current(self) -> str | None:
-        return self._cliente.get(ACTUAL) if self._cliente else None
+        return self._cliente.get(KEY_CURRENT) if self._cliente else None
 
     def conversations(self) -> list[dict]:
-        """Todas las conversaciones vivas, de la más nueva a la más vieja."""
+        """Every live conversation, newest first."""
         if not self._cliente:
             return []
-        sueltas = []
-        for ident in self._cliente.lrange(INDICE, 0, -1):
-            estado = self.state(ident)
-            if not estado:
-                # Caducó su contenido: se limpia del índice al pasar
-                self._cliente.lrem(INDICE, 0, ident)
+        listed = []
+        for ident in self._cliente.lrange(KEY_INDEX, 0, -1):
+            state = self.state(ident)
+            if not state:
+                # Its contents expired: drop it from the index while passing by
+                self._cliente.lrem(KEY_INDEX, 0, ident)
                 continue
-            sueltas.append({**estado, "id": ident, "turnos_dados": self.count(ident)})
-        return sueltas
+            listed.append({**state, "id": ident, "turnos_dados": self.count(ident)})
+        return listed
 
     def delete(self, ident: str) -> None:
-        """Borra una conversación entera: sus turnos, su estado y su entrada.
+        """Deletes a whole conversation: its turns, its state and its index entry.
 
-        Si estaba corriendo se le pide que pare, además de quitarla del índice.
-        Lo segundo basta para que no reviva —`_vive` lo comprueba antes de cada
-        escritura— pero dejarla hablando sola para nadie sería tirar GPU.
+        If it was running, it is also asked to stop. Removing it from the index
+        is enough to keep it from coming back — `_alive` checks that before every
+        write — but leaving it talking to itself for nobody would waste GPU.
         """
         if not self._cliente:
             return
-        corriendo = self.running(ident)
-        self._cliente.lrem(INDICE, 0, ident)
-        self._cliente.delete(_turnos(ident), _estado(ident))
+        running = self.running(ident)
+        self._cliente.lrem(KEY_INDEX, 0, ident)
+        self._cliente.delete(_turns_key(ident), _state_key(ident))
         if self.current() == ident:
-            self._cliente.delete(ACTUAL)
-        if corriendo:
+            self._cliente.delete(KEY_CURRENT)
+        if running:
             self.ask_stop()
 
     def sweep(self) -> int:
-        """Barre claves de conversaciones que ya no están en el índice.
+        """Sweeps away keys of conversations that are no longer in the index.
 
-        Red de seguridad para lo que hubiera quedado suelto antes de que
-        `_vive` existiera. Devuelve cuántas limpió.
+        A safety net for whatever was left dangling before `_alive` existed.
+        Returns how many it cleaned up.
         """
         if not self._cliente:
             return 0
-        vivos = set(self._cliente.lrange(INDICE, 0, -1))
-        sueltas = {k.split(":")[2] for k in self._cliente.scan_iter("fluent-speak:conv:*")} - vivos
-        for ident in sueltas:
-            self._cliente.delete(_turnos(ident), _estado(ident))
-        return len(sueltas)
+        alive_ids = set(self._cliente.lrange(KEY_INDEX, 0, -1))
+        orphans = {
+            k.split(":")[2] for k in self._cliente.scan_iter("fluent-speak:conv:*")
+        } - alive_ids
+        for ident in orphans:
+            self._cliente.delete(_turns_key(ident), _state_key(ident))
+        return len(orphans)
 
     def delete_all(self) -> None:
-        for conversacion in self.conversations():
-            self.delete(conversacion["id"])
+        for conv in self.conversations():
+            self.delete(conv["id"])
 
     def turns(self, desde: int = 0, ident: str | None = None) -> list[dict]:
-        """Los turnos publicados a partir del que se pida.
+        """The turns published from the requested one onwards.
 
-        Con `desde` la interfaz pide solo lo nuevo. Traerlos todos en cada
-        refresco significaba mover el audio entero cada dos segundos, y con las
-        voces que devuelven WAV eso son megas por sondeo.
+        With `desde` the UI asks only for what is new. Fetching all of them on
+        every refresh meant moving the whole audio every couple of seconds, and
+        with the voices that return WAV that is megabytes per poll.
         """
         ident = ident or self.current()
         if not self._cliente or not ident:
             return []
-        return [json.loads(x) for x in self._cliente.lrange(_turnos(ident), desde, -1)]
+        return [json.loads(x) for x in self._cliente.lrange(_turns_key(ident), desde, -1)]
 
     def count(self, ident: str | None = None) -> int:
         ident = ident or self.current()
-        return self._cliente.llen(_turnos(ident)) if self._cliente and ident else 0
+        return self._cliente.llen(_turns_key(ident)) if self._cliente and ident else 0
 
     def state(self, ident: str | None = None) -> dict:
         ident = ident or self.current()
         if not self._cliente or not ident:
             return {}
-        crudo = self._cliente.get(_estado(ident))
-        return json.loads(crudo) if crudo else {}
+        raw = self._cliente.get(_state_key(ident))
+        return json.loads(raw) if raw else {}
 
     def running(self, ident: str | None = None) -> bool:
-        return self.state(ident).get("estado") == "corriendo"
+        return self.state(ident).get("state") in ("running", "stopping")
 
-    # ── Encargos ────────────────────────────────────────────────────
+    # ── Jobs ────────────────────────────────────────────────────────
 
-    def latir(self) -> None:
-        """El simulador avisa que sigue vivo. Se llama en cada turno."""
+    def beat(self) -> None:
+        """The simulator reports that it is still alive. Called on every turn."""
         if self._cliente:
-            self._cliente.set(CLAVE_LATIDO, "1", ex=LATIDO_S)
+            self._cliente.set(KEY_HEARTBEAT, "1", ex=HEARTBEAT_S)
 
-    def vivo(self) -> bool:
-        """Si hay un simulador trabajando de verdad ahora mismo."""
-        return bool(self._cliente and self._cliente.get(CLAVE_LATIDO))
+    def alive(self) -> bool:
+        """Whether a simulator is actually working right now."""
+        return bool(self._cliente and self._cliente.get(KEY_HEARTBEAT))
 
     def busy(self) -> bool:
-        """Si ya hay algo encargado o corriendo **de verdad**.
+        """Whether something is already requested or **really** running.
 
-        Los encargos se atienden de a uno —comparten la GPU—, así que aceptar
-        otro mientras hay uno en curso solo llena la cola. Y de paso hace
-        inofensivo el doble clic: Streamlit puede reenviar el envío de un
-        formulario cuando se pide una reejecución justo después.
+        Jobs are served one at a time — they share the GPU — so accepting
+        another one while there is one in flight only fills the queue. As a side
+        effect it also makes double clicks harmless: Streamlit can resubmit a
+        form when a rerun is triggered right afterwards.
 
-        Una en "corriendo" **sin latido** no cuenta: es una que se quedó a
-        medias porque el proceso se reinició, y dejarla bloquear el sistema es
-        peor que ignorarla.
+        One in "running" **with no heartbeat** does not count: that is one left
+        half-done because the process restarted, and letting it block the whole
+        system is worse than ignoring it.
         """
         if self.pending():
             return True
-        return self.vivo() and any(x.get("estado") == "corriendo" for x in self.conversations())
+        return self.alive() and any(
+            x.get("state") in ("running", "stopping") for x in self.conversations()
+        )
 
-    def request(self, encargo: dict) -> bool:
-        """Pide una conversación. La levanta el simulador, no la interfaz."""
+    def request(self, job: dict) -> bool:
+        """Requests a conversation. The simulator brings it up, not the UI."""
         if not self._cliente or self.busy():
             return False
-        self._cliente.delete(CLAVE_PARAR)
-        # El identificador va PUESTO antes de encolar. Si no, el encargo viaja
-        # sin id, el simulador se lo inventa al arrancar y quedan dos entradas:
-        # la que registró la interfaz, encargada para siempre, y la que de
-        # verdad corre. Eso es lo que se veía como conversaciones duplicadas.
-        ident = encargo.setdefault("id", _nuevo_id())
-        self._cliente.rpush(CLAVE_ENCARGOS, json.dumps(encargo, ensure_ascii=False))
-        self._cliente.expire(CLAVE_ENCARGOS, CADUCIDAD_S)
-        self._registrar(ident)
-        self._cliente.set(ACTUAL, ident, ex=CADUCIDAD_S)
+        self._cliente.delete(KEY_STOP)
+        # The identifier is SET before enqueuing. Otherwise the job travels
+        # without an id, the simulator makes one up when it starts, and two
+        # entries are left behind: the one the UI registered, queued forever,
+        # and the one that actually runs. That is what showed up as duplicated
+        # conversations.
+        ident = job.setdefault("id", _new_id())
+        self._cliente.rpush(KEY_JOBS, json.dumps(job, ensure_ascii=False))
+        self._cliente.expire(KEY_JOBS, TTL_S)
+        self._register(ident)
+        self._cliente.set(KEY_CURRENT, ident, ex=TTL_S)
         self._cliente.set(
-            _estado(ident),
-            json.dumps({**encargo, "estado": "encargada"}),
-            ex=CADUCIDAD_S,
+            _state_key(ident),
+            json.dumps({**job, "state": "queued", "queued_at": time.time()}),
+            ex=TTL_S,
         )
         return True
 
     def pending(self) -> bool:
-        """Si hay un encargo esperando a que alguien lo levante."""
-        return bool(self._cliente and self._cliente.llen(CLAVE_ENCARGOS))
+        """Whether a job is waiting for someone to pick it up."""
+        return bool(self._cliente and self._cliente.llen(KEY_JOBS))
 
-    def take_job(self, timeout: int = ESPERA_MAXIMA_S) -> dict | None:
-        """Espera un encargo. Lo usa el simulador, no la interfaz."""
+    def take_job(self, timeout: int = MAX_WAIT_S) -> dict | None:
+        """Waits for a job. Used by the simulator, not by the UI."""
         if not self._cliente:
             return None
-        respuesta = self._cliente.blpop(CLAVE_ENCARGOS, timeout=timeout)
-        return json.loads(respuesta[1]) if respuesta else None
+        reply = self._cliente.blpop(KEY_JOBS, timeout=timeout)
+        return json.loads(reply[1]) if reply else None
 
-    def ask_stop(self) -> None:
-        if self._cliente:
-            self._cliente.set(CLAVE_PARAR, "1", ex=CADUCIDAD_S)
+    def ask_stop(self, ident: str | None = None) -> None:
+        """Asks to stop and makes it visible: braking can take a whole turn.
+
+        Without recording it in the state, you press Parar and nothing happens
+        for five or ten seconds, which is exactly what a broken button looks like.
+        """
+        if not self._cliente:
+            return
+        self._cliente.set(KEY_STOP, "1", ex=TTL_S)
+        ident = ident or self.current()
+        if ident and self._alive(ident):
+            state = self.state(ident)
+            if state.get("state") == "running":
+                self._cliente.set(
+                    _state_key(ident),
+                    json.dumps({**state, "state": "stopping"}),
+                    ex=TTL_S,
+                )
 
     def should_stop(self) -> bool:
-        """Lo consulta el simulador entre turno y turno."""
-        return bool(self._cliente and self._cliente.get(CLAVE_PARAR))
+        """Checked by the simulator between one turn and the next."""
+        return bool(self._cliente and self._cliente.get(KEY_STOP))
 
-    def rescatar_colgadas(self) -> list[str]:
-        """Cierra las que quedaron en marcha sin nadie corriéndolas.
+    def rescue_stale(self) -> list[str]:
+        """Closes the ones left running with nobody running them.
 
-        Se llama al arrancar el simulador: si el proceso murió a mitad de una
-        charla, esa charla se quedó en "corriendo" y bloquea las nuevas.
+        The simulator calls it on startup —if the process died halfway through a
+        conversation, that one stayed "running" and blocked every new one— but
+        so does the page, on every pass, which is what makes the queued case
+        delicate: a conversation that has just been requested has no heartbeat
+        either, because nobody has picked it up yet. Rescuing it there killed
+        the conversation the user had just started. Hence the grace period.
         """
-        if not self._cliente or self.vivo():
+        if not self._cliente or self.alive():
             return []
-        rescatadas = []
-        for conversacion in self.conversations():
-            if conversacion.get("estado") in ("corriendo", "encargada"):
-                self.finish(
-                    {"error": "se interrumpió: el simulador se reinició"}, conversacion["id"]
-                )
-                rescatadas.append(conversacion["id"])
-        self._cliente.delete(CLAVE_PARAR)
-        return rescatadas
+        rescued = []
+        now = time.time()
+        for conv in self.conversations():
+            state = conv.get("state")
+            if state == "queued" and now - float(conv.get("queued_at") or 0) < QUEUE_GRACE_S:
+                continue
+            if state in ("running", "queued"):
+                self.finish({"error": "se interrumpió: el simulador se reinició"}, conv["id"])
+                rescued.append(conv["id"])
+        self._cliente.delete(KEY_STOP)
+        return rescued
 
 
-def _nuevo_id() -> str:
-    """Identificador legible y ordenable.
+def _new_id() -> str:
+    """A readable, sortable identifier.
 
-    Con los segundos solos no alcanza: encargar dos conversaciones seguidas
-    desde la interfaz cae en el mismo segundo y las dos comparten id, con lo
-    cual una pisa a la otra. El sufijo aleatorio lo evita sin perder que el
-    nombre se lea y se ordene por fecha.
+    Seconds alone are not enough: requesting two conversations in a row from the
+    UI lands on the same second and both share an id, so one overwrites the
+    other. The random suffix avoids that without losing the fact that the name
+    reads well and sorts by date.
     """
     from datetime import UTC, datetime
     from secrets import token_hex
