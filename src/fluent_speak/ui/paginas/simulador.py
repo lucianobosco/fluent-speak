@@ -83,8 +83,7 @@ st.markdown(
       /* Barely off the page: the border does most of the work. The theme tone
          (#262730, the sidebar's) turned them into two slabs and the fields
          inside them disappeared. */
-      .st-key-panel-agentes, .st-key-panel-ajustes,
-      .st-key-panel-lista, .st-key-panel-chat {
+      .st-key-panel-chat {
         background: #181b22;
         border-color: #ffffff1f;
         border-radius: .6rem;
@@ -94,16 +93,14 @@ st.markdown(
       }
       /* Header and footer marked off by a hairline, so each panel reads as a
          titled block with its action at the bottom. */
-      .st-key-panel-agentes h5, .st-key-panel-ajustes h5,
-      .st-key-panel-lista h5, .st-key-panel-chat h5 {
+      .st-key-panel-chat h5 {
         border-bottom: 1px solid #ffffff1f;
         padding-bottom: .6rem;
         margin-bottom: 1rem;
       }
       /* Streamlit hangs an anchor link off every heading. On a panel title it is
          noise: there is nothing to link to. */
-      .st-key-panel-agentes h5 a, .st-key-panel-ajustes h5 a,
-      .st-key-panel-lista h5 a, .st-key-panel-chat h5 a { display: none; }
+      .st-key-panel-chat h5 a { display: none; }
       /* A rule under the column names is what makes the rows below read as rows */
       .st-key-cab-lista { border-bottom: 1px solid #ffffff1f; padding-bottom: .2rem; }
       /* The bin is one character wide: stretched to its column it pushed the
@@ -126,9 +123,15 @@ st.markdown(
         margin-top: 1rem;
       }
 
-      /* The gap belongs to the panel above: it is the one pushing the list away,
-         not the list pulling back from it. */
-      .st-key-panel-agentes, .st-key-panel-ajustes { margin-bottom: 1.5rem; }
+      /* The tab strip gets the same frame the panels used to have, so the right
+         column still reads as a block beside the chat. */
+      [data-testid="stTabs"] {
+        background: #181b22; border: 1px solid #ffffff1f; border-radius: .6rem;
+        padding: .3rem 1.25rem 1rem;
+      }
+      [data-testid="stTabs"] [data-baseweb="tab-list"] {
+        gap: .3rem; border-bottom: 1px solid #ffffff1f; margin-bottom: 1rem;
+      }
 
       /* The prompt is the row's name, so it starts on the left; Streamlit
          centres button text, which made the column look like a stack of buttons
@@ -396,9 +399,11 @@ if parar_ahora:
         c.finish({"error": "parada a mano"}, chosen)
     st.rerun()
 
-PANEL_AGENTES = LISTA.container()
-PANEL_AJUSTES = LISTA.container()
-LISTADO = LISTA.container()
+# Three tabs and not three stacked panels: you never look at more than one at a
+# time, and stacked they made the right-hand column grow far past the chat.
+# Streamlit runs every tab on every pass —it only hides the inactive ones with
+# CSS— so this buys space, not work: fine here, where none of them loads a model.
+PANEL_AGENTES, PANEL_AJUSTES, LISTADO = LISTA.tabs(["Agentes", "Ajustes", "Conversaciones"])
 
 running = c.running(chosen)
 queued = c.state(chosen).get("state") == "queued"
@@ -432,9 +437,8 @@ def _nuevo_agente() -> dict:
     }
 
 
-with PANEL_AGENTES, st.container(border=True, key="panel-agentes"):
-    rotulo, agregar = st.columns([3, 2], vertical_alignment="center")
-    rotulo.markdown("##### Agentes")
+with PANEL_AGENTES, st.container(key="panel-agentes"):
+    _, agregar = st.columns([3, 2], vertical_alignment="center")
     if agregar.button(
         "Agregar agente",
         icon=":material/add:",
@@ -513,8 +517,7 @@ voces = [f["Voz"] for f in st.session_state["mesa_datos"]]
 
 # ── How long, and how it stops ──────────────────────────────────────
 
-with PANEL_AJUSTES, st.container(border=True, key="panel-ajustes"):
-    st.markdown("##### Ajustes")
+with PANEL_AJUSTES, st.container(key="panel-ajustes"):
     cuantas, audio = st.columns(2, vertical_alignment="bottom")
     turns = cuantas.number_input(
         "Máximo de iteraciones",
@@ -562,8 +565,7 @@ with PANEL_AJUSTES, st.container(border=True, key="panel-ajustes"):
 
 # ── What has been run ───────────────────────────────────────────────
 
-with LISTADO, st.container(border=True, key="panel-lista"):
-    st.markdown("##### Listado de conversaciones")
+with LISTADO, st.container(key="panel-lista"):
     # Rows made of buttons and not an `st.dataframe`: its table only ever reacts
     # to the tick in the first column —in single-row mode too— and a list you
     # cannot open is useless. The sorting it gave for free is a picker of its own.
