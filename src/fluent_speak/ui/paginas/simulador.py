@@ -518,24 +518,30 @@ with PANEL_AJUSTES, st.container(border=True, key="panel-ajustes"):
         )
         == "Sí"
     )
-    with st.expander("Ajustes finos", expanded=False):
-        nudge = st.number_input(
-            "Empujón cada N turnos",
-            0,
-            30,
-            6,
-            help="Cada tantos turnos se le mete al que habla un aviso invisible para "
-            "que cambie de tercio. No le dice de qué hablar, solo que deje de dar "
-            "vueltas. Cero lo apaga.",
-        )
-        frase_final = st.text_input(
-            "Terminar cuando digan",
-            "IDEA ELEGIDA",
-            help="Si un turno contiene esta frase, la conversación termina ahí. Vacío la apaga.",
-        )
-        model = st.text_input(
-            "Modelo para todos", "", placeholder="por defecto, el de config/brain.toml"
-        )
+    # No expander: three fields do not need to be hidden, and folded away you
+    # could not tell whether the nudge was on without going in to look.
+    nudge = st.number_input(
+        "Empujón cada N turnos",
+        0,
+        30,
+        6,
+        disabled=bloqueado,
+        help="Cada tantos turnos se le mete al que habla un aviso invisible para "
+        "que cambie de tercio. No le dice de qué hablar, solo que deje de dar "
+        "vueltas. Cero lo apaga.",
+    )
+    frase_final = st.text_input(
+        "Terminar cuando digan",
+        "IDEA ELEGIDA",
+        disabled=bloqueado,
+        help="Si un turno contiene esta frase, la conversación termina ahí. Vacío la apaga.",
+    )
+    model = st.text_input(
+        "Modelo para todos",
+        "",
+        disabled=bloqueado,
+        placeholder="por defecto, el de config/brain.toml",
+    )
 
 # ── What has been run ───────────────────────────────────────────────
 
