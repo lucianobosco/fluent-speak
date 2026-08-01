@@ -73,6 +73,15 @@ st.markdown(
       .st-key-parar button:hover { background: #b93333; color: #fff; }
       .st-key-parar button:disabled { background: #6b4040; color: #ffffff88; }
       .st-key-parar button { border: none; }
+      /* The send arrow on the chat box is an action of yours, like starting one:
+         it goes in the same blue as everything you set in motion. Red next to
+         the box read as a warning. */
+      [data-testid="stChatInputSubmitButton"] { background: #1f6feb; color: #fff; }
+      [data-testid="stChatInputSubmitButton"]:hover { background: #1a5fd0; color: #fff; }
+      [data-testid="stChatInputSubmitButton"]:disabled { background: #ffffff14; color: #ffffff55; }
+      /* And the focus ring with it: Streamlit paints it in the theme's accent,
+         which here is red, so writing lit the box up like an error. */
+      [data-testid="stChatInput"] > div:focus-within { border-color: #1f6feb; }
       /* The delete button only turns red once a row is ticked: it swaps its key
          for that, so the rule only ever reaches the live one. */
       .st-key-borrar-sel button { background: #d43f3f; border: none; color: #fff; }
