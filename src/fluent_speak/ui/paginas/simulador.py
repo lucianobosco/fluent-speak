@@ -113,14 +113,13 @@ st.markdown(
         opacity: .5;
       }
       [class*="st-key-borrar-"] button:hover { opacity: 1; background: #ffffff14; }
-      /* The bin on an agent card hugs the right edge and takes only its own
-         width: stretched to its column it floated in the middle of the gap. */
-      [class*="st-key-quitar-"] { display: flex; justify-content: flex-end; }
-      [class*="st-key-quitar-"] button {
-        min-height: 0; padding: .15rem .35rem; border: none; background: transparent;
-        opacity: .5;
+      /* The bin on an agent card hugs the right edge of its column. `width:100%`
+         is the part that matters: the container shrinks to the button, so
+         `flex-end` on its own had nothing to push against and the icon stayed
+         on the left of an 83px column. */
+      [class*="st-key-quitar-"] {
+        display: flex; justify-content: flex-end; width: 100%;
       }
-      [class*="st-key-quitar-"] button:hover { opacity: 1; background: #ffffff14; }
       .st-key-pie-lista {
         border-top: 1px solid #ffffff1f;
         padding-top: 1rem;
