@@ -188,6 +188,10 @@ class Actor:
     name: str
     brain: Brain
     voice: Voice
+    # Kept apart from the system prompt so the nudge can quote it back: the role
+    # is the first thing that dissolves, and once it does everyone agrees with
+    # everyone and nobody does their job.
+    persona: str = ""
 
     @classmethod
     def build(
@@ -212,7 +216,7 @@ class Actor:
 
         voice = VoiceConfig.load("config/voice.toml")
         voice.voice = voice_name
-        return cls(name=name, brain=Brain(base), voice=Voice(voice))
+        return cls(name=name, brain=Brain(base), voice=Voice(voice), persona=persona)
 
     def warm_up(self) -> None:
         self.brain.warm_up()
@@ -329,7 +333,13 @@ async def simulate(
         # says: it is neither pronounced nor shown on screen
         heard_with_nudge = heard
         if nudge_every and number > nudge_every and number % nudge_every == 0:
-            heard_with_nudge = f"{heard}\n\n{NUDGES[(number // nudge_every) % len(NUDGES)]}"
+            # The role goes with the nudge. Measured: by turn five everyone is
+            # agreeing with everyone and the one who was meant to validate is
+            # proposing ideas. The system prompt says it once, at the start; the
+            # nudge is the only thing that says it again mid-conversation.
+            recordatorio = _primera_frase(speaker.persona)
+            pico = NUDGES[(number // nudge_every) % len(NUDGES)]
+            heard_with_nudge = f"{heard}\n\n(acordate de lo tuyo: {recordatorio}) {pico}"
 
         started = time.monotonic()
         reply = await speaker.brain.think(heard_with_nudge)
@@ -372,6 +382,16 @@ async def simulate(
     summary = summarize(recorded)
     channel.finish({**meta, **asdict(summary)}, ident)
     return recorded
+
+
+def _primera_frase(texto: str) -> str:
+    """The role in one line, to quote back to whoever is about to speak."""
+    limpio = texto.replace("\n", " ").strip()
+    for marca in (". ", "? ", ": "):
+        if marca in limpio:
+            limpio = limpio.split(marca)[0] + marca[0]
+            break
+    return limpio[:180]
 
 
 def _record(
