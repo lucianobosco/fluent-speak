@@ -101,20 +101,24 @@ st.markdown(
       /* Streamlit hangs an anchor link off every heading. On a panel title it is
          noise: there is nothing to link to. */
       .st-key-panel-chat h5 a { display: none; }
-      /* A rule under the column names is what makes the rows below read as rows */
-      .st-key-cab-lista { border-bottom: 1px solid #ffffff1f; padding-bottom: .2rem; }
-      /* The bin is one character wide: stretched to its column it pushed the
-         icon to the far right, away from the row it belongs to. */
-      [class*="st-key-borrar-"] button {
-        min-height: 0; padding: .1rem .3rem; border: none; background: transparent;
-        opacity: .5;
+      /* A rule under the column names is what makes the rows below read as rows.
+         The headings are buttons —that is how they sort— so they have to look
+         like headings and not like a row of controls. */
+      .st-key-cab-lista { border-bottom: 1px solid #ffffff1f; padding-bottom: .1rem; }
+      [class*="st-key-orden-"] button {
+        min-height: 0; padding: 0 .1rem; border: none; background: transparent;
+        justify-content: flex-start;
       }
-      [class*="st-key-borrar-"] button:hover { opacity: 1; background: #ffffff14; }
-      /* The bin on an agent card hugs the right edge of its column. `width:100%`
-         is the part that matters: the container shrinks to the button, so
-         `flex-end` on its own had nothing to push against and the icon stayed
-         on the left of an 83px column. */
-      [class*="st-key-quitar-"] {
+      [class*="st-key-orden-"] button p {
+        font-size: .75rem; opacity: .6; font-weight: 400;
+      }
+      [class*="st-key-orden-"] button:hover p { opacity: 1; }
+      /* Both bins —the one on a conversation row and the one on an agent card—
+         look the same: Streamlit's own bordered button, hugging the right edge
+         of its column. `width:100%` is the part that matters: the container
+         shrinks to the button, so `flex-end` on its own had nothing to push
+         against and the icon stayed on the left of its column. */
+      [class*="st-key-quitar-"], [class*="st-key-borrar-"] {
         display: flex; justify-content: flex-end; width: 100%;
       }
       .st-key-pie-lista {
@@ -345,9 +349,17 @@ if rescued := c.rescue_stale():
         icon="🧹",
     )
 saved = c.conversations()
+# `""` means "I asked for an empty chat" and `None` means "I have not chosen":
+# telling them apart is what makes «Nuevo chat» work. With a single value the
+# fallback below reopened the last conversation on the very next pass, so the
+# button looked like it did nothing — and reloading the page did the same.
 chosen = st.session_state.get("conv")
-if chosen not in {x["id"] for x in saved}:
-    chosen = c.current() or (saved[0]["id"] if saved else None)
+if chosen is None:
+    chosen = c.current() or (saved[0]["id"] if saved else "")
+    st.session_state["conv"] = chosen
+elif chosen and chosen not in {x["id"] for x in saved}:
+    # The one being looked at was deleted, or its TTL ran out
+    chosen = ""
     st.session_state["conv"] = chosen
 
 
@@ -375,39 +387,34 @@ ENTRADA_CHAT = PANEL_CHAT.container()
 CUERPO_CHAT = PANEL_CHAT.container()
 
 with CABECERA_CHAT:
-    titulo, nuevo, detener = st.columns([4, 2, 2], vertical_alignment="center")
+    titulo, limpiar = st.columns([5, 3], vertical_alignment="center")
     titulo.markdown("##### Chat")
-    if nuevo.button("Nuevo chat", icon=":material/add_comment:", width="stretch"):
-        # Just clears the view: the conversation stays in the list, it is only
-        # that this panel goes back to being empty and waiting for a phrase
-        st.session_state["conv"] = None
+    # One button and not two: «Detener» and «Nuevo chat» were the same gesture
+    # nine times out of ten —you stop it because you want to start another— and
+    # a Detener greyed out most of the time was half the header saying nothing.
+    if limpiar.button("Nuevo chat", icon=":material/add_comment:", width="stretch"):
+        if busy_now and chosen:
+            c.ask_stop(chosen)
+            if not c.alive():
+                # Nobody is running it: stopping means closing it, not waiting
+                # for it to find out
+                c.finish({"error": "parada a mano"}, chosen)
+        st.session_state["conv"] = ""
         _forget_viewed()
         st.rerun()
-    parar_ahora = detener.button(
-        "Deteniendo…" if c.state(chosen).get("state") == "stopping" else "Detener",
-        key="parar",
-        icon=":material/stop:",
-        width="stretch",
-        disabled=not busy_now or c.state(chosen).get("state") == "stopping",
-    )
-
-if parar_ahora:
-    c.ask_stop(chosen)
-    if not c.alive():
-        # Nobody is running it: stopping it means closing it, not waiting for it
-        # to find out
-        c.finish({"error": "parada a mano"}, chosen)
-    st.rerun()
 
 # Three tabs and not three stacked panels: you never look at more than one at a
 # time, and stacked they made the right-hand column grow far past the chat.
 # Streamlit runs every tab on every pass —it only hides the inactive ones with
 # CSS— so this buys space, not work: fine here, where none of them loads a model.
-PANEL_AGENTES, PANEL_AJUSTES, LISTADO = LISTA.tabs(["Agentes", "Ajustes", "Conversaciones"])
+LISTADO, PANEL_AGENTES, PANEL_AJUSTES = LISTA.tabs(["Conversaciones", "Agentes", "Ajustes"])
 
-running = c.running(chosen)
-queued = c.state(chosen).get("state") == "queued"
-stopping = c.state(chosen).get("state") == "stopping"
+# `Channel.state("")` falls back to `current()`, so an empty selection has to be
+# short-circuited here or «Nuevo chat» reopens the very conversation it closed.
+estado_actual = c.state(chosen) if chosen else {}
+running = c.running(chosen) if chosen else False
+queued = estado_actual.get("state") == "queued"
+stopping = estado_actual.get("state") == "stopping"
 
 # ── Who is at the table ─────────────────────────────────────────────
 
@@ -572,28 +579,53 @@ with LISTADO, st.container(key="panel-lista"):
     if not saved:
         st.caption("Ninguna todavía.")
     else:
-        ORDENES = {
-            "Más reciente": lambda x: x["id"],
-            "Más iteraciones": lambda x: x.get("turnos_dados", 0),
-            "Turno más lento": lambda x: x.get("median_turn_s") or 0,
-            "Más se pierde": lambda x: x.get("mean_wer") or 0,
-            "Más se repiten": lambda x: x.get("repetition") or 0,
-        }
-        orden = st.selectbox("Ordenar por", list(ORDENES), label_visibility="collapsed")
-        ordenadas = sorted(saved, key=ORDENES[orden], reverse=True)
+        # The sort lives in the column headings, which is where you look for it
+        # in a table. A dropdown above it was a second place to learn.
+        COLUMNAS = [
+            ("Prompt", "id", 6),
+            ("Iter.", "turnos_dados", 1.3),
+            ("Típico", "median_turn_s", 1.5),
+            ("Peor", "worst_turn_s", 1.2),
+            ("Se pierde", "mean_wer", 1.5),
+            ("Se repiten", "repetition", 1.5),
+            ("Deriva", "drift", 1.5),
+            ("", None, 1),
+        ]
+        por = st.session_state.setdefault("orden_col", "id")
+        descendente = st.session_state.setdefault("orden_desc", True)
 
-        COLS = [6, 1.3, 1.5, 1.2, 1.5, 1.5, 1.5, 1]
+        def _clave(conv, campo):
+            if campo == "drift":
+                return _drift(conv.get("drift"))
+            valor = conv.get(campo)
+            return 0 if valor is None else valor
+
+        ordenadas = sorted(saved, key=lambda x: _clave(x, por), reverse=descendente)
+
         cabecera = st.container(key="cab-lista")
-        for col, nombre in zip(
-            cabecera.columns(COLS, vertical_alignment="bottom"),
-            ("Prompt", "Iter.", "Típico", "Peor", "Se pierde", "Se repiten", "Deriva", ""),
+        for col, (nombre, campo, _peso) in zip(
+            cabecera.columns([p for _, _, p in COLUMNAS], vertical_alignment="bottom"),
+            COLUMNAS,
             strict=True,
         ):
-            col.caption(nombre)
+            if not campo:
+                continue
+            flecha = (" ↓" if descendente else " ↑") if campo == por else ""
+            if col.button(
+                f"{nombre}{flecha}",
+                key=f"orden-{campo}",
+                type="tertiary",
+                width="stretch",
+                help="Ordenar por esta columna",
+            ):
+                # Clicking the column you are already on flips the direction
+                st.session_state["orden_desc"] = not descendente if campo == por else True
+                st.session_state["orden_col"] = campo
+                st.rerun()
 
         for conv in ordenadas:
             ident = conv["id"]
-            celdas = st.columns(COLS, vertical_alignment="center")
+            celdas = st.columns([peso for _, _, peso in COLUMNAS], vertical_alignment="center")
             texto, iteraciones, tipico, peor, pierde, repiten, deriva, papelera = celdas
 
             etiqueta = (conv.get("opening") or "sin apertura").strip().replace("\n", " ")[:34]
@@ -615,9 +647,11 @@ with LISTADO, st.container(key="panel-lista"):
             repiten.caption(_pct(conv.get("repetition"), 0))
             deriva.caption(_drift(conv.get("drift")))
 
-            if papelera.button("🗑", key=f"borrar-{ident}", help="Eliminar esta"):
+            if papelera.button(
+                "", icon=":material/delete:", key=f"borrar-{ident}", help="Eliminar esta"
+            ):
                 c.delete(ident)
-                st.session_state.pop("conv", None)
+                st.session_state["conv"] = ""
                 _forget_viewed()
                 st.rerun()
 
@@ -660,7 +694,7 @@ def _resync_if_state_changed() -> None:
     still showed ⏳ and Arrancar stayed enabled — which is exactly what made
     starting and stopping feel broken.
     """
-    now = c.state(chosen).get("state") or "—"
+    now = (c.state(chosen).get("state") if chosen else "") or "—"
     if st.session_state.get("_last_state") != now:
         # Stored before asking for the rerun: otherwise the next pass sees the
         # same difference again and the page reruns in a loop
@@ -682,7 +716,7 @@ def _paint() -> None:
 
     from fluent_speak.simulator import Turn, summarize
 
-    state = c.state(chosen)
+    state = c.state(chosen) if chosen else {}
     seen: list = st.session_state.setdefault("turnos_vistos", [])
     audios: dict = st.session_state.setdefault("audios", {})
 
@@ -694,14 +728,14 @@ def _paint() -> None:
         audios.clear()
 
     # If the list shrank, a new conversation was started
-    if c.count(chosen) < len(seen):
+    if (c.count(chosen) if chosen else 0) < len(seen):
         seen.clear()
         audios.clear()
 
     # Only what is new: pulling all twenty turns with their audio on every
     # refresh meant megabytes per poll, and it fell over with the voices that
     # return WAV
-    for raw in c.turns(desde=len(seen), ident=chosen):
+    for raw in c.turns(desde=len(seen), ident=chosen) if chosen else []:
         turn = Turn(**raw)
         if turn.audio_b64:
             audios[turn.number] = (base64.b64decode(turn.audio_b64), turn.audio_format)
@@ -1013,12 +1047,12 @@ def _turn_bubble(turn, audio, state, mudo: bool = False) -> None:
 # has ended: the refresh is what advances the queue to the next turn.
 was_active = running or queued
 _activo = was_active
-_en_cola = continuous and st.session_state.get("_pista", 0) + 1 < c.count(chosen)
+_en_cola = continuous and chosen and st.session_state.get("_pista", 0) + 1 < c.count(chosen)
 _cada = 1 if (_activo or _en_cola) else None
 with CUERPO_CHAT:
     st.fragment(run_every=_cada)(_paint)()
 
-if _activo and not c.running(chosen) and not c.pending():
+if _activo and chosen and not c.running(chosen) and not c.pending():
     # A fragment cannot re-evaluate its own decorator: a full run of the script
     # is needed for run_every to become None
     st.rerun()
