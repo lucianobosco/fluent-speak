@@ -372,7 +372,7 @@ async def simulate(
         _record(turn, recorded, on_turn, channel, ident)
 
         # They reached what they were asked for: no point in giving them more turns
-        if stop_phrase and stop_phrase.lower() in reply.text.lower():
+        if closes(reply.text, stop_phrase):
             break
 
         # What gets passed on is what the next one **understood**, not what was
@@ -382,6 +382,30 @@ async def simulate(
     summary = summarize(recorded)
     channel.finish({**meta, **asdict(summary)}, ident)
     return recorded
+
+
+def closes(text: str, phrase: str) -> bool:
+    """Whether a turn really closes the conversation, or is only quoting the ask.
+
+    Plain containment was not enough, and it cost a whole run: the opening asks
+    them to say "IDEA ELEGIDA:" when they agree, so an agent that paraphrases the
+    instructions ends the conversation without having decided anything. It
+    happened — a turn closed with «…será importante definir quién paga, cuánto…
+    en nuestra IDEA ELEGIDA:.» and everything stopped there.
+
+    So the phrase has to be followed by something: whoever closes has to name
+    what they chose. The phrase on its own, or at the end of a sentence, is
+    somebody talking *about* closing.
+    """
+    if not phrase:
+        return False
+    lugar = text.lower().find(phrase.lower())
+    if lugar < 0:
+        return False
+    # The en dash is spelled out: ruff flags it as ambiguous inside a literal
+    sobrantes = " \t\n:.,;-\"'«»" + "\u2014\u2013"
+    resto = text[lugar + len(phrase) :].strip(sobrantes)
+    return len(resto) >= 15
 
 
 def _primera_frase(texto: str) -> str:
