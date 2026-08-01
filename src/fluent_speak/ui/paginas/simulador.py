@@ -113,6 +113,14 @@ st.markdown(
         opacity: .5;
       }
       [class*="st-key-borrar-"] button:hover { opacity: 1; background: #ffffff14; }
+      /* The bin on an agent card hugs the right edge and takes only its own
+         width: stretched to its column it floated in the middle of the gap. */
+      [class*="st-key-quitar-"] { display: flex; justify-content: flex-end; }
+      [class*="st-key-quitar-"] button {
+        min-height: 0; padding: .15rem .35rem; border: none; background: transparent;
+        opacity: .5;
+      }
+      [class*="st-key-quitar-"] button:hover { opacity: 1; background: #ffffff14; }
       .st-key-pie-lista {
         border-top: 1px solid #ffffff1f;
         padding-top: 1rem;
@@ -438,13 +446,20 @@ with PANEL_AGENTES, st.container(border=True, key="panel-agentes"):
         st.rerun()
 
     bloqueado = running or queued
+    # Two per row: ten agents are five rows instead of ten, and each card still
+    # has room for the profile dropdown. Three per row measured 322px on a wide
+    # window — and about 230px on a normal laptop, where the longest profile in
+    # the catalogue no longer fits in its picker.
+    columnas = []
     for posicion, ficha in enumerate(st.session_state["mesa_datos"]):
+        if posicion % 2 == 0:
+            columnas = st.columns(2, gap="small")
         # The key is the agent's own number and not its position: deleting the
         # second of three would otherwise shift every key below it and Streamlit
         # would hand the wrong values to the wrong card.
         marca = ficha["n"]
-        with st.container(border=True, key=f"ficha-{marca}"):
-            nombre, papelera = st.columns([5, 1], vertical_alignment="center")
+        with columnas[posicion % 2], st.container(border=True, key=f"ficha-{marca}"):
+            nombre, papelera = st.columns([4, 1], vertical_alignment="center")
             nombre.markdown(f"**Agente {posicion + 1}**")
             if papelera.button(
                 "",
