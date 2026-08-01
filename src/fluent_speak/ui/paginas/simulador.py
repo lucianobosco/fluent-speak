@@ -173,6 +173,9 @@ st.markdown(
       .st-key-ayuda-agentes button > div > div > span > span[data-testid="stIconMaterial"] {
         display: none;
       }
+      /* The close is the opening's counterpart at the other end of the thread,
+         in a neutral tone: the blue one is yours, this one is nobody's. */
+      .fs-cierre { background: #ffffff0d; margin: .8rem auto 0; }
       .fs-open-tag {
         font-size: .68rem; text-transform: uppercase; letter-spacing: .04em;
         opacity: .45; margin-bottom: .25rem;
@@ -659,9 +662,14 @@ with LISTADO, st.container(key="panel-lista"):
 
 # The opening goes into the chat, with its own send button, and the same box is
 # what starts the conversation. There is no separate form any more.
+# The box is only open on an empty chat: once a conversation is on screen —running
+# or already over— writing into it would start another one on top of the thread
+# you are reading. «Nuevo chat» is what clears it and gives the box back.
 apertura = ENTRADA_CHAT.chat_input(
-    "Todavía no hablaron. Tirales una frase y mirá qué hacen.",
-    disabled=bool(busy_now),
+    "Dale a «Nuevo chat» para empezar otra."
+    if chosen
+    else "Todavía no hablaron. Tirales una frase y mirá qué hacen.",
+    disabled=bool(chosen) or bool(busy_now),
     key="entrada",
 )
 
@@ -783,20 +791,19 @@ def _paint() -> None:
     # Status and metrics on a single line of small text. Four `st.metric` cards
     # ate half the screen to say four numbers, and what has to dominate here is
     # the chat.
+    # While it is alive the state goes in the header, because that is where you
+    # look without scrolling. Once it is over it stops being state and becomes
+    # an event in the conversation, so it is a bubble at the end of the thread —
+    # the counterpart of the opening line at the top.
     cap = state.get("turns") or 0
+    viva = state.get("state") in ("running", "stopping")
     if state.get("state") == "stopping":
-        mark = f"⏹ <b>Parando</b> · termina el turno {len(seen)} y cierra"
+        _chat_head(f"⏹ <b>Parando</b> · termina el turno {len(seen)} y cierra")
     elif state.get("state") == "running":
         of_how_many = f" de {cap}" if cap else " · sin límite"
-        mark = f"⏺ <b>En marcha</b> · turno {len(seen)}{of_how_many}"
+        _chat_head(f"⏺ <b>En marcha</b> · turno {len(seen)}{of_how_many}")
     else:
-        mark = f"✓ <b>Terminada</b> · {len(seen)} turnos"
-
-    # Only the state up here. The four measurements are diagnostics —you look at
-    # them once, at the end— and in the header they competed with the
-    # conversation on every refresh. They go at the foot, with the drift chart,
-    # which is the same kind of thing.
-    _chat_head(mark)
+        _chat_head("")
 
     # A height nobody reaches: the CSS caps it to what the window has left
     with st.container(height=2000, border=True, key="hilo"):
@@ -810,6 +817,15 @@ def _paint() -> None:
             )
         for turn in seen:
             _turn_bubble(turn, audios.get(turn.number), state, mudo=continuous)
+
+        if not viva:
+            porque = state.get("error")
+            st.markdown(
+                '<div class="fs-open fs-cierre">'
+                f'<div class="fs-open-tag">Terminada · {len(seen)} turnos</div>'
+                f"{html.escape(porque) if porque else 'Llegaron hasta acá.'}</div>",
+                unsafe_allow_html=True,
+            )
 
     # Under the thread, not over it: it is a control over what you have already
     # read, and up top it stood between the title and the conversation. It is
@@ -945,6 +961,10 @@ def _chat_head(status: str) -> None:
     buttons. This one is drawn from inside the fragment so the numbers keep up
     with the turns instead of freezing until the next full rerun.
     """
+    if not status:
+        # Nothing to say: an empty div still takes its margin, and that was the
+        # gap under the input box on a finished conversation
+        return
     st.markdown(
         f'<div class="fs-chat-head"><div class="fs-chat-status">{status}</div></div>',
         unsafe_allow_html=True,
