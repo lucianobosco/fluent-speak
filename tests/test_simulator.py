@@ -40,3 +40,20 @@ def test_with_no_phrase_configured_nothing_ever_closes():
 
 def test_the_match_ignores_case():
     assert closes("idea elegida: monitoreo de equipos médicos en hospitales", "IDEA ELEGIDA")
+
+
+def test_the_phrase_in_quotes_is_a_mention_and_does_not_close():
+    # It ended a 47-turn run: the turn says the opposite of closing, and the
+    # phrase went through because there was text after it
+    dijo = (
+        "Tengo que pensar bien qué hacer después de esto porque ahora mismo todavía "
+        'falta mucho trabajo antes de poder decir "IDEA ELEGIDA:", pero creo que '
+        "hemos dado algunos pasos importantes hacia adelante."
+    )
+    assert not closes(dijo, "IDEA ELEGIDA")
+
+
+def test_spanish_quotes_count_as_quotes_too():
+    assert not closes(
+        "Todavía no podemos decir «IDEA ELEGIDA» con lo poco que tenemos", "IDEA ELEGIDA"
+    )

@@ -402,10 +402,23 @@ def closes(text: str, phrase: str) -> bool:
     lugar = text.lower().find(phrase.lower())
     if lugar < 0:
         return False
+
+    # Quoted is mentioned, not used. It closed a 47-turn run: «todavía falta
+    # mucho trabajo antes de poder decir "IDEA ELEGIDA:", pero creo que hemos
+    # dado pasos» — the exact opposite of a decision, and it ended the
+    # conversation because there was text after the phrase.
+    comillas = "\"'" + "\u201c\u201d\u00ab\u00bb"
+    if text[:lugar].rstrip().endswith(tuple(comillas)):
+        return False
+
     # The en dash is spelled out: ruff flags it as ambiguous inside a literal
-    sobrantes = " \t\n:.,;-\"'«»" + "\u2014\u2013"
-    resto = text[lugar + len(phrase) :].strip(sobrantes)
-    return len(resto) >= 15
+    sobrantes = " \t\n:.,;-" + comillas + "\u2014\u2013"
+    resto = text[lugar + len(phrase) :]
+    if resto.lstrip(" :").startswith(tuple(comillas)):
+        return False
+    # And the phrase on its own, or closing a sentence, is somebody talking
+    # about closing: whoever closes has to name what they chose.
+    return len(resto.strip(sobrantes)) >= 15
 
 
 def _primera_frase(texto: str) -> str:
