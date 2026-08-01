@@ -345,12 +345,11 @@ def _forget_viewed() -> None:
         st.session_state.pop(clave, None)
 
 
-# Conversations and the launch form on the left, the thread on the right: what
-# you do comes first, what they say takes the space. The left column is the
-# narrower of the two, but not by much — it holds the whole form and the
-# profiles, and those have to be readable.
+# The thread on the left, where reading starts, and the controls on the right.
+# The right-hand column is not much narrower: it holds the whole form and the
+# table of agents, and those have to be readable.
 busy_now = c.busy()
-LISTA, CHAT = st.columns([1.6, 1.9], gap="medium")
+CHAT, LISTA = st.columns([1.9, 1.6], gap="medium")
 
 # The thread is a panel too, in the same key as the two on the left, so the page
 # reads as three blocks and not as a framed column beside a bare one. Its body is
