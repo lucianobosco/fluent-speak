@@ -798,11 +798,6 @@ def _paint() -> None:
     # which is the same kind of thing.
     _chat_head(mark)
 
-    # The player is always there. With automatic playback it chains the turns on
-    # its own; without it, it stays on the last one and waits for you to press
-    # play — but the control does not disappear, which was confusing.
-    _chained_player(seen, audios, auto=continuous)
-
     # A height nobody reaches: the CSS caps it to what the window has left
     with st.container(height=2000, border=True, key="hilo"):
         # The opening goes inside the thread, at the top: it is turn zero, and
@@ -815,6 +810,12 @@ def _paint() -> None:
             )
         for turn in seen:
             _turn_bubble(turn, audios.get(turn.number), state, mudo=continuous)
+
+    # Under the thread, not over it: it is a control over what you have already
+    # read, and up top it stood between the title and the conversation. It is
+    # always there — with automatic playback it chains the turns on its own,
+    # without it it waits on the last one for you to press play.
+    _chained_player(seen, audios, auto=continuous)
 
     if summary.turns:
         # Everything measurable about the conversation in one place, folded away:
