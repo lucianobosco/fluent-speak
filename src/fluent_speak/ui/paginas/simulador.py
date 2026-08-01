@@ -12,7 +12,7 @@ import re
 import pandas as pd
 import streamlit as st
 
-from fluent_speak.simulator import PROFILES
+from fluent_speak.simulator import PANEL, PROFILES
 from fluent_speak.ui.comun import channel, word_diff
 
 A_MEDIDA = "A medida"
@@ -446,11 +446,14 @@ stopping = estado_actual.get("state") == "stopping"
 # unreadable in a column, and each card can carry its own delete without
 # Streamlit needing a column of buttons, which it does not have.
 if "mesa_datos" not in st.session_state:
+    # The research panel comes set up: the four questions an idea has to survive,
+    # one to each agent. Two agents were never a panel — the same pair of
+    # questions came round every turn.
     st.session_state["mesa_datos"] = [
-        {"n": i, "Perfil": ETIQUETAS[i], "Qué hace": PROFILES[ETIQUETAS[i]], "Voz": VOCES[i]}
-        for i in range(2)
+        {"n": i, "Perfil": nombre, "Qué hace": PROFILES[nombre], "Voz": VOCES[i % len(VOCES)]}
+        for i, nombre in enumerate(PANEL)
     ]
-    st.session_state["mesa_siguiente"] = 2
+    st.session_state["mesa_siguiente"] = len(PANEL)
 
 
 def _nuevo_agente() -> dict:

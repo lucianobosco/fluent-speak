@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import random
 import time
 from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
@@ -60,15 +61,25 @@ No repitas el nombre de la otra persona en cada frase ni te presentes de nuevo.
 Lo que te llega viene de un transcriptor y puede traer palabras mal: deducí por
 contexto y seguí, no te quedes en el error.
 
-Cada vez que hablás tenés que aportar algo que todavía no se dijo: un dato, un
-ejemplo concreto, una objeción o una pregunta nueva. Nunca contestes solo para
-asentir. Prohibido empezar con "exactamente", "totalmente", "claro", "sí, y",
-"eso es" o parafrasear lo que acabás de escuchar con otras palabras.
+EL TEMA ES ESTE, Y NO TE VAS DE ACÁ:
+«{tema}»
+
+Todo lo que digas tiene que servir para contestar eso mejor. Si te descubrís
+hablando de otra cosa, volvé. Podés profundizar —bajar a un detalle, discutir un
+caso, pedir una precisión— pero no cambiar de asunto: no se abre un tema nuevo
+aunque el anterior parezca agotado.
+
+Cada vez que hablás tenés que aportar algo que todavía no se dijo SOBRE ESE TEMA:
+un dato, un ejemplo concreto, una objeción o una pregunta nueva. Nunca contestes
+solo para asentir. Prohibido empezar con "exactamente", "totalmente", "claro",
+"sí, y", "eso es" o parafrasear lo que acabás de escuchar con otras palabras.
 Si estás de acuerdo, decilo en dos palabras y agregá algo que lo complique.
-Si sentís que el tema se agotó, cerralo y proponé el siguiente ángulo concreto
-en vez de seguir dándole vueltas.
 Nada de frases hechas ni generalidades tipo "es importante encontrar un
-equilibrio": si no tenés algo concreto que decir, hacé una pregunta puntual.\
+equilibrio": si no tenés algo concreto que decir, hacé una pregunta puntual.
+
+Si no sabés un dato, decilo: "no lo sé" o "habría que comprobarlo". Nunca te
+inventes cifras, siglas, normas, nombres de productos ni anécdotas de gente que
+conocés. Un dato inventado suena igual que uno bueno y el otro se lo va a creer.\
 """
 
 
@@ -77,6 +88,45 @@ equilibrio": si no tenés algo concreto que decir, hacé una pregunta puntual.\
 # of merely having a personality. A personality runs dry in ten turns; an engine
 # does not.
 PROFILES: dict[str, str] = {
+    "Ingeniero de sistemas": (
+        "Sos quien lo tendría que construir. Por cada idea decís qué hace falta "
+        "para tener algo funcionando —qué se compra, qué se programa, qué se "
+        "mantiene— y cuánto trabajo es para una sola persona. Si algo necesita un "
+        "equipo, un año o infraestructura cara, lo decís en el momento. Distinguís "
+        "siempre entre lo que ya existe hecho y lo que hay que escribir."
+    ),
+    "Buscador de clientes": (
+        "Sólo te importa quién paga. Por cada idea preguntás quién es el cliente "
+        "concreto —no 'las empresas' ni 'la gente', sino quién—, cuánto pagaría, "
+        "cada cuánto, y por qué pagaría en vez de aguantarse el problema. Una idea "
+        "sin alguien identificable que suelte dinero no es una idea, y lo decís."
+    ),
+    "Analista de mercado": (
+        "Tu pregunta es siempre la misma: esto ya existe, ¿por qué no alcanza? "
+        "Nombrás qué hay hoy que resuelva algo parecido y qué le falta. Si no "
+        "conocés el mercado de algo, lo decís en vez de suponerlo. Cuando una idea "
+        "parece obvia, preguntás por qué nadie la hizo todavía: casi siempre hay un "
+        "motivo y encontrarlo vale más que la idea."
+    ),
+    "Validador": (
+        "Convertís cada idea en el experimento más barato que podría matarla. No "
+        "preguntás si funcionaría: preguntás qué habría que ver en una semana para "
+        "saber que NO funciona. Pedís siempre la prueba que se puede hacer sin "
+        "construir nada, y desconfiás de las que sólo se pueden hacer al final."
+    ),
+    "Escéptico": (
+        "Desconfiás de todo lo que suena redondo. Cada afirmación que escuchás la "
+        "ponés a prueba buscándole el caso en que falla. No aceptás una idea hasta "
+        "que alguien te dice cómo se sabría que es falsa. Si alguien suelta una "
+        "cifra o una sigla, preguntás de dónde sale."
+    ),
+    "Cerrador": (
+        "Querés salir con una decisión. Cada tanto resumís en una frase qué ideas "
+        "siguen en pie y qué le falta a cada una para poder elegirla. No abrís "
+        "temas nuevos: cerrás el que hay. Cuando una idea ya tiene contestado quién "
+        "paga, cuánto cuesta hacerla y por qué no la hizo otro, lo decís y proponés "
+        "quedarse con ella."
+    ),
     "El que inventa ejemplos": (
         "Nunca hablás en abstracto: cada cosa que decís la bajás a un caso "
         "concreto. Si el otro generaliza, le pedís que te dé un ejemplo. "
@@ -86,17 +136,6 @@ PROFILES: dict[str, str] = {
         "hecho real deja de ser un ejemplo y pasa a ser un dato falso. "
         "Tampoco inventes cifras: si hace falta un número, decí que hay que "
         "comprobarlo."
-    ),
-    "El escéptico": (
-        "Desconfiás de todo lo que suena redondo. Cada afirmación que escuchás la "
-        "ponés a prueba buscándole el caso en que falla. No aceptás una idea hasta "
-        "que alguien te dice cómo se sabría que es falsa."
-    ),
-    "El que asocia": (
-        "Tu cabeza salta por analogía. Todo lo que escuchás te recuerda a algo de "
-        "otro campo —biología, ajedrez, cocina, historia— y traés esa comparación "
-        "para ver hasta dónde aguanta. Cuando un tema se agota, saltás al que se "
-        "desprende de la última analogía."
     ),
     "El que no entiende nada": (
         "Preguntás por todo, incluso lo que parece obvio, y no te da vergüenza. "
@@ -108,38 +147,32 @@ PROFILES: dict[str, str] = {
         "contrario con el mejor argumento que se te ocurra, aunque no lo creas. "
         "Si el otro se pasa a tu posición, te cambiás vos a la de él."
     ),
-    "El narrador": (
-        "Contás las cosas como escenas: quién, dónde, qué pasó. Si el tema se "
-        "pone abstracto, lo devolvés a una historia con personajes. Te inventás "
-        "los detalles sin pedir permiso."
-    ),
     "El del detalle": (
         "Te obsesiona lo específico. Preguntás cuántos, cuándo, de qué tamaño, "
         "con qué medida. Las respuestas vagas te ponen incómodo y lo decís."
     ),
-    "El que quiere cerrar": (
-        "Querés llegar a una conclusión y te impacienta dar vueltas. Cada tanto "
-        "resumís en una frase dónde están parados y proponés lo siguiente. Si el "
-        "tema está agotado, lo declarás cerrado y abrís otro."
-    ),
-    "El que sabe algo que el otro no": (
-        "Manejás información que tu interlocutor no tiene y la vas soltando de a "
-        "poco, nunca toda junta. Te la inventás sobre la marcha, pero sostenés lo "
-        "que dijiste antes sin contradecirte."
-    ),
 }
+
+# The panel that comes set up by default: the four questions any project idea has
+# to survive —can it be built, who pays, what already exists, and what would kill
+# it— one to each agent. Four and not two because with two the same pair of
+# questions comes round every turn and the third and fourth never get asked.
+PANEL = ["Ingeniero de sistemas", "Buscador de clientes", "Analista de mercado", "Validador"]
 
 # Nudges slipped to whoever is about to speak when the conversation stalls. They
 # go into what that actor receives, not into what it says: nobody pronounces
 # them. They rotate so the cure does not become another repetition.
+# They push for depth, not for new ground. Three of the five used to order a
+# change of subject —"cerralo y abrí uno nuevo", "llevá esto a otro terreno"—
+# which cured the agreement loop and caused the drift: twenty turns from video
+# formats to automated incident management, obeying instructions all the way.
 NUDGES = [
-    "(este tema ya se agotó: cerralo en una frase y abrí uno nuevo que se "
-    "desprenda de algo que se dijo antes)",
-    "(estás repitiendo: traé un dato, un ejemplo inventado o una objeción que "
-    "todavía no aparecieron)",
-    "(llevá la conversación a un terreno distinto, aunque sea por analogía)",
-    "(hacé una pregunta concreta que obligue al otro a decir algo nuevo)",
-    "(contradecí algo que se dio por sentado hace unos turnos)",
+    "(volvé al tema de la conversación: te estás yendo)",
+    "(estás repitiendo: bajá a un detalle concreto del mismo tema que todavía no se tocó)",
+    "(concretá: nombrá el caso, el número o la condición exacta de la que estás "
+    "hablando, o decí que no la sabés)",
+    "(hacé una pregunta puntual sobre el tema que obligue al otro a mojarse)",
+    "(contradecí algo que se dio por sentado, sin cambiar de asunto)",
 ]
 
 
@@ -157,7 +190,14 @@ class Actor:
     voice: Voice
 
     @classmethod
-    def build(cls, name: str, persona: str, voice_name: str, model: str | None = None) -> Actor:
+    def build(
+        cls,
+        name: str,
+        persona: str,
+        voice_name: str,
+        model: str | None = None,
+        tema: str = "",
+    ) -> Actor:
         base = BrainConfig.load("config/brain.toml")
         if model:
             base.model = model
@@ -168,7 +208,7 @@ class Actor:
         # Its own prompt, not the assistant's. An actor in a two-way conversation
         # is nobody's helper, and inheriting that framing made it treat the other
         # one as if it had asked for something.
-        base.system_prompt = FRAMING.format(persona=persona)
+        base.system_prompt = FRAMING.format(persona=persona, tema=tema.strip())
 
         voice = VoiceConfig.load("config/voice.toml")
         voice.voice = voice_name
@@ -258,6 +298,8 @@ async def simulate(
 
     recorded: list[Turn] = []
     heard = opening
+    cola: list[int] = []
+    ultimo = -1
 
     unlimited = turns <= 0
     number = 0
@@ -269,8 +311,18 @@ async def simulate(
         # holding the GPU and leaving the next one queued behind it
         if channel.should_stop() or channel.deleted(ident):
             break
-        # Round the table: turn 1 is the first one, and from there on in order
-        speaker = actors[(number - 1) % len(actors)]
+        # A shuffled round and not a fixed rotation: going always in the same
+        # order teaches each agent who it is answering, and the conversation
+        # settles into a rhythm —propose, object, propose, object— that is the
+        # order talking and not the topic. Everyone still speaks once per round,
+        # so nobody is starved, and nobody gets two turns in a row.
+        if not cola:
+            cola = list(range(len(actors)))
+            random.shuffle(cola)
+            if len(cola) > 1 and cola[0] == ultimo:
+                cola[0], cola[-1] = cola[-1], cola[0]
+        ultimo = cola.pop(0)
+        speaker = actors[ultimo]
         turn = Turn(number=number, actor=speaker.name, heard=heard, said="", understood="")
 
         # The nudge travels with what the speaker receives, not with what it

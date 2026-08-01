@@ -290,7 +290,10 @@ def _run_conversation(
         ear.warm_up()
 
     actors = [
-        Actor.build(f"Agente {i}", persona, voz, model or None)
+        # The opening travels into the system prompt as the topic: as a plain
+        # first message it only reached the first agent, and nothing after that
+        # said what the conversation was supposed to be about.
+        Actor.build(f"Agente {i}", persona, voz, model or None, tema=opening)
         for i, (persona, voz) in enumerate(zip(perfiles, voces, strict=True), 1)
     ]
     for actor in actors:
