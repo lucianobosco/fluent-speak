@@ -72,6 +72,7 @@ st.markdown(
       .st-key-parar button { background: #d43f3f; }
       .st-key-parar button:hover { background: #b93333; color: #fff; }
       .st-key-parar button:disabled { background: #6b4040; color: #ffffff88; }
+      .st-key-parar button { border: none; }
       /* The delete button only turns red once a row is ticked: it swaps its key
          for that, so the rule only ever reaches the live one. */
       .st-key-borrar-sel button { background: #d43f3f; border: none; color: #fff; }
@@ -389,21 +390,35 @@ CABECERA_CHAT = PANEL_CHAT.container()
 ENTRADA_CHAT = PANEL_CHAT.container()
 CUERPO_CHAT = PANEL_CHAT.container()
 
+# `Channel.state("")` falls back to `current()`, so an empty selection has to be
+# short-circuited here or «Nuevo chat» reopens the very conversation it closed.
+estado_actual = c.state(chosen) if chosen else {}
+
 with CABECERA_CHAT:
     titulo, limpiar = st.columns([5, 3], vertical_alignment="center")
     titulo.markdown("##### Chat")
-    # One button and not two: «Detener» and «Nuevo chat» were the same gesture
-    # nine times out of ten —you stop it because you want to start another— and
-    # a Detener greyed out most of the time was half the header saying nothing.
-    if limpiar.button("Nuevo chat", icon=":material/add_comment:", width="stretch"):
-        if busy_now and chosen:
+    # One button that says what pressing it does now. While they are talking the
+    # only thing you want is to stop them —and stopping does not clear the
+    # thread, or you would lose what they had just said—; once it is over, the
+    # same button empties the panel for the next one.
+    corriendo = bool(busy_now and chosen)
+    parando = estado_actual.get("state") == "stopping"
+    if limpiar.button(
+        "Deteniendo…" if parando else ("Detener" if corriendo else "Nuevo chat"),
+        icon=":material/stop:" if corriendo else ":material/add_comment:",
+        key="parar" if corriendo else "nuevo",
+        width="stretch",
+        disabled=parando,
+    ):
+        if corriendo:
             c.ask_stop(chosen)
             if not c.alive():
                 # Nobody is running it: stopping means closing it, not waiting
                 # for it to find out
                 c.finish({"error": "parada a mano"}, chosen)
-        st.session_state["conv"] = ""
-        _forget_viewed()
+        else:
+            st.session_state["conv"] = ""
+            _forget_viewed()
         st.rerun()
 
 # Three tabs and not three stacked panels: you never look at more than one at a
@@ -412,9 +427,6 @@ with CABECERA_CHAT:
 # CSS— so this buys space, not work: fine here, where none of them loads a model.
 LISTADO, PANEL_AGENTES, PANEL_AJUSTES = LISTA.tabs(["Conversaciones", "Agentes", "Ajustes"])
 
-# `Channel.state("")` falls back to `current()`, so an empty selection has to be
-# short-circuited here or «Nuevo chat» reopens the very conversation it closed.
-estado_actual = c.state(chosen) if chosen else {}
 running = c.running(chosen) if chosen else False
 queued = estado_actual.get("state") == "queued"
 stopping = estado_actual.get("state") == "stopping"
