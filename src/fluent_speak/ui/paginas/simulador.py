@@ -358,8 +358,11 @@ CHAT, LISTA = st.columns([1.9, 1.6], gap="medium")
 # you type into the chat, which is what a chat is for.
 PANEL_CHAT = CHAT.container(border=True, key="panel-chat")
 CABECERA_CHAT = PANEL_CHAT.container()
-CUERPO_CHAT = PANEL_CHAT.container()
+# The box to talk into goes above the thread, not below it: the thread grows
+# downwards and scrolls inside itself, so an input underneath drifted further
+# from the title with every turn.
 ENTRADA_CHAT = PANEL_CHAT.container()
+CUERPO_CHAT = PANEL_CHAT.container()
 
 with CABECERA_CHAT:
     titulo, nuevo, detener = st.columns([4, 2, 2], vertical_alignment="center")
@@ -607,7 +610,7 @@ with LISTADO, st.container(border=True, key="panel-lista"):
 # The opening goes into the chat, with its own send button, and the same box is
 # what starts the conversation. There is no separate form any more.
 apertura = ENTRADA_CHAT.chat_input(
-    "Decile algo para empezar…",
+    "Todavía no hablaron. Tirales una frase y mirá qué hacen.",
     disabled=bool(busy_now),
     key="entrada",
 )
@@ -720,8 +723,9 @@ def _paint() -> None:
                 icon="⏳",
             )
         else:
+            # Nothing to say here: the empty state is the placeholder of the box
+            # above, where you are going to type anyway
             _chat_head("")
-            st.info("Todavía no hablaron. Tirales una frase y mirá qué hacen.")
         return
 
     summary = summarize(seen)
