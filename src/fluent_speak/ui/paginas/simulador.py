@@ -15,35 +15,35 @@ import streamlit as st
 from fluent_speak.simulator import PROFILES
 from fluent_speak.ui.comun import channel, word_diff
 
-CUSTOM_PROFILE = "Escribir el mío"
+A_MEDIDA = "A medida"
 
-# The default profiles carry a **conflicting goal**, not just a character. Two
-# different temperaments converge anyway after a while; two incompatible goals
-# are what keep a long conversation going.
-PERSONA_A = (
-    "Te llamás Agente 1. Querés que nada salga a producción sin estar probado, y "
-    "cada vez que alguien propone ir rápido pedís una garantía concreta. "
-    "No te conformás con un 'confiá en mí'."
-)
-PERSONA_B = (
-    "Te llamás Agente 2. Querés cerrar esto hoy y te parece que probar de más es "
-    "perder tiempo. Cada vez que te piden una garantía, ofrecés el atajo más "
-    "corto que se te ocurra."
-)
+# Only the name in the dropdown: Streamlit draws its options as plain text, so a
+# description in there cannot be a second line in a lighter colour — only a
+# longer string in the same one. It lives in its own column, and that column is
+# editable: rewriting it is what makes an agent custom.
+ETIQUETAS = [*PROFILES, A_MEDIDA]
+
+# The two rioplatense voices that came first in the measurement, alternating so
+# consecutive agents never sound the same. The rest are in RESULTS.md.
+VOCES = [
+    "es-AR-TomasNeural",
+    "es-AR-ElenaNeural",
+    "es-UY-MateoNeural",
+    "es-UY-ValentinaNeural",
+    "es-ES-AlvaroNeural",
+    "es-ES-ElviraNeural",
+]
 
 
-def _profile_picker(name: str, column, default_: str, written: str) -> str:
-    """One profile from the list, or the one you write yourself."""
-    chosen = column.selectbox(
-        f"Perfil de {name}",
-        [*PROFILES, CUSTOM_PROFILE],
-        index=list(PROFILES).index(default_),
-        key=f"perfil-{name}",
-    )
-    if chosen == CUSTOM_PROFILE:
-        return column.text_area(f"Cómo es {name}", written, height=150)
-    column.caption(PROFILES[chosen])
-    return f"Te llamás {name}. {PROFILES[chosen]}"
+# The listing shows the numbers `finish()` stored when the conversation closed.
+# One still going has none of them, hence the dash instead of a misleading zero:
+# a conversation that lost nothing has a WER of 0, and that is a result.
+def _secs(value) -> str:
+    return f"{value:.1f}s" if value else "—"
+
+
+def _pct(value, digits: int = 1) -> str:
+    return f"{value:.{digits}%}" if value is not None else "—"
 
 
 def _drift(values) -> str:
@@ -102,6 +102,15 @@ st.markdown(
          noise: there is nothing to link to. */
       .st-key-panel-nueva h5 a, .st-key-panel-lista h5 a,
       .st-key-panel-chat h5 a { display: none; }
+      /* A rule under the column names is what makes the rows below read as rows */
+      .st-key-cab-lista { border-bottom: 1px solid #ffffff1f; padding-bottom: .2rem; }
+      /* The bin is one character wide: stretched to its column it pushed the
+         icon to the far right, away from the row it belongs to. */
+      [class*="st-key-borrar-"] button {
+        min-height: 0; padding: .1rem .3rem; border: none; background: transparent;
+        opacity: .5;
+      }
+      [class*="st-key-borrar-"] button:hover { opacity: 1; background: #ffffff14; }
       .st-key-pie-nueva, .st-key-pie-lista {
         border-top: 1px solid #ffffff1f;
         padding-top: 1rem;
@@ -133,6 +142,21 @@ st.markdown(
         background: #1f6feb26; border-radius: .6rem;
         padding: .5rem .8rem; font-size: .85rem; line-height: 1.35; white-space: pre-wrap;
       }
+      /* The little label over the agents table: a heading without being one, and
+         its "?" a bare icon rather than a boxed button */
+      .fs-rotulo {
+        font-size: .78rem; font-weight: 600; opacity: .8; margin: 1rem 0 .1rem;
+      }
+      .st-key-ayuda-agentes { display: flex; justify-content: flex-end; }
+      .st-key-ayuda-agentes button {
+        min-height: 0; height: 1.3rem; width: 1.3rem; padding: 0; border: none;
+        background: transparent; opacity: .45;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .st-key-ayuda-agentes button:hover { opacity: 1; background: transparent; }
+      .st-key-ayuda-agentes button > div > div > span > span[data-testid="stIconMaterial"] {
+        display: none;
+      }
       .fs-open-tag {
         font-size: .68rem; text-transform: uppercase; letter-spacing: .04em;
         opacity: .45; margin-bottom: .25rem;
@@ -151,6 +175,15 @@ st.markdown(
       [class*="st-key-bub-b-"] {
         background: #1e3a32; border-top-right-radius: .2rem; margin-left: auto;
       }
+      /* Three or more: nobody gets a side, so each one is told apart by a strip
+         of colour down its left edge, the way a group chat does it. */
+      [class*="st-key-bub-g"] { border-top-left-radius: .2rem; border-left: 3px solid; }
+      [class*="st-key-bub-g0-"] { border-left-color: #4c8dff; }
+      [class*="st-key-bub-g1-"] { border-left-color: #3fbf8f; }
+      [class*="st-key-bub-g2-"] { border-left-color: #e0a33e; }
+      [class*="st-key-bub-g3-"] { border-left-color: #c96fd4; }
+      [class*="st-key-bub-g4-"] { border-left-color: #e0685f; }
+      [class*="st-key-bub-g5-"] { border-left-color: #55c4d4; }
       [class*="st-key-bub-"] .fs-said { font-size: .89rem; line-height: 1.38; }
 
       /* The chat panel's header: title on the left, state of the conversation
@@ -317,7 +350,7 @@ def _forget_viewed() -> None:
 # narrower of the two, but not by much — it holds the whole form and the
 # profiles, and those have to be readable.
 busy_now = c.busy()
-LISTA, CHAT = st.columns([1.25, 2], gap="medium")
+LISTA, CHAT = st.columns([1.6, 1.9], gap="medium")
 
 # The thread is a panel too, in the same key as the two on the left, so the page
 # reads as three blocks and not as a framed column beside a bare one. Its body is
@@ -341,76 +374,61 @@ with LISTADO, st.container(border=True, key="panel-lista"):
     # starting one *is* the new conversation. Iniciar clears the opening and the
     # turns already on screen, which is all that button ever did.
     #
-    # A real `st.dataframe`, like the benchmark pages: it comes with sorting by
-    # any column, which the hand-built rows could never have. The cost is that a
-    # row is *selected* rather than clicked as a link, and the bin per row turns
-    # into one button acting on the selection — which is also how you delete
-    # several at once.
+    # Rows made of buttons and not an `st.dataframe`: its table only ever
+    # reacts to the tick in the first column —clicking the conversation does
+    # nothing, in single-row mode too— and a list you cannot open is useless.
+    # The sorting it gave for free is back as a picker of its own.
     if not saved:
         st.caption("Ninguna todavía.")
     else:
-        filas = [
-            {
-                "Prompt": (x.get("opening") or "sin apertura").strip().replace("\n", " ")[:60],
-                "Iter.": x.get("turnos_dados", 0),
-                # `is None` and not a plain falsy check: a conversation that
-                # lost nothing has a WER of 0.0, and that is a result, not a
-                # missing value. Only one still running has no number at all.
-                "Típico": x.get("median_turn_s"),
-                "Peor": x.get("worst_turn_s"),
-                "Se pierde": None if x.get("mean_wer") is None else x["mean_wer"] * 100,
-                "Se repiten": None if x.get("repetition") is None else x["repetition"] * 100,
-                "Deriva": _drift(x.get("drift")),
-            }
-            for x in saved
-        ]
-        segundos = st.column_config.NumberColumn(format="%.1fs", width="small")
-        tabla = pd.DataFrame(filas)
-        # Forced to float, or a column with nothing but `None` stays an object
-        # column and the table prints the word "None" in every cell of it
-        for columna in ("Típico", "Peor", "Se pierde", "Se repiten"):
-            tabla[columna] = pd.to_numeric(tabla[columna], errors="coerce")
-        evento = st.dataframe(
-            tabla,
-            hide_index=True,
-            width="stretch",
-            on_select="rerun",
-            # One row and not several: with multi-row only the tick counts, and
-            # clicking the conversation did nothing — which is the one thing you
-            # expect a list of conversations to do. The cost is deleting them one
-            # at a time.
-            selection_mode="single-row",
-            key="tabla-convs",
-            column_config={
-                "Prompt": st.column_config.TextColumn(width="medium"),
-                "Iter.": st.column_config.NumberColumn(width="small"),
-                "Típico": segundos,
-                "Peor": segundos,
-                "Se pierde": st.column_config.NumberColumn(format="%.1f%%", width="small"),
-                "Se repiten": st.column_config.NumberColumn(format="%.0f%%", width="small"),
-            },
-        )
+        ORDENES = {
+            "Más reciente": lambda x: x["id"],
+            "Más iteraciones": lambda x: x.get("turnos_dados", 0),
+            "Turno más lento": lambda x: x.get("median_turn_s") or 0,
+            "Más se pierde": lambda x: x.get("mean_wer") or 0,
+            "Más se repiten": lambda x: x.get("repetition") or 0,
+        }
+        orden = st.selectbox("Ordenar por", list(ORDENES), label_visibility="collapsed")
+        ordenadas = sorted(saved, key=ORDENES[orden], reverse=True)
 
-        # Clicking a row opens it; the same row is what Eliminar acts on
-        elegida = next((saved[i]["id"] for i in evento.selection.rows), None)
-        if elegida and elegida != chosen:
-            st.session_state["conv"] = elegida
-            _forget_viewed()
-            st.rerun()
-
-        pie = st.container(key="pie-lista")
-        # Red only once there is something to delete: a destructive button that
-        # is red while it does nothing teaches you to ignore the colour
-        if pie.button(
-            "Eliminar esta conversación" if elegida else "Eliminar",
-            key="borrar-sel" if elegida else "borrar-sel-vacio",
-            width="stretch",
-            disabled=not elegida,
+        COLS = [6, 1.3, 1.5, 1.2, 1.5, 1.5, 1.5, 1]
+        cabecera = st.container(key="cab-lista")
+        for col, nombre in zip(
+            cabecera.columns(COLS, vertical_alignment="bottom"),
+            ("Prompt", "Iter.", "Típico", "Peor", "Se pierde", "Se repiten", "Deriva", ""),
+            strict=True,
         ):
-            c.delete(elegida)
-            st.session_state.pop("conv", None)
-            _forget_viewed()
-            st.rerun()
+            col.caption(nombre)
+
+        for conv in ordenadas:
+            ident = conv["id"]
+            celdas = st.columns(COLS, vertical_alignment="center")
+            texto, iteraciones, tipico, peor, pierde, repiten, deriva, papelera = celdas
+
+            etiqueta = (conv.get("opening") or "sin apertura").strip().replace("\n", " ")[:34]
+            if texto.button(
+                f"**{etiqueta}**" if ident == chosen else etiqueta,
+                key=f"go-{ident}",
+                width="stretch",
+                type="tertiary",
+                help=ident,
+            ):
+                st.session_state["conv"] = ident
+                _forget_viewed()
+                st.rerun()
+
+            iteraciones.caption(str(conv.get("turnos_dados", 0)))
+            tipico.caption(_secs(conv.get("median_turn_s")))
+            peor.caption(_secs(conv.get("worst_turn_s")))
+            pierde.caption(_pct(conv.get("mean_wer")))
+            repiten.caption(_pct(conv.get("repetition"), 0))
+            deriva.caption(_drift(conv.get("drift")))
+
+            if papelera.button("🗑", key=f"borrar-{ident}", help="Eliminar esta"):
+                c.delete(ident)
+                st.session_state.pop("conv", None)
+                _forget_viewed()
+                st.rerun()
 
 # ── Requesting a conversation ───────────────────────────────────────
 
@@ -436,19 +454,19 @@ with PANEL, st.container(border=True, key="panel-nueva"):
     )
     how_many, listen = st.columns(2, vertical_alignment="bottom")
     turns = how_many.number_input(
-        "Iteraciones",
+        "Máximo de iteraciones",
         0,
         2000,
         20,
         step=2,
         disabled=running or queued,
-        help="Cuántas intervenciones en total, contando a los dos. **Cero es sin "
+        help="Cuántas intervenciones en total, contando a todos. **Cero es sin "
         "límite**: siguen hasta que les des a Parar. A unos cuatro segundos cada una, "
         "cien son casi siete minutos.",
     )
     continuous = (
         listen.selectbox(
-            "Reproducir automáticamente",
+            "Audio automático",
             ("Sí", "No"),
             index=1,
             help="Reproduce lo que dicen uno detrás de otro, sin que tengas que darle "
@@ -457,31 +475,95 @@ with PANEL, st.container(border=True, key="panel-nueva"):
         == "Sí"
     )
 
-    with st.expander("Quiénes son, y con qué voz", expanded=False):
-        st.caption(
-            "Esto se le pega al prompt de sistema de cada uno: define **quién es**, no "
-            "qué dice. De qué hablan lo decide tu frase de arriba."
+    # The table is not behind an expander: who is talking is the second thing you
+    # decide, after what you say to them. How many there are is the number of
+    # rows —you add and remove them here— instead of a separate dropdown that
+    # could disagree with the table.
+    st.markdown('<div class="fs-rotulo">Agentes</div>', unsafe_allow_html=True)
+
+    if "mesa_datos" not in st.session_state:
+        st.session_state["mesa_datos"] = [
+            {"Perfil": ETIQUETAS[i], "Qué hace": PROFILES[ETIQUETAS[i]], "Voz": VOCES[i]}
+            for i in range(2)
+        ]
+
+    base = pd.DataFrame(st.session_state["mesa_datos"])
+    base.insert(0, "Agente", [f"Agente {i + 1}" for i in range(len(base))])
+    mesa = st.data_editor(
+        base,
+        hide_index=True,
+        width="stretch",
+        # Fixed rows: clicking the last line of a dynamic table added an empty
+        # agent by accident. Adding one is a button, and it comes filled in.
+        disabled=("Agente",) if not (running or queued) else True,
+        key="mesa-agentes",
+        column_config={
+            "Agente": st.column_config.TextColumn(width="small"),
+            "Perfil": st.column_config.SelectboxColumn(
+                options=ETIQUETAS, required=True, width="medium"
+            ),
+            "Qué hace": st.column_config.TextColumn(
+                width="large",
+                help="Es lo que se le pega al prompt de sistema. Si lo reescribís, "
+                "ese agente pasa a ser «a medida».",
+            ),
+            "Voz": st.column_config.SelectboxColumn(options=VOCES, required=True),
+        },
+    )
+
+    mas, menos = st.columns(2)
+    if mas.button(
+        "Agregar agente",
+        icon=":material/add:",
+        width="stretch",
+        disabled=running or queued or len(st.session_state["mesa_datos"]) >= 10,
+    ):
+        # Filled in with the first profile and voice nobody is using yet, so the
+        # new one does not arrive as a duplicate of somebody else
+        usados = {f["Perfil"] for f in st.session_state["mesa_datos"]}
+        libre = next((e for e in ETIQUETAS if e not in usados and e != A_MEDIDA), ETIQUETAS[0])
+        con_voz = {f["Voz"] for f in st.session_state["mesa_datos"]}
+        voz = next((v for v in VOCES if v not in con_voz), VOCES[0])
+        st.session_state["mesa_datos"].append(
+            {"Perfil": libre, "Qué hace": PROFILES.get(libre, ""), "Voz": voz}
         )
-        st.info(
-            "**Para que no se enganchen en un bucle de acuerdo, dales objetivos que "
-            "choquen, no solo caracteres distintos.** Dos temperamentos convergen igual "
-            "en veinte turnos; dos objetivos incompatibles no. Y que cada uno tenga algo "
-            "concreto que defender o conseguir.\n\n"
-            "Funciona: *quiere cerrar hoy* contra *no firma sin garantías* · *defiende "
-            "una opción y tiene datos* contra *desconfía y pide pruebas* · *sabe algo "
-            "que el otro no* contra *tiene que averiguarlo*.\n\n"
-            "No funciona: *empático* contra *egocéntrico* a secas, ni dos que solo "
-            "difieren en el tono. Ni personajes sin nada en juego — terminan "
-            "felicitándose.",
-            icon="💡",
+        # The editor keeps its edits by row number; with a new row they no longer
+        # line up with what is on screen
+        st.session_state.pop("mesa-agentes", None)
+        st.rerun()
+    if menos.button(
+        "Quitar el último",
+        icon=":material/remove:",
+        width="stretch",
+        disabled=running or queued or len(st.session_state["mesa_datos"]) <= 1,
+    ):
+        st.session_state["mesa_datos"].pop()
+        st.session_state.pop("mesa-agentes", None)
+        st.rerun()
+
+    # Changing the profile has to refill the description, or you would pick one
+    # and keep the previous text.
+    editado = st.session_state.get("mesa-agentes", {}).get("edited_rows") or {}
+    filas = []
+    for i, fila in enumerate(mesa.to_dict("records")[:10]):
+        cambio = editado.get(str(i), editado.get(i, {}))
+        perfil = fila.get("Perfil") or ETIQUETAS[i % len(ETIQUETAS)]
+        texto = fila.get("Qué hace")
+        if "Perfil" in cambio or not isinstance(texto, str) or not texto.strip():
+            texto = PROFILES.get(perfil, "")
+        elif perfil != A_MEDIDA and texto.strip() != PROFILES.get(perfil, "").strip():
+            perfil = A_MEDIDA
+        filas.append(
+            {"Perfil": perfil, "Qué hace": texto, "Voz": fila.get("Voz") or VOCES[i % len(VOCES)]}
         )
-        # One below the other: in a narrow column, two side by side are unreadable
-        persona_a = _profile_picker("Agente 1", st, "El que inventa ejemplos", PERSONA_A)
-        voz_a = st.text_input("Voz de Agente 1", "es-AR-ElenaNeural")
-        st.divider()
-        persona_b = _profile_picker("Agente 2", st, "El que quiere cerrar", PERSONA_B)
-        voz_b = st.text_input("Voz de Agente 2", "es-AR-TomasNeural")
-        st.divider()
+    if not filas:
+        filas = [{"Perfil": ETIQUETAS[0], "Qué hace": PROFILES[ETIQUETAS[0]], "Voz": VOCES[0]}]
+    st.session_state["mesa_datos"] = filas
+
+    personas = [f"Te llamás Agente {i + 1}. {f['Qué hace'].strip()}" for i, f in enumerate(filas)]
+    voces = [f["Voz"] for f in filas]
+
+    with st.expander("Ajustes finos", expanded=False):
         nudge = st.number_input(
             "Empujón cada N turnos",
             0,
@@ -498,7 +580,7 @@ with PANEL, st.container(border=True, key="panel-nueva"):
             "que deja pararlas por acuerdo y no por número de turnos. Vacío la apaga.",
         )
         model = st.text_input(
-            "Modelo para los dos", "", placeholder="por defecto, el de config/brain.toml"
+            "Modelo para todos", "", placeholder="por defecto, el de config/brain.toml"
         )
 
     # One button, not two. While something is running the only thing you can do
@@ -527,10 +609,9 @@ if start_clicked:
             "opening": opening,
             "turns": turns,
             "model": model,
-            "voz_a": voz_a,
-            "voz_b": voz_b,
-            "persona_a": persona_a,
-            "persona_b": persona_b,
+            # One entry per agent, paired by position with the other list
+            "personas": personas,
+            "voces": voces,
             "nudge": nudge,
             "frase_final": frase_final,
         }
@@ -822,26 +903,33 @@ def _diff_html(said: str, heard: str) -> str:
 
 
 def _turn_bubble(turn, audio, state, mudo: bool = False) -> None:
-    """One turn as a chat bubble, the two speakers on opposite sides.
+    """One turn as a chat bubble.
+
+    With two agents they face each other, one to a side, which is how a
+    conversation between two reads. From three on there are no sides left, so
+    everyone goes to the left with a colour of their own — the way a group chat
+    does it — and the name carries the weight.
 
     The bubble is a real `st.container` and not a block of HTML, because the "?"
     that opens the breakdown is a Streamlit widget and a widget cannot live
     inside markup written by hand. The container is what lets the icon sit on the
-    metadata line, inside the bubble; the CSS keyed on `bub-a-` / `bub-b-` is what
-    turns it into a bubble and sends it to its side.
+    metadata line, inside the bubble.
 
     `st.chat_message` is not used for the same reason it never was: it always
     lands on the left, with an avatar and a good deal of padding, and twenty of
     those made the thread enormous.
     """
-    is_first = turn.actor == state.get("a", "Agente 1")
-    side = "a" if is_first else "b"
+    mesa = state.get("actors") or [state.get("a", "Agente 1"), state.get("b", "Agente 2")]
+    quien = mesa.index(turn.actor) if turn.actor in mesa else 0
+    # Two: one on each side. More: everybody on the left, told apart by colour.
+    side = ("a", "b")[quien] if len(mesa) == 2 else f"g{quien % 6}"
 
     if not turn.said.strip():
         st.warning(f"{turn.actor} no contestó nada. La conversación se corta acá.")
         return
 
-    other = "Agente 2" if is_first else "Agente 1"
+    # Whoever speaks next is the one who heard it: the audio goes into their ear
+    other = mesa[(quien + 1) % len(mesa)] if len(mesa) > 1 else turn.actor
     if turn.wer > 0:
         heard = (
             f"{other} oyó: {_diff_html(turn.said, turn.understood)} · se perdió el {turn.wer:.1%}"

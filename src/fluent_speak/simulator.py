@@ -206,8 +206,7 @@ class Turn:
 
 
 async def simulate(
-    a: Actor,
-    b: Actor,
+    actors: list[Actor],
     ear: Transcriber,
     *,
     opening: str,
@@ -218,12 +217,14 @@ async def simulate(
     nudge_every: int = 6,
     stop_phrase: str = "",
 ) -> list[Turn]:
-    """Makes them talk in alternating turns and returns what happened.
+    """Makes them talk in turns, going round the table, and returns what happened.
 
     Args:
-        a: Who starts.
-        b: Who answers.
-        ear: Module 2, shared. It acts as the ear for both of them: it is the same
+        actors: Everyone at the table, in speaking order. The first one gets the
+            opening line and from then on the turn goes round: each one answers
+            **the one before it**, which with two of them is the alternating
+            conversation this started as. With one, it answers itself.
+        ear: Module 2, shared. It acts as the ear for all of them: it is the same
             transcriber that would be listening in real life.
         opening: What the first one is told in order to get going.
         turns: How many turns in total, counting both actors. Zero or less means
@@ -240,15 +241,22 @@ async def simulate(
             itself without taking away its freedom: it does not say what to talk
             about, only to stop going in circles.
     """
+    if not actors:
+        raise ValueError("Hace falta al menos un agente para simular una conversación.")
+
     channel = channel or Channel()
-    ident = channel.start(
-        {"id": ident, "a": a.name, "b": b.name, "turns": turns, "opening": opening}
-        if ident
-        else {"a": a.name, "b": b.name, "turns": turns, "opening": opening}
-    )
+    # `a` and `b` go on being written for the conversations already stored and
+    # for whoever reads only the first two; `actors` is the real list.
+    meta = {
+        "actors": [x.name for x in actors],
+        "a": actors[0].name,
+        "b": actors[1 % len(actors)].name,
+        "turns": turns,
+        "opening": opening,
+    }
+    ident = channel.start({"id": ident, **meta} if ident else meta)
 
     recorded: list[Turn] = []
-    speaker, other = a, b
     heard = opening
 
     unlimited = turns <= 0
@@ -261,6 +269,8 @@ async def simulate(
         # holding the GPU and leaving the next one queued behind it
         if channel.should_stop() or channel.deleted(ident):
             break
+        # Round the table: turn 1 is the first one, and from there on in order
+        speaker = actors[(number - 1) % len(actors)]
         turn = Turn(number=number, actor=speaker.name, heard=heard, said="", understood="")
 
         # The nudge travels with what the speaker receives, not with what it
@@ -303,13 +313,12 @@ async def simulate(
         if stop_phrase and stop_phrase.lower() in reply.text.lower():
             break
 
-        # What gets passed on is what the other one **understood**, not what was
+        # What gets passed on is what the next one **understood**, not what was
         # said. That is the whole point: the error travels with the conversation
         heard = turn.understood
-        speaker, other = other, speaker
 
     summary = summarize(recorded)
-    channel.finish({"a": a.name, "b": b.name, **asdict(summary)}, ident)
+    channel.finish({**meta, **asdict(summary)}, ident)
     return recorded
 
 
@@ -407,8 +416,7 @@ def default_ear() -> Transcriber:
 
 
 def run(
-    a: Actor,
-    b: Actor,
+    actors: list[Actor],
     ear: Transcriber,
     *,
     opening: str,
@@ -421,8 +429,7 @@ def run(
     """Synchronous wrapper, for the CLI."""
     return asyncio.run(
         simulate(
-            a,
-            b,
+            actors,
             ear,
             opening=opening,
             turns=turns,

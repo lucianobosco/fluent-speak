@@ -271,31 +271,42 @@ def _run_conversation(
     opening: str,
     turns: int,
     model: str,
-    voz_a: str,
-    voz_b: str,
-    persona_a: str,
-    persona_b: str,
+    perfiles: list[str],
+    voces: list[str],
     ident: str = "",
     ear=None,
     nudge: int = 6,
     frase_final: str = "",
 ) -> None:
-    """One conversation, whether it comes from the terminal or from a UI job."""
+    """One conversation, whether it comes from the terminal or from a UI job.
+
+    However many agents there are: `perfiles` and `voces` come paired, one entry
+    per agent, and the turn goes round the table in that order.
+    """
     from fluent_speak.simulator import Actor, default_ear, run, summarize
 
     if ear is None:
         ear = default_ear()
         ear.warm_up()
 
-    a = Actor.build("Agente 1", persona_a, voz_a, model or None)
-    b = Actor.build("Agente 2", persona_b, voz_b, model or None)
-    a.warm_up()
-    b.warm_up()
+    actors = [
+        Actor.build(f"Agente {i}", persona, voz, model or None)
+        for i, (persona, voz) in enumerate(zip(perfiles, voces, strict=True), 1)
+    ]
+    for actor in actors:
+        actor.warm_up()
 
     typer.secho(f"\nApertura: {opening}\n", fg=typer.colors.BRIGHT_BLACK)
 
     def show(turn) -> None:
-        color = typer.colors.CYAN if turn.actor == "Agente 1" else typer.colors.MAGENTA
+        paleta = (
+            typer.colors.CYAN,
+            typer.colors.MAGENTA,
+            typer.colors.GREEN,
+            typer.colors.YELLOW,
+            typer.colors.BLUE,
+        )
+        color = paleta[(int(turn.actor.rsplit(" ", 1)[-1]) - 1) % len(paleta)]
         typer.secho(f"[{turn.number}] {turn.actor}:", fg=color, bold=True)
         typer.echo(f"    {turn.said or '(no contestó nada)'}")
         if turn.understood and turn.wer > 0:
@@ -308,8 +319,7 @@ def _run_conversation(
         )
 
     recorded = run(
-        a,
-        b,
+        actors,
         ear,
         opening=opening,
         turns=turns,
@@ -369,14 +379,22 @@ def simulate_serve() -> None:
             continue
         typer.secho(f"\n==> {job.get('opening', '')[:70]}", fg=typer.colors.CYAN)
         try:
+            # `personas`/`voces` come one per agent. The old `persona_a`/`voz_a`
+            # pair is still read so a job queued before this change still runs.
+            perfiles = job.get("personas") or [
+                job.get("persona_a", PERSONA_A),
+                job.get("persona_b", PERSONA_B),
+            ]
+            voces = job.get("voces") or [
+                job.get("voz_a", "es-AR-ElenaNeural"),
+                job.get("voz_b", "es-AR-TomasNeural"),
+            ]
             _run_conversation(
                 job["opening"],
                 int(job.get("turns", 10)),
                 job.get("model", ""),
-                job.get("voz_a", "es-AR-ElenaNeural"),
-                job.get("voz_b", "es-AR-TomasNeural"),
-                job.get("persona_a", PERSONA_A),
-                job.get("persona_b", PERSONA_B),
+                perfiles,
+                voces,
                 job.get("id", ""),
                 ear,
                 int(job.get("nudge", 6)),
@@ -399,24 +417,38 @@ def simulate(
         ...,
         help="Lo que escribís vos para arrancar, como si fueras uno más. Lo único que se les da.",
     ),
-    turns: int = typer.Option(20, help="Cuántos turnos en total, contando a los dos."),
-    model: str = typer.Option("", help="Modelo para los dos. Por defecto, el de config."),
+    turns: int = typer.Option(20, help="Cuántos turnos en total, contando a todos."),
+    model: str = typer.Option("", help="Modelo para todos. Por defecto, el de config."),
+    agentes: int = typer.Option(2, min=1, max=10, help="Cuántos hablan, por turno rotatorio."),
     voz_a: str = typer.Option("es-AR-ElenaNeural", help="Voz del primero."),
     voz_b: str = typer.Option("es-AR-TomasNeural", help="Voz del segundo."),
     persona_a: str = typer.Option(PERSONA_A, help="Quién es el primero. Carácter, no guion."),
     persona_b: str = typer.Option(PERSONA_B, help="Quién es el segundo. Carácter, no guion."),
 ) -> None:
-    """Hace conversar a dos agentes por las cajas 2, 3 y 4.
+    """Hace conversar a varios agentes por los módulos 2, 3 y 4.
 
     Vos escribís la primera frase, como si fueras un agente más. De ahí en
-    adelante hablan solos: cada turno es la respuesta al anterior, sin guion.
+    adelante hablan solos: el turno va rotando y cada uno le contesta al
+    anterior, sin guion.
 
-    No hay micrófono: el audio que produce uno entra directo en el oído del otro.
-    Los turnos se publican según ocurren, así que se pueden mirar en la interfaz
-    mientras la conversación todavía está pasando.
+    No hay micrófono: el audio que produce uno entra directo en el oído del que
+    sigue. Los turnos se publican según ocurren, así que se pueden mirar en la
+    interfaz mientras la conversación todavía está pasando.
+
+    Desde la terminal se configuran los dos primeros; del tercero en adelante se
+    reparten los perfiles del catálogo. Para elegirlos uno a uno, la interfaz.
     """
-    typer.echo("Cargando las cajas...")
-    _run_conversation(opening, turns, model, voz_a, voz_b, persona_a, persona_b)
+    from fluent_speak.simulator import PROFILES
+
+    typer.echo("Cargando los módulos...")
+    catalogo = list(PROFILES)
+    perfiles = [persona_a, persona_b][:agentes]
+    voces = [voz_a, voz_b][:agentes]
+    for i in range(2, agentes):
+        nombre = catalogo[i % len(catalogo)]
+        perfiles.append(f"Te llamás Agente {i + 1}. {PROFILES[nombre]}")
+        voces.append([voz_a, voz_b][i % 2])
+    _run_conversation(opening, turns, model, perfiles, voces)
 
 
 @app.command()
