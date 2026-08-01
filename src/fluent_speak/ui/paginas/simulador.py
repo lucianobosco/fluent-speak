@@ -236,7 +236,7 @@ st.markdown(
          requested height; capping only the inner one left the panel stretched
          to 2000px around a thread of 589. */
       [data-testid="stLayoutWrapper"]:has(> .st-key-hilo) {
-        max-height: calc(100vh - 20rem);
+        max-height: calc(100vh - 26rem);
         min-height: 22rem;
       }
 
@@ -792,28 +792,11 @@ def _paint() -> None:
     else:
         mark = f"✓ <b>Terminada</b> · {len(seen)} turnos"
 
-    # The state and the numbers go in the panel's own header, on the same line as
-    # "Chat". They are the heading of what is below, and drawn here —inside the
-    # fragment— they keep up with the conversation instead of freezing until the
-    # next full rerun.
-    if summary.turns:
-        drift_label = "📈 va empeorando" if summary.drifting else "estable"
-        detalle = (
-            f" &nbsp;·&nbsp; turno típico <b>{summary.median_turn_s:.1f}s</b>"
-            f" &nbsp;·&nbsp; peor <b>{summary.worst_turn_s:.1f}s</b>"
-            f" &nbsp;·&nbsp; se pierde al oír <b>{summary.mean_wer:.1%}</b>"
-            f" &nbsp;·&nbsp; se repiten <b>{summary.repetition:.0%}</b>"
-            f" &nbsp;·&nbsp; {drift_label}"
-        )
-    else:
-        detalle = ""
-    _chat_head(mark + detalle)
-
-    if summary.turns and summary.drifting:
-        st.caption(
-            "⚠️ La segunda mitad se entiende peor que la primera: un malentendido "
-            "temprano se está arrastrando al resto de la charla."
-        )
+    # Only the state up here. The four measurements are diagnostics —you look at
+    # them once, at the end— and in the header they competed with the
+    # conversation on every refresh. They go at the foot, with the drift chart,
+    # which is the same kind of thing.
+    _chat_head(mark)
 
     # The player is always there. With automatic playback it chains the turns on
     # its own; without it, it stays on the last one and waits for you to press
@@ -833,14 +816,35 @@ def _paint() -> None:
         for turn in seen:
             _turn_bubble(turn, audios.get(turn.number), state, mudo=continuous)
 
-    if summary.turns > 2 and state.get("state") != "running":
-        # Folded away: it is worth a look once, at the end, and open by default it
-        # pushed the last turns off the screen every time.
-        with st.expander("¿Se acumula el error?", expanded=False):
-            st.caption("Cada punto es un turno. Si la línea sube, la charla se va degradando.")
-            st.line_chart(
-                pd.DataFrame({"se perdió": summary.drift}, index=range(1, summary.turns + 1))
-            )
+    if summary.turns:
+        # Everything measurable about the conversation in one place, folded away:
+        # it is worth a look once, at the end, and open by default it pushed the
+        # last turns off the screen every time.
+        aviso = " ⚠️" if summary.drifting else ""
+        with st.expander(f"Cómo fue la conversación{aviso}", expanded=False):
+            for col, (rotulo, valor) in zip(
+                st.columns(4),
+                (
+                    ("Turno típico", f"{summary.median_turn_s:.1f}s"),
+                    ("Peor turno", f"{summary.worst_turn_s:.1f}s"),
+                    ("Se pierde al oír", f"{summary.mean_wer:.1%}"),
+                    ("Se repiten", f"{summary.repetition:.0%}"),
+                ),
+                strict=True,
+            ):
+                col.metric(rotulo, valor)
+
+            if summary.drifting:
+                st.warning(
+                    "La segunda mitad se entiende peor que la primera: un malentendido "
+                    "temprano se está arrastrando al resto de la charla.",
+                    icon="⚠️",
+                )
+            if summary.turns > 2:
+                st.caption("Cada punto es un turno. Si la línea sube, la charla se va degradando.")
+                st.line_chart(
+                    pd.DataFrame({"se perdió": summary.drift}, index=range(1, summary.turns + 1))
+                )
 
 
 def _chained_player(seen: list, audios: dict, auto: bool = True) -> None:
