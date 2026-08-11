@@ -29,6 +29,15 @@ if source is None:
     st.stop()
 
 results = load_results(source, lambda c: [ComboResult(**r) for r in c.get("results", [])])
+if not results:
+    st.info(
+        f"`{source.name}` carries no results. A sweep that measured nothing leaves an "
+        "empty file behind — and so does one saved by an older version of this project, "
+        "which used different keys. Run the sweep again to write a fresh one."
+    )
+    st.stop()
+
+
 valid = [r for r in results if not r.error]
 
 cap = remembered("cap_transcriber", 0.10)
@@ -82,7 +91,7 @@ st.dataframe(
                 "Model": r.model,
                 "Where": r.device,
                 "Precision": r.compute_type,
-                "WER": r.wer,
+                "WER": r.wer * 100,
                 "Realtime factor": round(r.speed_ratio, 1),
                 "Load (s)": round(r.load_s, 1),
                 "VRAM (MB)": r.vram_mb,
@@ -94,7 +103,12 @@ st.dataframe(
     width="stretch",
     hide_index=True,
     column_config={
-        "WER": st.column_config.ProgressColumn("WER", format="%.1f%%", min_value=0.0, max_value=1.0)
+        # Percentages, and Streamlit's printf format does not scale a fraction:
+        # 0.875 with "%.0f%%" prints "1%". Scaled here instead, so the bar and
+        # the number agree and the CSV download reads the same as the screen.
+        "WER": st.column_config.ProgressColumn(
+            "WER", format="%.1f%%", min_value=0.0, max_value=100.0
+        )
     },
 )
 
@@ -118,12 +132,12 @@ if valid:
     chosen = st.selectbox("Combination", [r.label for r in valid], key="detail_transcriber")
     result = next(r for r in valid if r.label == chosen)
     st.dataframe(
-        pd.DataFrame(result.transcriptions),
+        pd.DataFrame(result.transcriptions).assign(wer=lambda d: d["wer"] * 100),
         width="stretch",
         hide_index=True,
         column_config={
             "wer": st.column_config.ProgressColumn(
-                "WER", format="%.0f%%", min_value=0.0, max_value=1.0
+                "WER", format="%.0f%%", min_value=0.0, max_value=100.0
             )
         },
     )

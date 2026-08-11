@@ -33,6 +33,15 @@ if source is None:
 results = load_results(
     source, lambda c: [voice_runner.VoiceResult(**r) for r in c.get("results", [])]
 )
+if not results:
+    st.info(
+        f"`{source.name}` carries no results. A sweep that measured nothing leaves an "
+        "empty file behind — and so does one saved by an older version of this project, "
+        "which used different keys. Run the sweep again to write a fresh one."
+    )
+    st.stop()
+
+
 valid = [r for r in results if not r.error]
 
 cap = remembered("cap_voice", 0.05)
@@ -97,8 +106,8 @@ st.dataframe(
             {
                 "Engine": r.engine,
                 "Voice": Path(r.voice).stem if "/" in r.voice else r.voice,
-                "Round-trip WER": r.wer,
-                "English": r.english_ratio,
+                "Round-trip WER": r.wer * 100,
+                "English": r.english_ratio * 100,
                 "Loses": ", ".join(sorted(set(r.english_lost))),
                 "First audio (s)": round(r.first_chunk_s, 2),
                 "Realtime factor": round(r.speed_ratio, 1),
@@ -110,11 +119,14 @@ st.dataframe(
     width="stretch",
     hide_index=True,
     column_config={
+        # Percentages, and Streamlit's printf format does not scale a fraction:
+        # 0.875 with "%.0f%%" prints "1%". Scaled here instead, so the bar and
+        # the number agree and the CSV download reads the same as the screen.
         "Round-trip WER": st.column_config.ProgressColumn(
-            "Round-trip WER", format="%.1f%%", min_value=0.0, max_value=1.0
+            "Round-trip WER", format="%.1f%%", min_value=0.0, max_value=100.0
         ),
         "English": st.column_config.ProgressColumn(
-            "English said right", format="%.0f%%", min_value=0.0, max_value=1.0
+            "English said right", format="%.0f%%", min_value=0.0, max_value=100.0
         ),
     },
 )

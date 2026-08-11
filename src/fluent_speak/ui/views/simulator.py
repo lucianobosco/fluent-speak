@@ -79,8 +79,9 @@ st.markdown(
       [data-testid="stChatInputSubmitButton"] { background: #1f6feb; color: #fff; }
       [data-testid="stChatInputSubmitButton"]:hover { background: #1a5fd0; color: #fff; }
       [data-testid="stChatInputSubmitButton"]:disabled { background: #ffffff14; color: #ffffff55; }
-      /* And the focus ring with it: Streamlit paints it in the theme's accent,
-         which here is red, so writing lit the box up like an error. */
+      /* And the focus ring with it. This was written when the app ran on
+         Streamlit's default accent, a coral red, and writing lit the box up like
+         an error; the shipped theme is blue now, so this only pins it down. */
       [data-testid="stChatInput"] > div:focus-within { border-color: #1f6feb; }
       /* The delete button only turns red once a row is ticked: it swaps its key
          for that, so the rule only ever reaches the live one. */

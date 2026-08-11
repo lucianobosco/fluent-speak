@@ -1,0 +1,21 @@
+# The interface is designed dark: the panels are painted #181b22, the cards #23272f
+# and every border is translucent white. Without this file Streamlit starts in its
+# light theme and those become dark cards on a white page with invisible borders —
+# so the theme is part of the app, not a local preference, and it ships.
+#
+# The accent is the blue the app already uses for anything you set in motion.
+# Streamlit's own default is a coral red, and with it every `ProgressColumn` bar
+# came out red — a "94% format discipline" bar that reads like a failure — and the
+# chat box lit up like an error while you typed. Stopping is still red, painted by
+# its own key on the simulator page.
+[theme]
+base = "dark"
+primaryColor = "#1f6feb"
+
+[server]
+# The benchmark tables are read from disk on every rerun; watching them means the
+# page refreshes itself when `make save` versions a new sweep.
+fileWatcherType = "auto"
+
+[browser]
+gatherUsageStats = false
