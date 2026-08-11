@@ -1,221 +1,204 @@
 # fluent-speak
 
-Asistente de programación por voz, en construcción. Ver [PLAN.md](PLAN.md) para
-el diseño en módulos y el estado de cada uno.
+A voice-driven programming assistant, built as four independent modules and
+**chosen by measuring rather than by taste**. Every model in it won a sweep whose
+numbers are in [RESULTS.md](RESULTS.md) and whose raw output is versioned under
+[`benchmarks/`](benchmarks/).
 
-Montadas tres: el **módulo 2, el transcriptor** (audio a texto), el **módulo 3, la
-voz** (texto a audio) y el **módulo 4, el cerebro** (texto a texto, con memoria).
-Ninguno toca hardware y ninguno sabe que los otros existen. Falta el módulo 1, el
-grabador.
+The headline, on an RTX A5000 with 16 GB:
 
-## Empezar
+| Module | What is installed | Measured |
+|---|---|---|
+| **Transcription** · STT | `large-v3-turbo`, CUDA, int8_float16 | **2.0% WER** · 19.1× realtime · 1056 MB |
+| **Speech** · TTS | edge-tts, `es-AR-TomasNeural` | **1.4% round-trip WER** · 11/12 English terms · 0.31 s to first audio |
+| **Reasoning** · LLM | `llama3.1:8b` on Ollama | **0.75 s to the first sentence** · 94% format discipline · 0.4% speakable WER |
 
-Todo corre en Docker. No hace falta instalar Python ni modelos en el host.
+Twelve transcription combinations, thirteen voices and seventeen reasoning models
+were measured to get there. Two of the three winners are **not** what the
+decision rule picked, and RESULTS.md argues why in each case — which is the part
+worth reading.
+
+Module 1, the recorder, is not built. Everything downstream is fed from files or
+from the simulator.
+
+## Getting started
+
+Everything runs in Docker. No Python and no models on the host.
 
 ```bash
-make            # lista lo que se puede hacer
-make data       # descarga las muestras de audio con su transcripción (~530 MB)
-make bench        # mide los modelos de transcripción, uno a uno
-make bench-voice  # mide los motores de voz
-make bench-brain  # mide los modelos que razonan (descarga los de Ollama)
-make up           # abre los benchmarks en http://localhost:8501
+make              # list what can be done
+make data         # download the audio samples with their transcripts (~530 MB)
+make bench        # measure the transcription models, one at a time
+make bench-voice  # measure the voice engines
+make bench-brain  # measure the models that reason (pulls them into Ollama first)
+make up           # open the benchmarks at http://localhost:8501
 ```
 
-Para GPU hacen falta el driver de NVIDIA y `nvidia-container-toolkit`. Sin ellos,
-quitá el bloque `deploy.resources` de `docker-compose.yml` y se mide solo en CPU.
+A GPU needs the NVIDIA driver and `nvidia-container-toolkit`. Without them, drop
+the `deploy.resources` block from `docker-compose.yml` and everything is measured
+on CPU.
 
-## El módulo 2 por dentro
+## How anything gets measured here
+
+The rule is the same in all three modules, and it is the reason the numbers mean
+something:
+
+**A metric you cannot check against ground truth is an opinion.** So nothing is
+judged by listening or reading. The transcriber is measured against
+[OpenSLR SLR61](https://www.openslr.org/61/) — Rioplatense Spanish recorded by
+real people, with its exact text. A voice is measured by saying a known sentence
+and transcribing it back: if the machine cannot understand it, a person will not
+either. A reasoning model is measured on when it can start speaking, whether the
+reply can be pronounced at all, and whether it survives the round trip.
+
+**The input is dirty on purpose.** The brain sweep does not hand the models clean
+text: every phrase is spoken by module 3 and transcribed by module 2 first, errors
+and all, because that is what they will really receive.
+
+**The decision rule is written down, and disobeying it has to be argued.** Drop
+whatever fails the ceiling, then take the fastest of what is left; say so plainly
+when nobody passes. It picked `small` for transcription and a Castilian Piper
+voice for speech, and both were overridden — the interface shows the rule's pick
+and the installed one side by side rather than hiding the disagreement behind a
+green tick.
+
+## The four modules
+
+None of them knows the others exist. Each has its own config, its own diagnostics
+and its own tests.
 
 ```
-transcriber/
-  audio.py         detección de formato, a mono 16 kHz, ganancia, nivel
-  config.py        qué modelo, dónde y con qué precisión
-  engine.py        faster-whisper detrás de un protocolo, para poder doblarlo
-  models.py        Transcription y Segment
-  diagnostics.py   tiempos, contadores y últimos intentos
-  module.py        Transcriber: el módulo
+transcriber/   module 2 — audio in, text out, no state, no hardware
+voice/         module 3 — text in, audio out
+brain/         module 4 — text in, text out, with memory
+                        (module 1, the recorder, is not built yet)
+
+benchmark/     measures the three built modules and picks a winner by rule
+simulator.py   two brains talking to each other THROUGH modules 2 and 3
+channel.py     Redis: the UI requests, the simulator runs, turns stream back
+cli.py         the entry point
+ui/            Streamlit: an overview, one page per module, and the simulator
+config/        transcriber.toml, voice.toml, brain.toml
 ```
+
+Every module has the same shape: a `Protocol` for the third-party thing, a
+`build(config)` that is the only place a concrete class is named, a config that
+loads from TOML and ignores unknown keys, and diagnostics that count. Third-party
+imports happen **inside** methods, never at module scope — which is what lets the
+whole suite run with no torch, no GPU, no models and no network.
+
+### Transcription — audio to text
 
 ```python
 from fluent_speak.transcriber import Transcriber, TranscriberConfig
 
-t = Transcriber(TranscriberConfig(model="large-v3-turbo", device="cuda"))
-r = await t.transcribe(open("frase.wav", "rb").read())
+ear = Transcriber(TranscriberConfig(model="large-v3-turbo", device="cuda"))
+heard = await ear.transcribe(open("phrase.wav", "rb").read())
 
-print(r.text, r.elapsed_s, r.speed_ratio)
-print(t.diagnostics.summary())
+print(heard.text, heard.elapsed_s, heard.speed_ratio)
 ```
 
-Acepta ficheros ya codificados (WAV, MP3, Ogg, FLAC, WebM) y también PCM crudo
-envuelto en `RawAudio(pcm, sample_rate, channels)`, porque quien graba no siempre
-puede entregar 16 kHz mono: casi ningún dispositivo ALSA abre así.
+It takes already-encoded files (WAV, MP3, Ogg, FLAC, WebM) and also raw PCM
+wrapped in `RawAudio(pcm, sample_rate, channels)`, because whoever records cannot
+always deliver 16 kHz mono: hardly any ALSA device opens that way.
 
-El motor está detrás de un protocolo, así que los tests corren con un doble y
-sin descargar nada.
-
-## El benchmark
-
-Sin transcripción de referencia no se mide fidelidad, solo se mira el resultado
-a ojo. Las muestras salen de [OpenSLR SLR61](https://www.openslr.org/61/):
-español rioplatense grabado por personas, con su texto exacto.
-
-Se mide, para cada combinación de modelo, dispositivo y precisión:
-
-| Métrica | Qué dice |
-|---|---|
-| WER | Error de transcripción: sustituciones, inserciones y borrados sobre las palabras reales |
-| Veces tiempo real | Cuánto audio se procesa por segundo. Por debajo de 1 no sirve para conversar |
-| Carga | Lo que tarda el modelo en estar listo. Se paga una vez por proceso |
-| VRAM | Memoria de GPU ocupada |
-
-Antes de comparar se normaliza: minúsculas, sin puntuación y sin tildes. Que
-Whisper escriba «¿qué?» donde la referencia dice «que» no es un error de
-transcripción para lo que nos interesa.
-
-### La regla de decisión
-
-Rápido pero impreciso no sirve, y no suele existir uno que gane en las dos cosas.
-Así que:
-
-1. Se descarta todo lo que supere el techo de WER (10% por defecto).
-2. De lo que queda, gana el más rápido.
-3. Si nadie baja del techo, no se elige: se dice.
-
-```bash
-make bench MAX_WER=0.10 SAMPLES=20
-make winner MAX_WER=0.05      # rehace la elección sin volver a medir
-```
-
-Los resultados quedan en `data/benchmark.json`, con la transcripción de cada
-muestra para poder ver *en qué* se equivocó cada modelo, no solo cuánto.
-
-## El módulo 3 por dentro
-
-```
-voice/
-  config.py        motor, voz, velocidad
-  engines.py       Piper, edge-tts y XTTS tras el mismo protocolo
-  models.py        Speech, con el primer audio aparte del total
-  diagnostics.py   contadores y esperas medias
-  module.py        Voice: el módulo
-```
+### Speech — text to audio
 
 ```python
 from fluent_speak.voice import Voice, VoiceConfig
 
-v = Voice(VoiceConfig(engine="edge", voice="es-AR-TomasNeural"))
-habla = await v.say("Hola, ¿cómo va?")
+mouth = Voice(VoiceConfig(engine="edge", voice="es-AR-TomasNeural"))
+speech = await mouth.say("Hola, ¿cómo va?")
 
-open("salida.mp3", "wb").write(habla.audio)
-print(habla.first_chunk_s, habla.speed_ratio)
+open("out.mp3", "wb").write(speech.audio)
+print(speech.first_chunk_s, speech.speed_ratio)
 ```
 
-No reproduce: solo genera. Reproducir es cosa de quien la use.
+It generates; it does not play. `first_chunk_s` is kept apart from the total
+deliberately: in a conversation what you notice is how long until you **start**
+hearing something, not how long the whole clip takes.
 
-`first_chunk_s` va aparte del total a propósito. Al conversar lo que se nota es
-cuánto tardás en **empezar** a oír, no cuánto tarda el audio completo: edge-tts
-entrega en trozos y se puede reproducir mientras sintetiza.
-
-### Cómo se mide una voz
-
-La calidad no tiene métrica objetiva, pero la inteligibilidad sí: se sintetiza
-una frase conocida, se transcribe de vuelta con el módulo 2 y se compara con el
-original. Si el transcriptor no la entiende, una persona tampoco.
-
-Lo que eso no dice es si suena natural. Para eso el benchmark deja una muestra
-de cada motor y se escuchan en la interfaz.
-
-## El módulo 4 por dentro
-
-```
-brain/
-  config.py        motor, modelo y el prompt de sistema
-  engines.py       Ollama por HTTP, tras un protocolo
-  models.py        Message y Reply, con la primera frase aparte del total
-  text.py          cortar en frases y comprobar que se pueda pronunciar
-  diagnostics.py   contadores, mediana y peor caso
-  module.py        Brain: el módulo
-```
+### Reasoning — text to text, with memory
 
 ```python
 from fluent_speak.brain import Brain, BrainConfig
 
-cerebro = Brain(BrainConfig(model="qwen2.5:7b-instruct"))
-respuesta = await cerebro.think("se me cayó el deploy")
-print(respuesta.text, respuesta.first_sentence_s)
+brain = Brain(BrainConfig(model="llama3.1:8b"))
+reply = await brain.think("se me cayó el deploy")
+print(reply.text, reply.first_sentence_s)
 
-# o, para ir hablando mientras el modelo todavía escribe
-async for frase in cerebro.think_aloud("contame algo"):
-    await voz.say(frase)
+# or, to start speaking while the model is still writing
+async for phrase in brain.think_aloud("contame algo"):
+    await mouth.say(phrase)
 ```
 
-Es la única con estado: se acuerda de lo que se dijo antes. El historial es
-suyo, lo que permite tener dos cerebros distintos conversando sobre el mismo
-motor.
+It releases **whole sentences**, not loose tokens, because that is what module 3
+needs to start synthesising. Which is why the number that matters is
+`first_sentence_s` and not the first token: a model that dribbles words for two
+seconds has not yet said anything pronounceable.
 
-Entrega **frases enteras**, no tokens sueltos, porque es lo que el módulo 3
-necesita para empezar a sintetizar. Por eso el número que importa es
-`first_sentence_s` y no el primer token: un modelo que suelta palabras durante
-dos segundos todavía no dijo nada que se pueda pronunciar.
+It is the only module with state. The history belongs to the instance, which is
+what makes two different brains on one engine possible — and that is the
+simulator.
 
-### Cómo se mide un cerebro
+## The simulator: two agents talking to each other
 
-"Qué tan inteligente es" no tiene métrica. Tres cosas sí:
-
-- **Cuándo se puede empezar a hablar**, mediana y peor caso.
-- **Si la respuesta se puede pronunciar**: sin markdown, viñetas, bloques de
-  código ni emojis, en castellano y en tres frases. Una respuesta correcta con
-  viñetas es inservible dicha en voz alta.
-- **Si sobrevive al viaje de vuelta**: se sintetiza con el módulo 3, se transcribe
-  con el módulo 2 y se compara. Caza al que contesta con identificadores en código.
-
-La entrada del banco no es texto limpio: son frases dichas por el módulo 3 y
-transcritas por el módulo 2, con los errores que eso deja. Es lo que va a recibir.
-
-El motor vive en un contenedor aparte (`ollama`) y se queda cargado entre
-llamadas: cargar un modelo de 8B cuesta segundos, y pagarlos en cada turno haría
-la conversación inservible.
-
-## El simulador: dos agentes hablando solos
-
-Dos cerebros (módulo 4) conversando **a través de los módulos 2 y 3**: lo que uno dice
-se sintetiza en audio, se vuelve a transcribir, y lo que el otro recibe es la
-transcripción — no el texto original. Por eso el error del transcriptor se acumula
-a lo largo de la charla, y por eso cada turno muestra *lo que el otro oyó* cuando
-no coincide con lo que se dijo.
+Two brains conversing **through modules 2 and 3**. What one says is synthesised
+into audio and transcribed back, and what the other receives is the
+transcription — not the original text. So the transcriber's error accumulates
+along the conversation, and every turn shows *what the other one heard* when it
+differs from what was said.
 
 ```bash
-make simulate APERTURA="se me cayó el deploy y no sé por dónde mirar" TURNOS=10
-docker compose up -d            # o desde la web, en /simulador
+make simulate OPENING="se me cayó el deploy y no sé por dónde mirar" TURNS=10
+docker compose up -d            # or from the browser, at /simulator
 ```
 
-La página no carga ningún modelo. Encarga la conversación por Redis y el servicio
-`simulador` —que es quien tiene la GPU— la levanta y va publicando los turnos uno
-a uno. Se puede parar a mitad, borrar, y arrancar otra sin reiniciar nada.
+The page loads no model at all. It puts a job on Redis and the `simulator`
+service — the one with the GPU — picks it up and publishes the turns one by one.
+It can be stopped halfway, deleted, and another started without restarting
+anything.
 
-Tres cosas que hacen que la conversación no se degenere:
+Three things keep the conversation from collapsing into agreement:
 
-- **Perfiles con objetivos que chocan**, no caracteres distintos. Dos temperamentos
-  convergen igual en veinte turnos; dos objetivos incompatibles, no.
-- **Empujón cada N turnos**: un aviso invisible para que el que habla cambie de
-  tercio. No le dice de qué hablar, solo que deje de dar vueltas.
-- **Frase de cierre**: si un turno la contiene, la conversación termina ahí. Es lo
-  que permite dejarla sin límite de turnos sin que sigan hablando después de haber
-  decidido.
+- **Profiles with clashing goals**, not different temperaments. Two temperaments
+  converge in twenty turns anyway; two incompatible goals do not.
+- **A nudge every N turns**: an invisible note telling the speaker to change
+  course. It does not say what to talk about, only to stop going in circles.
+- **A closing phrase**: if a turn contains it, the conversation ends there. That
+  is what makes an unlimited run safe — they stop when they have decided, not
+  when the counter runs out.
 
-Medido sobre dos corridas de la misma apertura, añadir a la apertura la
-instrucción de evitar el bucle de acuerdo bajó los turnos que empiezan asintiendo
-del **58% al 21%**, y en la segunda mitad de la charla del **66% al 0%**.
+Measured over two runs of the same opening, adding the anti-agreement instruction
+took turns that begin by agreeing from **58% down to 21%**, and in the second half
+of the conversation from **66% to 0%**.
 
-## Desarrollo
+## Working on it
 
 ```bash
-make test      # tests, sin modelos ni red
-make lint      # estilo y formato
-make fmt       # formatea
-make shell     # una shell dentro del contenedor
+make check       # everything CI runs: lint, types, tests with coverage
+make test        # tests, with the coverage gate
+make lint        # style and formatting
+make typecheck   # mypy, strict
+make leaks       # gitleaks over the tree and the whole history
+make fmt         # format
+make shell       # a shell inside the container
 ```
 
-Los tests no descargan nada ni necesitan GPU: el motor de transcripción se
-sustituye por un doble y las medidas de audio se comprueban con señales
-generadas.
+Four gates, and they are the point rather than decoration:
+
+- **395 tests in about a second**, with no models, no GPU and no network. Every
+  third-party SDK is reached through a `Protocol` and stood in for by a double,
+  and CI asserts torch is **absent** from the test environment so the lazy-import
+  rule cannot rot.
+- **Coverage of the logic is enforced at 100%**, lines and branches. The Streamlit
+  layer is deliberately outside it: it is drawn, not computed, and asserting on
+  the HTML streamlit emits would be testing streamlit.
+- **mypy strict** over `src`, with the untyped third-party edge stopping at the
+  adapters.
+- **gitleaks** over the working tree and the whole history, plus a list of names
+  that must never be published which lives outside the repository — inside it,
+  that list would be the leak.
+
+See [AGENTS.md](AGENTS.md) for the conventions, and the one rule that trips
+everyone up first: the code is English, and what is **spoken** is Spanish.

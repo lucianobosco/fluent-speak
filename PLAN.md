@@ -1,128 +1,130 @@
 # Plan
 
-Dos módulos independientes, cada uno con su configuración, su diagnóstico y
-sus tests. Se unen después con un modelo de razonamiento; hasta entonces ninguna
-sabe que la otra existe.
+Four independent modules, each with its own configuration, its own diagnostics and
+its own tests. They come together through a reasoning model; until then none of
+them knows the others exist.
 
 ```
-┌─ MÓDULO 1: grabador ──────────────┐     ┌─ MÓDULO 2: transcriptor ─┐
-│  abre el micrófono              │     │                        │
-│  detecta cuándo hablás          │ ──> │  audio  ──>  texto     │
-│  corta cuando te callás         │     │                        │
-│  descarta lo que no sea tu voz  │     │  sin estado            │
-└─────────────────────────────────┘     └────────────────────────┘
-        entrega frases de audio                sin hardware
+┌─ MODULE 1: recorder ────────────┐     ┌─ MODULE 2: transcriber ─┐
+│  opens the microphone           │     │                         │
+│  detects when you speak         │ ──> │  audio  ──>  text       │
+│  cuts when you stop             │     │                         │
+│  drops anything not your voice  │     │  no state               │
+└─────────────────────────────────┘     └─────────────────────────┘
+        hands over phrases of audio               no hardware
 
-                                        ┌─ MÓDULO 4: cerebro ──────┐
-                                        │  texto  ──>  texto     │
-                                        │  con memoria propia    │
-                                        └───────────┬────────────┘
+                                        ┌─ MODULE 4: brain ───────┐
+                                        │  text  ──>  text        │
+                                        │  with a memory of its own│
+                                        └───────────┬─────────────┘
                                                     v
-                                        ┌─ MÓDULO 3: voz ──────────┐
-                                        │  texto  ──>  audio     │
-                                        └────────────────────────┘
+                                        ┌─ MODULE 3: voice ───────┐
+                                        │  text  ──>  audio       │
+                                        └─────────────────────────┘
 ```
 
-## Por qué así
+## Why this way
 
-El módulo 2 no toca hardware ni guarda estado, así que se prueba con ficheros: le
-tirás cien WAV y comparás textos. Eso es lo que permite dejarla perfecta antes
-de seguir.
+Module 2 touches no hardware and keeps no state, so it can be tested from files:
+throw a hundred WAVs at it and compare texts. That is what makes it possible to
+get it right before going on.
 
-Lo único específico de plataforma es abrir el micrófono, y vive dentro de la
-módulo 1. PortAudio ya cubre Linux, macOS y Windows con la misma API; hacen falta
-implementaciones nativas solo si algún día molesta esa dependencia o la latencia.
+The only platform-specific thing is opening the microphone, and it lives inside
+module 1. PortAudio already covers Linux, macOS and Windows through the same API;
+native implementations are only needed if that dependency or its latency ever
+becomes a problem.
 
-Cortar por silencio no es específico de plataforma: es el mismo código sobre
-buffers PCM en las tres. Va en el módulo 1 porque decidir dónde empieza y termina
-una frase es parte de grabar, no de transcribir.
+Cutting on silence is not platform-specific: it is the same code over PCM buffers
+on all three. It goes in module 1 because deciding where a phrase begins and ends
+is part of recording, not of transcribing.
 
-La verificación de locutor también va en el módulo 1: decide *qué* audio merece
-pasar, no cómo se transcribe.
+Speaker verification also goes in module 1: it decides *which* audio deserves to
+get through, not how it is transcribed.
 
-## Estado
+## State
 
-- [x] Descartada la arquitectura anterior (6092 líneas)
-- [x] **Módulo 2 — transcriptor**
-  - [x] Normalización de audio (formatos, mono, 16 kHz, nivel)
-  - [x] Configuración propia
-  - [x] Modelos de resultado
-  - [x] Motor faster-whisper, detrás de un protocolo para poder doblarlo
-  - [x] Diagnóstico: tiempos, contadores, últimos intentos
-  - [x] 50 tests, sin hardware ni red
-  - [x] Benchmark con WER sobre habla real, en Streamlit y dentro de Docker
-  - [x] Configuración por defecto elegida midiendo (ver RESULTS.md)
-- [ ] **Módulo 1 — grabador**
-  - [ ] Fuente de audio (PortAudio) y fuente desde fichero para tests
-  - [ ] Corte por silencio
-  - [ ] Verificación de locutor y enrolamiento
-  - [ ] Diagnóstico: nivel, frases descartadas y por qué
-- [x] **Módulo 3 — voz**
-  - [x] Tres motores tras el mismo protocolo: Piper, edge-tts y XTTS
-  - [x] Diagnóstico, con el tiempo hasta el primer audio aparte del total
-  - [x] Benchmark de inteligibilidad: sintetizar y transcribir de vuelta con la
-        módulo 2 para medir el WER contra el original, sobre todas las voces
-        publicadas en es-AR, es-UY y es-ES
-  - [x] Medida aparte de cuántos términos en inglés sobreviven: es la columna
-        que separa unas voces de otras, no el WER general
-  - [x] Dos muestras por voz en la interfaz —una con extranjerismos y una
-        pregunta— para juzgar naturalidad y entonación a oído
-  - [x] 16 tests, sin red ni GPU
-  - [x] Configuración por defecto elegida midiendo (ver RESULTS.md)
-  - [ ] Reproducción: vive fuera del módulo, es cosa de quien la use
-- [x] **Módulo 4 — cerebro**
-  - [x] Configuración propia, con el prompt de sistema dentro
-  - [x] Motor Ollama por HTTP, detrás de un protocolo para poder doblarlo
-  - [x] Entrega por frases enteras, no por tokens: es lo que el módulo 3 necesita
-        para empezar a hablar antes de que el modelo termine
-  - [x] Historial propio, recortado por los más viejos, con el prompt del
-        sistema fuera del recorte
-  - [x] Diagnóstico con la mediana y el peor caso hasta la primera frase
-  - [x] 45 tests, sin GPU ni red
-  - [x] Benchmark con entrada sucia de verdad —dicha por el módulo 3 y transcrita
-        por el módulo 2— midiendo espera, disciplina de formato y decibilidad
-  - [x] Configuración por defecto elegida midiendo (ver RESULTS.md)
-- [ ] Simulador de dos actores: cada uno con su voz y su cerebro, hablándose por
-      los módulos 2 y 3. No necesita el módulo 1 ni micrófono, así que se puede
-      montar ya y sirve de banco de pruebas del bucle entero
-- [ ] Unión con el módulo 1 para conversar de verdad
-- [ ] Envoltorio de red, si hace falta. HTTP y WebSocket antes que gRPC: los
-      navegadores no hablan gRPC sin un proxy delante, y a escala de localhost
-      la ventaja de rendimiento no se nota
+- [x] Previous architecture discarded (6092 lines)
+- [x] **Module 2 — transcriber**
+  - [x] Audio normalisation (formats, mono, 16 kHz, level)
+  - [x] Its own configuration
+  - [x] Result models
+  - [x] faster-whisper engine, behind a protocol so it can be doubled
+  - [x] Diagnostics: timings, counters, last attempts
+  - [x] Tests with no hardware and no network
+  - [x] WER benchmark over real speech, in Streamlit and inside Docker
+  - [x] Default configuration chosen by measuring (see RESULTS.md)
+- [ ] **Module 1 — recorder**
+  - [ ] Audio source (PortAudio) and a file source for tests
+  - [ ] Cutting on silence
+  - [ ] Speaker verification and enrolment
+  - [ ] Diagnostics: level, dropped phrases and why
+- [x] **Module 3 — voice**
+  - [x] Three engines behind the same protocol: Piper, edge-tts and XTTS
+  - [x] Diagnostics, with the time to first audio kept apart from the total
+  - [x] Intelligibility benchmark: synthesise and transcribe back with module 2 to
+        measure the WER against the original, over every voice published in es-AR,
+        es-UY and es-ES
+  - [x] A separate measure of how many English terms survive: that is the column
+        that tells voices apart, not the overall WER
+  - [x] Two samples per voice in the interface —one with loanwords and one
+        question— to judge naturalness and intonation by ear
+  - [x] Tests with no network and no GPU
+  - [x] Default configuration chosen by measuring (see RESULTS.md)
+  - [ ] Playback: lives outside the module, it is the caller's business
+- [x] **Module 4 — brain**
+  - [x] Its own configuration, with the system prompt inside
+  - [x] Ollama engine over HTTP, behind a protocol so it can be doubled
+  - [x] Delivery by whole sentences, not by tokens: that is what module 3 needs to
+        start speaking before the model has finished
+  - [x] Its own history, trimmed oldest-first, with the system prompt outside the
+        trim
+  - [x] Diagnostics with the median and worst case to the first sentence
+  - [x] Tests with no GPU and no network
+  - [x] Benchmark with genuinely dirty input —spoken by module 3 and transcribed by
+        module 2— measuring wait, format discipline and speakability
+  - [x] Default configuration chosen by measuring (see RESULTS.md)
+- [x] Simulator of two actors: each with its own voice and brain, talking to each
+      other through modules 2 and 3. It needs neither module 1 nor a microphone,
+      so it could be built early, and it doubles as the test bench for the whole
+      loop
+- [ ] Joining module 1 in, to hold a real conversation
+- [ ] A network wrapper, if it is needed. HTTP and WebSocket before gRPC: browsers
+      do not speak gRPC without a proxy in front, and at localhost scale the
+      performance advantage is not noticeable
 
-## Decisiones tomadas
+## Decisions taken
 
-**Transporte**: se pospone. Con una API de Python limpia, envolverla en HTTP o
-gRPC son cien líneas. Decidirlo antes sería atarnos sin necesidad.
+**Transport**: postponed. With a clean Python API, wrapping it in HTTP or gRPC is a
+hundred lines. Deciding now would tie our hands for no reason.
 
-**n8n**: no para el bucle de voz, que necesita vuelta en menos de un segundo con
-audio en streaming. Pero si los módulos hablan HTTP, n8n los consume como
-cualquier otro cliente. No hay que elegir hoy.
+**n8n**: not for the voice loop, which needs a round trip in under a second with
+streaming audio. But if the modules speak HTTP, n8n consumes them like any other
+client. There is nothing to choose today.
 
-## Lo que había que conservar
+## What had to be kept
 
-De la versión anterior se rescatan los detalles que costaron encontrarse, no el
-código:
+From the previous version, the details that were expensive to find are what got
+rescued — not the code:
 
-- El MP3 sin etiqueta ID3 empieza por el sincronismo de trama MPEG. Sin
-  reconocerlo se trata como PCM y Whisper, sobre ruido, **inventa** muletillas
-  ("Gracias.", "Y ya está.") en vez de callarse
-- Casi ningún dispositivo ALSA abre a 16 kHz mono: hay que abrir en su formato
-  nativo y convertir
-- Los cascos bluetooth no existen como tarjeta ALSA, solo dentro de PulseAudio
-- Defensas contra las alucinaciones: `vad_filter`, `condition_on_previous_text`
-  en falso y `no_speech_threshold`
-- La huella de voz depende del micrófono: cambiar de micro obliga a reenrolar
-- En GPU, `large-v3-turbo` es más rápido que los modelos pequeños en CPU y
-  además acierta. Medido: 0,3 s frente a 1,3 s de `small` en CPU
-- El tiempo hasta el primer audio de edge-tts es tiempo de red, no una
-  propiedad de la voz: la misma frase varía más entre repeticiones que entre
-  voces distintas. No sirve para desempatar dentro de ese motor
-- El `initial_prompt` del transcriptor le sopla el vocabulario, así que medir
-  una voz con él puesto mide la tubería entera y no la voz. Una persona no
-  lleva `initial_prompt`
-- Los modelos con razonamiento (qwen3) tardan entre 4 y 7 s en empezar a
-  contestar, y `"think": false` no lo apaga: solo deja de separar el monólogo
-  interno del texto que se va a pronunciar
-- Un `.load("config/...")` que no encuentra el fichero devuelve los valores por
-  defecto sin decir nada. `config/` va montado en el contenedor por eso
+- An MP3 with no ID3 tag begins with the MPEG frame sync. Without recognising that
+  it is treated as PCM, and Whisper over noise **invents** filler ("Gracias.",
+  "Y ya está.") rather than staying quiet
+- Hardly any ALSA device opens at 16 kHz mono: you have to open in its native
+  format and convert
+- Bluetooth headsets do not exist as an ALSA card, only inside PulseAudio
+- Defences against hallucination: `vad_filter`, `condition_on_previous_text` false
+  and `no_speech_threshold`
+- A voice fingerprint depends on the microphone: changing mic forces re-enrolment
+- On GPU, `large-v3-turbo` is faster than the small models on CPU *and* more
+  accurate. Measured: 0.3 s against 1.3 s for `small` on CPU
+- edge-tts's time to first audio is network time, not a property of the voice: the
+  same phrase varies more between repetitions than between different voices. It is
+  no use as a tie-break within that engine
+- The transcriber's `initial_prompt` feeds it the vocabulary, so measuring a voice
+  with it enabled measures the whole pipeline and not the voice. A person carries
+  no `initial_prompt`
+- The reasoning models (qwen3) take between 4 and 7 s to start answering, and
+  `"think": false` does not turn it off: it only stops separating the inner
+  monologue from the text that is going to be pronounced
+- A `.load("config/...")` that cannot find its file returns the defaults without
+  saying anything. That is why `config/` is mounted into the container

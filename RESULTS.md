@@ -1,10 +1,10 @@
-# Resultados del benchmark
+# Transcription benchmark
 
-Medido el 2026-07-31 sobre 20 frases de español rioplatense con su
-transcripción real ([OpenSLR SLR61](https://www.openslr.org/61/)), 95 segundos de
-audio, en una RTX A5000 de 16 GB. Reproducible con `make bench`.
+Measured on 2026-07-31 over 20 Rioplatense Spanish phrases with their real
+transcripts ([OpenSLR SLR61](https://www.openslr.org/61/)), 95 seconds of audio,
+on a 16 GB RTX A5000. Reproducible with `make bench`.
 
-| Modelo | Dónde | Precisión | WER | Veces tiempo real | Carga | VRAM |
+| Model | Where | Precision | WER | Realtime factor | Load | VRAM |
 |---|---|---|---|---|---|---|
 | `large-v3-turbo` | cuda | int8_float16 | **2.0%** | 19.1x | 2.0s | 1056 MB |
 | `large-v3-turbo` | cuda | float16 | **2.0%** | 18.8x | 1.5s | 2080 MB |
@@ -19,62 +19,63 @@ audio, en una RTX A5000 de 16 GB. Reproducible con `make bench`.
 | `tiny` | cuda | float16 | **19.0%** | 33.5x | 3.1s | 298 MB |
 | `tiny` | cpu | int8 | **19.3%** | 14.8x | 0.4s | — |
 
-## Lo elegido
+## What was chosen
 
-**`large-v3-turbo` en GPU con int8_float16**: 2,0% de error a 19x tiempo real y
-1 GB de VRAM. Está en `config/transcriber.toml`.
+**`large-v3-turbo` on GPU with int8_float16**: 2.0% error at 19x realtime and 1 GB
+of VRAM. It is in `config/transcriber.toml`.
 
-No es lo que dictaba la regla. La regla —descartar por encima del 10% de WER y,
-de lo que quede, el más rápido— elegía `small`, y se descartó a conciencia por
-lo que sigue.
+It is not what the rule dictated. The rule — drop anything above 10% WER and, of
+what is left, take the fastest — picked `small`, and that pick was knowingly
+overridden, for the reasons below.
 
-## Por qué la regla no bastaba
+## Why the rule was not enough
 
-Al elegir «el más rápido de los que aciertan lo suficiente», el criterio de
-velocidad deja de discriminar en cuanto todo va sobrado. Para una frase de tres
-segundos:
+When you choose "the fastest of the ones accurate enough", the speed criterion
+stops discriminating as soon as everything has speed to spare. For a
+three-second phrase:
 
-| | WER | Tiempo de proceso |
+| | WER | Processing time |
 |---|---|---|
-| `small` | 5,5% | 0,10 s |
-| `large-v3-turbo` | 2,0% | 0,16 s |
+| `small` | 5.5% | 0.10 s |
+| `large-v3-turbo` | 2.0% | 0.16 s |
 
-Seis centésimas de diferencia, imperceptibles en una conversación. A cambio,
-`large-v3-turbo` comete **menos de la mitad de errores**. Con `int8_float16`
-además ocupa 1 GB de VRAM en vez de 2, y sigue a 19x.
+Six hundredths of a second apart, imperceptible in a conversation. In exchange,
+`large-v3-turbo` makes **less than half the errors**. With `int8_float16` it also
+takes 1 GB of VRAM instead of 2, and still runs at 19x.
 
-Cuando todo va sobrado de velocidad, «el más rápido» deja de discriminar y solo
-paga precisión. Con un techo del 3% en vez del 10% (`make winner MAX_WER=0.03`)
-la regla llega sola a la misma conclusión.
+When everything has speed to spare, "the fastest" stops discriminating and only
+pays in accuracy. With a 3% ceiling instead of 10% (`make winner MAX_WER=0.03`)
+the rule reaches the same conclusion on its own.
 
-## Otras cosas que se ven en la tabla
+## Other things the table shows
 
-**Los modelos pequeños no compensan.** `tiny` y `base` rondan el 19% y el 13% de
-error: uno de cada seis palabras mal. En una conversación eso es inservible, y
-solo ganan unos milisegundos.
+**The small models are not worth it.** `tiny` and `base` sit around 19% and 13%
+error: one word in six wrong. In a conversation that is useless, and they only
+win a few milliseconds.
 
-**int8 apenas cuesta calidad y ahorra memoria.** `large-v3-turbo` da el mismo 2,0%
-en float16 que en int8_float16, con la mitad de VRAM. Cuando la GPU esté
-compartida con el modelo que razona, esa mitad importa.
+**int8 costs almost no quality and saves memory.** `large-v3-turbo` gives the same
+2.0% in float16 as in int8_float16, with half the VRAM. Once the GPU is shared
+with the model that reasons, that half matters.
 
-**`large-v3` no mejora a `large-v3-turbo`.** Es más lento, ocupa casi el doble y
-transcribe algo peor (2,7% contra 2,0%). Turbo lo domina en las tres columnas.
+**`large-v3` does not beat `large-v3-turbo`.** It is slower, takes nearly twice the
+memory and transcribes slightly worse (2.7% against 2.0%). Turbo dominates it in
+all three columns.
 
-**La CPU es viable para lo pequeño.** `small` en CPU da el mismo 5,5% de error a
-3,8x tiempo real: usable si no hay GPU, aunque una frase de tres segundos pase
-de 0,1 s a 0,8 s.
+**CPU is viable for the small ones.** `small` on CPU gives the same 5.5% error at
+3.8x realtime: usable with no GPU, though a three-second phrase goes from 0.1 s to
+0.8 s.
 
 ---
 
-# Resultados del benchmark de voz
+# Voice benchmark
 
-Medido el 2026-07-31. **Todas** las voces publicadas en los tres locales de
-acento cercano —es-AR, es-UY y es-ES— con los dos motores que las tienen. Nada
-clonado. Ocho frases: cinco con vocabulario técnico y tres preguntas.
-Sintetizadas y transcritas de vuelta con el módulo 2 (`large-v3-turbo`) para medir
-inteligibilidad. Reproducible con `make bench-voice`.
+Measured on 2026-07-31. **Every** voice published in the three nearby-accent
+locales — es-AR, es-UY and es-ES — with the two engines that have them. Nothing
+cloned. Eight phrases: five with technical vocabulary and three questions.
+Synthesised and transcribed back with module 2 (`large-v3-turbo`) to measure
+intelligibility. Reproducible with `make bench-voice`.
 
-| Motor | Voz | WER de vuelta | Inglés | Se le pierde | Primer audio | Veces tiempo real |
+| Engine | Voice | Round-trip WER | English | Loses | First audio | Realtime factor |
 |---|---|---|---|---|---|---|
 | `edge` | es-ES-AlvaroNeural | **0.0%** | **12/12** | — | 0.29s | 9.1x |
 | `edge` | es-ES-ElviraNeural | **0.0%** | **12/12** | — | 0.29s | 9.5x |
@@ -88,132 +89,134 @@ inteligibilidad. Reproducible con `make bench-voice`.
 | `piper` | es_ES-davefx-medium | **7.7%** | 10/12 | bucket, tests | 0.09s | 29.1x |
 | `piper` | es_ES-sharvard-medium#1 | **10.1%** | 8/12 | bucket, logs, mergear, tests | 0.09s | 31.2x |
 | `piper` | es_AR-daniela-high | **10.4%** | 9/12 | bucket, pull request, ticket | 0.39s | 6.3x |
-| `piper` | es_ES-mls_9972-low | **77.0%** | 6/12 | seis de los doce | 0.14s | 44.9x |
+| `piper` | es_ES-mls_9972-low | **77.0%** | 6/12 | six of the twelve | 0.14s | 44.9x |
 
-En edge-tts están las siete que existen en los tres locales, ni una más. En
-Piper, la rioplatense Daniela —entrenada, no clonada— más las cuatro castellanas
-publicadas: es todo lo que hay sin ponerse a entrenar.
+On edge-tts these are the seven that exist in those three locales, not one more.
+On Piper, the Rioplatense Daniela — trained, not cloned — plus the four published
+Castilian ones: that is everything available without training a voice yourself.
 
-Los números de Piper bailan entre ejecuciones hasta tres puntos, porque su
-síntesis lleva ruido aleatorio dentro. Los de edge son estables. El orden entre
-motores no cambia, pero no hay que leer las décimas de Piper como exactas.
+Piper's numbers move by up to three points between runs, because its synthesis
+carries random noise inside. edge's are stable. The order between engines does not
+change, but Piper's decimals should not be read as exact.
 
-## Las que pronuncian bien el inglés
+## The ones that pronounce English properly
 
-Es la columna que decide, porque una conversación de programación está llena de
-extranjerismos. Con el transcriptor configurado como se despliega, seis voces
-recuperan 11 o 12 de los 12 términos: las dos castellanas de arriba enteros, y
-Ximena, Tomás, Mateo y Elena todos menos uno.
+This is the column that decides, because a conversation about programming is full
+of loanwords. With the transcriber configured as it ships, six voices recover 11 or
+12 of the 12 terms: the two Castilian ones at the top get all of them, and Ximena,
+Tomás, Mateo and Elena all but one.
 
-Por debajo empieza la caída. **Valentina** pierde tres, y las de Piper entre dos
-y seis: *bucket* no lo salva ninguna de las cinco.
+Below that the fall begins. **Valentina** loses three, and the Piper voices between
+two and six: not one of the five saves *bucket*.
 
-## Ojo con este número: el transcriptor va con chuleta
+## Careful with this number: the transcriber goes in with a cheat sheet
 
-Hay una trampa en la tabla de arriba y conviene tenerla presente, porque cambia
-lo que significa.
+There is a trap in the table above and it is worth keeping in mind, because it
+changes what the numbers mean.
 
-`config/transcriber.toml` lleva un `initial_prompt` con el vocabulario del
-dominio —*Python, bucket, BigQuery, backlog, pull request, deploy…*— que es
-justo la lista de términos que mide la columna de inglés. O sea que al
-transcriptor se le está diciendo de antemano qué palabras esperar.
+`config/transcriber.toml` carries an `initial_prompt` with the domain vocabulary
+— *Python, bucket, BigQuery, backlog, pull request, deploy…* — which is precisely
+the list of terms the English column measures. In other words, the transcriber is
+being told in advance which words to expect.
 
-Se ve midiendo lo mismo con el transcriptor sin cebar:
+You can see it by measuring the same thing with the transcriber unprimed:
 
-| Voz | Sin chuleta | Con chuleta |
+| Voice | Without the cheat sheet | With it |
 |---|---|---|
 | edge · es-AR-TomasNeural | 1.4% · 11/12 | 1.4% · 11/12 |
 | edge · es-AR-ElenaNeural | 10.0% · 7/12 | 2.5% · 11/12 |
 | piper · es_ES-sharvard-medium | 11.4% · 7/12 | 3.9% · 10/12 |
 
-A Tomás no le cambia nada: pronuncia bien y no necesita ayuda. A Elena y a
-sharvard les cambia todo, porque el prompt les rescata las palabras que dicen
-mal. **El número con chuleta mide la tubería entera; el número sin chuleta mide
-la voz.** Y el oído de una persona no lleva `initial_prompt`: si la voz dice
-*Baki TV Keri*, quien escucha oye eso, por mucho que Whisper lo recupere.
+For Tomás nothing changes: it pronounces well and needs no help. For Elena and
+sharvard everything changes, because the prompt rescues the words they say badly.
+**The primed number measures the whole pipeline; the unprimed number measures the
+voice.** And a person's ear carries no `initial_prompt`: if the voice says
+*Baki TV Keri*, that is what the listener hears, however well Whisper recovers it.
 
-Los dos números son ciertos y responden a preguntas distintas. Para elegir voz
-manda el de sin chuleta.
+Both numbers are true and answer different questions. For choosing a voice, the
+unprimed one rules.
 
-## Lo elegido
+## What was chosen
 
-**edge-tts con `es-AR-TomasNeural`**, en `config/voice.toml`. Es la única que
-sale primera en las dos mediciones: 1,4% de WER y 11 de 12 términos con chuleta
-y sin ella. No necesita que nadie le corrija la pronunciación.
+**edge-tts with `es-AR-TomasNeural`**, in `config/voice.toml`. It is the only one
+that comes first in both measurements: 1.4% WER and 11 of 12 terms with the cheat
+sheet and without it. It does not need anyone to correct its pronunciation.
 
-**Sobre la regla del desempate.** La regla decía descartar por encima del 5% de
-WER y, de lo que quede, la más rápida en empezar a sonar. Aplicada a la letra
-sobre la tabla con chuleta elegiría **`piper · es_ES-sharvard-medium`**, que
-empieza a sonar en 0,10 s contra los 0,31 s de edge y encima es local. No la
-elijo por dos motivos, los dos comprobados arriba:
+**About the tie-break rule.** The rule said to drop anything above 5% WER and, of
+what is left, take the quickest to start sounding. Applied to the letter over the
+primed table it would pick **`piper · es_ES-sharvard-medium`**, which starts
+sounding in 0.10 s against edge's 0.31 s and is local on top of that. It is not
+chosen, for two reasons, both demonstrated above:
 
-1. Solo entra por debajo del 5% gracias al `initial_prompt`. Sin él saca 11,4% y
-   pierde cinco términos de doce. La velocidad es real; la inteligibilidad, no.
-2. Es una voz masculina castellana. El acento no lo mide ninguna métrica, pero
-   es la razón por la que se buscaban voces rioplatenses.
+1. It only gets under 5% thanks to the `initial_prompt`. Without it, it scores
+   11.4% and loses five terms out of twelve. The speed is real; the
+   intelligibility is not.
+2. It is a male Castilian voice. No metric measures accent, but the accent is the
+   reason Rioplatense voices were being looked for in the first place.
 
-Si en algún momento pesa más cortar la red que el acento, sharvard es la
-candidata y son dos líneas en el TOML. Entre las de edge el desempate por
-velocidad no distingue nada: las siete empiezan a sonar entre 0,29 y 0,31 s,
-que es tiempo de red y no una propiedad de la voz.
+If cutting the network out ever matters more than the accent, sharvard is the
+candidate and it is two lines in the TOML. Among the edge voices the speed
+tie-break distinguishes nothing: all seven start sounding between 0.29 and 0.31 s,
+which is network time rather than a property of the voice.
 
-## El WER de vuelta, y qué no mide
+## The round-trip WER, and what it does not measure
 
-La calidad de una voz no tiene métrica objetiva, pero la inteligibilidad sí: se
-sintetiza una frase conocida, se transcribe con el módulo 2 y se compara. Si el
-transcriptor no la entiende, una persona tampoco va a entenderla bien.
+The quality of a voice has no objective metric, but its intelligibility does: a
+known phrase is synthesised, transcribed with module 2 and compared. If the
+transcriber cannot understand it, a person is not going to understand it well
+either.
 
-Lo que **no** mide es si suena natural, ni si levanta la entonación al preguntar.
-Una voz puede leer una pregunta plana y sacar 0% igual. Por eso el benchmark
-guarda dos muestras de cada voz —una frase con extranjerismos y una pregunta— y
-la pestaña de voz las pone a la par para juzgarlas de oído.
+What it does **not** measure is whether it sounds natural, or whether it lifts the
+intonation on a question. A voice can read a question dead flat and still score
+0%. That is why the benchmark keeps two samples of every voice — a phrase full of
+loanwords and a question — and the voice page puts them side by side to be judged
+by ear.
 
-## Piper: rapidísimo, y se le entiende peor
+## Piper: blazing fast, and harder to understand
 
-La apuesta era Piper: local, 60 MB, sin red. Empieza a sonar entre tres y seis
-veces antes que edge —0,05 a 0,10 s— y eso es una ventaja de verdad.
+Piper was the bet: local, 60 MB, no network. It starts sounding three to six times
+sooner than edge — 0.05 to 0.10 s — and that is a real advantage.
 
-Lo que no consigue es pronunciar el inglés. Ninguna de sus cinco voces recupera
-*bucket*, y sin la chuleta del transcriptor ninguna baja del 8%. El patrón es
-siempre el mismo:
+What it cannot do is pronounce English. Not one of its five voices recovers
+*bucket*, and without the transcriber's cheat sheet none gets under 8%. The
+pattern is always the same:
 
-| Dicho | Entendido |
+| Said | Understood |
 |---|---|
 | El **pull request** de ayer ya está **mergeado** | El **purre que esté** ayer ya está **enverdeado** |
 | una lista por **comprensión** | una lista por **compensión** |
 
-Son voces entrenadas solo en español, y las palabras inglesas las pronuncian
-como si fueran españolas. Para hablar de tickets y sprints eso molesta, que es
-exactamente lo que se va a hablar aquí.
+They are voices trained on Spanish only, and they pronounce English words as if
+they were Spanish. For talking about tickets and sprints that grates, which is
+exactly what is going to be talked about here.
 
-**Daniela**, la rioplatense entrenada del sistema anterior, es de las peores del
-grupo: 10,4% con chuleta y 15,1% sin ella. Es la única voz de Piper con el
-acento correcto y no sirve por lo mismo que las demás.
+**Daniela**, the trained Rioplatense voice from the previous system, is among the
+worst of the group: 10.4% primed and 15.1% unprimed. It is the only Piper voice
+with the right accent and it fails for the same reason as the rest.
 
-`es_ES-mls_9972-low` es directamente inutilizable: 77%. Está entrenada sobre
-audiolibros de dominio público con poco material, y se nota.
+`es_ES-mls_9972-low` is simply unusable: 77%. It is trained on public-domain
+audiobooks with little material, and it shows.
 
-## Si algún día hace falta cortar la red
+## If the network ever has to be cut out
 
-edge-tts sintetiza en servidores de Microsoft: hoy es la única parte del bucle
-que sale a internet. El recambio local existe —XTTS clonando una referencia dio
-un WER dentro del techo en barridos anteriores— pero cuesta cerca de 1 s hasta
-el primer audio y 1,8 GB de VRAM que harán falta para el modelo que razone. Está
-a tres líneas en el fichero de configuración.
+edge-tts synthesises on Microsoft's servers: today it is the only part of the loop
+that goes out to the internet. The local replacement exists — XTTS cloning a
+reference gave a WER inside the ceiling in earlier sweeps — but it costs close to
+1 s to the first audio and 1.8 GB of VRAM that the reasoning model is going to
+need. It is three lines in the configuration file.
 
 ---
 
-# Resultados del benchmark del cerebro
+# Reasoning benchmark
 
-Medido el 2026-07-31 sobre una RTX A5000 Laptop de 16 GB, con Ollama.
-**Diecisiete modelos**, dieciséis turnos cada uno. Reproducible con
-`make bench-brain`.
+Measured on 2026-07-31 on a 16 GB RTX A5000 Laptop, with Ollama.
+**Seventeen models**, sixteen turns each. Reproducible with `make bench-brain`.
 
-La entrada no es texto limpio: las dieciséis frases se dijeron con el módulo 3 y
-se transcribieron con el módulo 2, y al modelo le llega lo que salió de ahí. Es lo
-que va a recibir de verdad.
+The input is not clean text: the sixteen phrases were spoken with module 3 and
+transcribed with module 2, and what reaches the model is whatever came out of
+that. It is what it will really receive.
 
-| Modelo | Primera frase | Peor caso | Disciplina | WER decible | Tokens/s | VRAM |
+| Model | First sentence | Worst case | Discipline | Speakable WER | Tokens/s | VRAM |
 |---|---|---|---|---|---|---|
 | `llama3.1:8b` ✅ | **0.75s** | 0.96s | **94%** | **0.4%** | 37 | 5027 MB |
 | `phi4-mini` | **0.44s** | 0.67s | 88% ✗ | 1.1% | **68** | 2944 MB |
@@ -233,106 +236,105 @@ que va a recibir de verdad.
 | `qwen3.5:9b` | 8.11s ✗ | 8.73s | 0% ✗ | — | 0 | 5379 MB |
 | `gemma4:12b-it-qat` | 10.90s ✗ | 12.31s | 12% ✗ | — | 0 | 7303 MB |
 
-Fuera del barrido por tamaño, no por calidad: **qwen3.6** empieza en 27B (17 GB),
-**qwen3-next** pesa 50 GB, **gemma4:31b** 20 GB y **mistral-small3.2** no publica
-nada por debajo de 13 GB. Ninguno entra en 16 GB con el transcriptor al lado.
+Left out of the sweep for size, not for quality: **qwen3.6** starts at 27B (17 GB),
+**qwen3-next** weighs 50 GB, **gemma4:31b** 20 GB and **mistral-small3.2** publishes
+nothing below 13 GB. None of them fits in 16 GB with the transcriber alongside.
 
-## Qué mide cada columna
+## What each column measures
 
-**Primera frase**: cuándo se puede empezar a hablar. No el primer token — la
-módulo 3 necesita una frase entera para sintetizar, así que un modelo que suelta
-palabras sueltas durante dos segundos no ha empezado a contestar. Mediana, para
-que un turno lento aislado no tiña el número, y peor caso al lado.
+**First sentence**: when speaking can start. Not the first token — module 3 needs a
+whole sentence to synthesise, so a model that dribbles out loose words for two
+seconds has not started answering. The median, so one slow turn does not colour
+the number, with the worst case alongside.
 
-**Disciplina de formato**: qué proporción de respuestas se puede pronunciar tal
-cual. Se cae por markdown, viñetas, bloques de código, emojis, irse al inglés o
-pasarse de tres frases. Una respuesta correcta con viñetas es inservible dicha
-en voz alta.
+**Format discipline**: what share of replies can be pronounced as they are. It
+fails on markdown, bullets, code blocks, emojis, drifting into English or going
+past three sentences. A correct reply with bullets is useless read out loud.
 
-**WER decible**: la respuesta sintetizada con el módulo 3 y transcrita de vuelta
-con el módulo 2. Caza al modelo que contesta con identificadores en código o URLs,
-que se leen fatal aunque el contenido esté bien.
+**Speakable WER**: the reply synthesised with module 3 and transcribed back with
+module 2. It catches the model that answers with variable names or URLs, which read
+terribly even when the content is fine.
 
-## Lo elegido
+## What was chosen
 
-**`llama3.1:8b`**, en `config/brain.toml`. 0,75 s hasta la primera frase, 94% de
-disciplina y 0,4% de WER de decibilidad. **El único de los diecisiete que pasa
-los tres filtros.**
+**`llama3.1:8b`**, in `config/brain.toml`. 0.75 s to the first sentence, 94%
+discipline and 0.4% speakability WER. **The only one of the seventeen that passes
+all three filters.**
 
-Y hay una razón más fuerte que esa, que sale de haber corrido el barrido cuatro
-veces: **es el único que pasó los tres filtros en las cuatro pasadas**. Los demás
-candidatos entraban y salían. Vale la pena mirarlo, porque explica por qué no
-hay que fiarse del ganador de una sola ejecución:
+And there is a stronger reason than that, which came out of running the sweep four
+times: **it is the only one that passed all three filters on all four passes.** The
+other candidates came and went. It is worth looking at, because it explains why the
+winner of a single run should not be trusted:
 
-| Modelo | Pasada 1 | Pasada 2 | Pasada 3 | Pasada 4 |
+| Model | Pass 1 | Pass 2 | Pass 3 | Pass 4 |
 |---|---|---|---|---|
 | `llama3.1:8b` | ✅ 100% / 0.8% | ✅ 100% / 0.0% | ✅ 100% / 1.0% | ✅ 94% / 0.4% |
-| `qwen2.5:7b` | ✗ 88% | ✅ 100% / 3.3% | ✅ 94% / 4.1% | ✗ 5.5% de WER |
+| `qwen2.5:7b` | ✗ 88% | ✅ 100% / 3.3% | ✅ 94% / 4.1% | ✗ 5.5% WER |
 | `gemma3:4b` | ✅ 100% / 1.1% | ✗ 88% | ✅ 94% / 0.8% | ✗ 88% |
 
-Los tres están rozando los umbrales, y el generador es aleatorio: con
-`temperature 0.6` la misma pregunta da respuestas distintas, y una respuesta de
-más de tres frases mueve la disciplina seis puntos de golpe. **La regla corta
-justo donde está el ruido.** Con esa tabla delante, "el que aprueba siempre" es
-mejor criterio que "el que aprobó hoy".
+All three are grazing the thresholds, and the generator is random: at
+`temperature 0.6` the same question gives different answers, and one reply longer
+than three sentences moves discipline six points at a stroke. **The rule cuts
+exactly where the noise is.** With that table in front of you, "the one that always
+passes" is a better criterion than "the one that passed today".
 
-Los dos que valdría la pena mirar si algo cambia: **`phi4-mini`** es casi el
-doble de rápido (0,44 s, 68 tokens por segundo) y ocupa 2,9 GB, pero se pasa de
-largo demasiado seguido; y **`gemma3:4b`** ocupa la mitad de VRAM con un WER
-excelente, y falla por lo mismo.
+The two worth revisiting if anything changes: **`phi4-mini`** is nearly twice as
+fast (0.44 s, 68 tokens per second) and takes 2.9 GB, but overruns too often; and
+**`gemma3:4b`** takes half the VRAM with an excellent WER, and fails for the same
+reason.
 
-## Los modelos que razonan no sirven para hablar
+## The models that reason are no use for talking
 
-Es el hallazgo más claro del barrido, y no es cosa de un modelo: **son ocho de
-los diecisiete**, las familias qwen3, qwen3.5 y las variantes `qat` de gemma4.
-Piensan antes de contestar y eso cuesta entre 2 y 11 segundos hasta la primera
-frase. Contra los 0,75 s de llama, no hay comparación posible en una
-conversación.
+This is the clearest finding of the sweep, and it is not one model's fault: it is
+**eight of the seventeen**, the qwen3 and qwen3.5 families and the `qat` variants of
+gemma4. They think before answering and that costs between 2 and 11 seconds to the
+first sentence. Against llama's 0.75 s there is no comparison to be made in a
+conversation.
 
-Peor todavía: **cinco de ellos devuelven la respuesta vacía**. Los cuatro
-`qwen3.5` y `qwen3:4b` gastan el presupuesto entero de tokens razonando y no
-llegan a decir nada. Cero de dieciséis. No es que contesten mal.
+Worse still: **five of them return an empty reply.** The four `qwen3.5` models and
+`qwen3:4b` spend the entire token budget reasoning and never get to say anything.
+Zero out of sixteen. It is not that they answer badly.
 
-Y no se puede apagar desde la API. `"think": false` en Ollama 0.32 no desactiva
-el razonamiento: lo que hace es dejar de separarlo, con lo cual el monólogo
-interno del modelo aparece dentro de la respuesta —en inglés, además— y saldría
-por el altavoz. Omitiendo el campo, al menos, Ollama lo manda a
-`message.thinking` y la respuesta queda limpia; el retraso sigue estando.
+And it cannot be switched off through the API. `"think": false` in Ollama 0.32 does
+not disable reasoning: what it does is stop keeping it apart, so the model's inner
+monologue lands inside the reply — in English, at that — and would come out of the
+speaker. Omitting the field at least routes it to `message.thinking` and leaves the
+reply clean; the delay is still there.
 
-## Los especializados en español no ganaron
+## The Spanish-specialised ones did not win
 
-Entraron dos al barrido por ser multilingües: **`aya-expanse:8b`**, entrenado
-para eso, y **`jobautomation/OpenEuroLLM-Spanish`**, directamente para
-castellano. Ninguno de los dos aporta nada aquí.
+Two entered the sweep for being multilingual: **`aya-expanse:8b`**, trained for it,
+and **`jobautomation/OpenEuroLLM-Spanish`**, trained for Spanish outright. Neither
+adds anything here.
 
-Aya empata con gemma3:4b en todo (0,75 s, 88%, 0,3%) y ocupa el doble de VRAM.
-OpenEuroLLM-Spanish tarda 5,05 s en tener la primera frase y da 4 tokens por
-segundo, lo cual lo descarta solo. Tiene sentido: el problema de este módulo no es
-saber castellano —todos lo saben— sino contestar corto, rápido y sin markdown.
+Aya ties with gemma3:4b on everything (0.75 s, 88%, 0.3%) and takes twice the
+VRAM. OpenEuroLLM-Spanish takes 5.05 s to the first sentence and gives 4 tokens per
+second, which rules it out on its own. It makes sense: this module's problem is not
+knowing Spanish — they all do — but answering short, fast and without markdown.
 
-## Lo que se descartó por formato
+## What was dropped on format
 
-`phi4-mini` es el más rápido de todos y se cae por disciplina. `gemma3:12b` baja
-al 69%: el modelo grande de la familia obedece **peor** el formato que el chico,
-que saca 88% siendo tres veces más liviano.
+`phi4-mini` is the fastest of all and falls on discipline. `gemma3:12b` drops to
+69%: the big model of the family obeys the format **worse** than the small one,
+which manages 88% while being three times lighter.
 
-Vale la pena decir que **la disciplina es una proporción sobre dieciséis
-turnos**, así que cada respuesta mal formada vale seis puntos. Empezó
-midiéndose sobre ocho, donde valía doce, y ahí un mismo modelo se movía del 88%
-al 100% entre dos pasadas seguidas. Con dieciséis el ruido baja, pero la
-diferencia entre 88% y 94% sigue siendo una sola respuesta.
+Worth saying that **discipline is a ratio over sixteen turns**, so each badly shaped
+reply is worth six points. It started out measured over eight, where it was worth
+twelve, and there the same model moved from 88% to 100% between two consecutive
+passes. With sixteen the noise drops, but the difference between 88% and 94% is
+still a single reply.
 
-## Un fallo que invalidaba medidas anteriores
+## A bug that invalidated earlier measurements
 
-Montando esto salió que **`config/` no estaba ni copiado en la imagen ni montado
-en el contenedor**. Todos los `.load("config/...")` de dentro caían en silencio
-a los valores por defecto: el fichero no existía y la configuración devolvía
-defectos sin quejarse.
+While building this it turned out that **`config/` was neither copied into the image
+nor mounted in the container**. Every `.load("config/...")` inside fell silently back
+to the defaults: the file did not exist and the config returned defaults without
+complaining.
 
-El transcriptor tiene el mismo modelo por defecto que en el TOML, así que no se
-notó, pero iba sin `initial_prompt` y en `float16` en vez de `int8_float16`. La
-primera tabla de voz está medida así, sin la chuleta de vocabulario. Es lo que
-explica la diferencia entre las dos columnas de la sección anterior.
+The transcriber has the same default model as the TOML, so it went unnoticed, but it
+ran with no `initial_prompt` and in `float16` instead of `int8_float16`. The first
+voice table was measured that way, without the vocabulary cheat sheet. That is what
+explains the difference between the two columns in the section above.
 
-Arreglado montando `./config:/app/config:ro` en el compose. Montado y no
-copiado: tocar un TOML tiene que surtir efecto sin reconstruir la imagen.
+Fixed by mounting `./config:/app/config:ro` in the compose file. Mounted and not
+copied: editing a TOML has to take effect without rebuilding the image.
