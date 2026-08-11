@@ -50,8 +50,8 @@ def load_openslr(
         parts = line.split("\t")
         if len(parts) < 2:
             continue
-        identificador, text = parts[0].strip(), parts[1].strip()
-        wav = folder / f"{identificador}.wav"
+        identifier, text = parts[0].strip(), parts[1].strip()
+        wav = folder / f"{identifier}.wav"
         if wav.is_file():
             samples.append(Sample(wav, text))
 

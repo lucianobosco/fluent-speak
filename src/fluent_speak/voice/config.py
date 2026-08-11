@@ -5,6 +5,7 @@ from __future__ import annotations
 import tomllib
 from dataclasses import asdict, dataclass
 from pathlib import Path
+from typing import Any
 
 
 @dataclass
@@ -43,11 +44,11 @@ class VoiceConfig:
     cadence: float = 0.8
     pause_s: float = 0.2
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         return asdict(self)
 
     @classmethod
-    def from_dict(cls, raw: dict) -> VoiceConfig:
+    def from_dict(cls, raw: dict[str, Any]) -> VoiceConfig:
         """Build while ignoring unknown keys, so old TOML files keep working."""
         known = set(cls.__dataclass_fields__)
         return cls(**{k: v for k, v in raw.items() if k in known})

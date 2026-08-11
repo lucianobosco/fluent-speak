@@ -109,15 +109,12 @@ class Channel:
     def available(self) -> bool:
         return self._redis is not None
 
-    def _register(self, ident: str) -> None:
+    def _register(self, redis: Any, ident: str) -> None:
         """Puts the conversation in the index exactly once.
 
         One queued from the UI is registered when it is requested and again
         when it starts; without this it would show up twice in the list.
         """
-        redis = self._redis
-        if redis is None:
-            return
         redis.lrem(KEY_INDEX, 0, ident)
         redis.lpush(KEY_INDEX, ident)
         redis.expire(KEY_INDEX, TTL_S)
@@ -127,7 +124,7 @@ class Channel:
         ident = meta.get("id") or _new_id()
         if not self._redis:
             return ident
-        self._register(ident)
+        self._register(self._redis, ident)
         self._redis.set(KEY_CURRENT, ident, ex=TTL_S)
         # Merged, not replaced: whoever starts it only knows the four things it
         # needs to run, and writing just those threw away everything the job was
@@ -142,7 +139,7 @@ class Channel:
         )
         return ident
 
-    def _alive(self, ident: str) -> bool:
+    def _alive(self, redis: Any, ident: str) -> bool:
         """Whether the conversation is still in the index, i.e. nobody deleted it.
 
         This has to be asked before writing: if a conversation is deleted while
@@ -150,8 +147,7 @@ class Channel:
         and leave a zombie outside the index — invisible in the list and taking
         up Redis all the same.
         """
-        redis = self._redis
-        return redis is not None and redis.lpos(KEY_INDEX, ident) is not None
+        return bool(redis.lpos(KEY_INDEX, ident) is not None)
 
     def deleted(self, ident: str | None = None) -> bool:
         """Whether the conversation was removed from the list while it was running.
@@ -166,27 +162,24 @@ class Channel:
         ident = ident or self.current()
         if not ident:
             return False
-        return not self._alive(ident)
+        return not self._alive(self._redis, ident)
 
     def publish(self, turn: Json, ident: str | None = None) -> None:
         if not self._redis:
             return
         ident = ident or self.current()
-        if not ident or not self._alive(ident):
+        if not ident or not self._alive(self._redis, ident):
             return
         self._redis.rpush(_turns_key(ident), json.dumps(turn, ensure_ascii=False))
         self._redis.expire(_turns_key(ident), TTL_S)
-        self._drop_old_audio(ident)
+        self._drop_old_audio(self._redis, ident)
 
-    def _drop_old_audio(self, ident: str) -> None:
+    def _drop_old_audio(self, redis: Any, ident: str) -> None:
         """Strips the audio from turns that have already scrolled past.
 
         Without this an unbounded conversation grows forever: the text of a turn
         is a few hundred bytes, its audio some sixty thousand.
         """
-        redis = self._redis
-        if redis is None:
-            return
         index = redis.llen(_turns_key(ident)) - RECENT_AUDIO - 1
         if index < 0:
             return
@@ -206,7 +199,7 @@ class Channel:
         # already gone: if they survive, they kill the next one on its first turn
         self._redis.delete(KEY_STOP, KEY_HEARTBEAT)
         ident = ident or self.current()
-        if not ident or not self._alive(ident):
+        if not ident or not self._alive(self._redis, ident):
             return
         previous = self.state(ident)
         self._redis.set(
@@ -337,7 +330,7 @@ class Channel:
         ident = job.setdefault("id", _new_id())
         self._redis.rpush(KEY_JOBS, json.dumps(job, ensure_ascii=False))
         self._redis.expire(KEY_JOBS, TTL_S)
-        self._register(ident)
+        self._register(self._redis, ident)
         self._redis.set(KEY_CURRENT, ident, ex=TTL_S)
         self._redis.set(
             _state_key(ident),
@@ -367,7 +360,7 @@ class Channel:
             return
         self._redis.set(KEY_STOP, "1", ex=TTL_S)
         ident = ident or self.current()
-        if ident and self._alive(ident):
+        if ident and self._alive(self._redis, ident):
             state = self.state(ident)
             if state.get("state") == "running":
                 self._redis.set(

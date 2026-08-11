@@ -6,6 +6,7 @@ import os
 import tomllib
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
+from typing import Any
 
 # What we ask of the model. It lives here and not in the engine because it does
 # not depend on who does the reasoning: it holds just as well for a local Qwen
@@ -72,11 +73,11 @@ class BrainConfig:
         # env > file > default, same as in the other modules
         self.host = os.getenv("OLLAMA_HOST") or self.host
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         return asdict(self)
 
     @classmethod
-    def from_dict(cls, raw: dict) -> BrainConfig:
+    def from_dict(cls, raw: dict[str, Any]) -> BrainConfig:
         """Builds while ignoring unknown keys, so old TOML files don't break."""
         known = set(cls.__dataclass_fields__)
         return cls(**{k: v for k, v in raw.items() if k in known})

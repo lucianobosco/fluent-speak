@@ -51,8 +51,8 @@ class FasterWhisperEngine(Engine):
             from faster_whisper import WhisperModel
         except ImportError as exc:
             raise RuntimeError(
-                "faster-whisper es necesario para transcribir. "
-                'Instalalo con: pip install -e ".[stt]"'
+                "faster-whisper is needed to transcribe. It is a core dependency, "
+                "so this means a broken install: pip install -e ."
             ) from exc
 
         self._model = WhisperModel(
@@ -64,7 +64,7 @@ class FasterWhisperEngine(Engine):
     def transcribe(self, pcm: Any, language: str | None) -> tuple[list[Segment], str | None]:
         self.load()
 
-        opciones: dict[str, Any] = {
+        options: dict[str, Any] = {
             "language": language,
             "beam_size": self._config.beam_size,
             # The three defences against hallucinations over noise. On silence
@@ -74,11 +74,11 @@ class FasterWhisperEngine(Engine):
             "no_speech_threshold": self._config.no_speech_threshold,
         }
         if self._config.initial_prompt:
-            opciones["initial_prompt"] = self._config.initial_prompt
+            options["initial_prompt"] = self._config.initial_prompt
 
-        segmentos, info = self._model.transcribe(pcm, **opciones)
+        segments, info = self._model.transcribe(pcm, **options)
 
-        # `segmentos` is lazy: consuming it is what triggers the inference
+        # `segments` is lazy: consuming it is what triggers the inference
         result = [
             Segment(
                 start=float(s.start),
@@ -86,6 +86,6 @@ class FasterWhisperEngine(Engine):
                 text=s.text,
                 no_speech_prob=float(getattr(s, "no_speech_prob", 0.0)),
             )
-            for s in segmentos
+            for s in segments
         ]
         return result, getattr(info, "language", None)

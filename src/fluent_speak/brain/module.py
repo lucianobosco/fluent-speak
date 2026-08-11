@@ -13,6 +13,7 @@ from __future__ import annotations
 import asyncio
 import time
 from collections.abc import AsyncIterator
+from typing import Any
 
 from fluent_speak.brain.config import BrainConfig
 from fluent_speak.brain.diagnostics import Attempt, Diagnostics
@@ -79,8 +80,8 @@ class Brain:
             return
 
         messages = self._compose(text)
-        queue: asyncio.Queue = asyncio.Queue()
-        bucle = asyncio.get_running_loop()
+        queue: asyncio.Queue[Any] = asyncio.Queue()
+        loop = asyncio.get_running_loop()
         started = time.monotonic()
 
         def produce() -> None:
@@ -88,13 +89,13 @@ class Brain:
             try:
                 for chunk in self._engine.stream(messages):
                     for phrase in feed(chunk):
-                        bucle.call_soon_threadsafe(queue.put_nowait, phrase)
+                        loop.call_soon_threadsafe(queue.put_nowait, phrase)
                 for phrase in feed(None):
-                    bucle.call_soon_threadsafe(queue.put_nowait, phrase)
+                    loop.call_soon_threadsafe(queue.put_nowait, phrase)
             except Exception as exc:  # noqa: BLE001 - travels through the queue, re-raised outside
-                bucle.call_soon_threadsafe(queue.put_nowait, exc)
+                loop.call_soon_threadsafe(queue.put_nowait, exc)
             finally:
-                bucle.call_soon_threadsafe(queue.put_nowait, _END)
+                loop.call_soon_threadsafe(queue.put_nowait, _END)
 
         task = asyncio.create_task(asyncio.to_thread(produce))
         spoken: list[str] = []
@@ -146,7 +147,7 @@ class Brain:
             first_token_s=first_token,
             first_sentence_s=first_sentence,
             elapsed_s=elapsed,
-            tokens=_tokens_aproximados(text),
+            tokens=_approximate_tokens(text),
         )
 
     def _compose(self, text: str) -> list[Message]:
@@ -182,7 +183,7 @@ class Brain:
         return self._engine.name
 
 
-def _tokens_aproximados(text: str) -> int:
+def _approximate_tokens(text: str) -> int:
     """Rough token count, so we do not depend on the engine reporting one.
 
     It is good enough to compare models against each other, which is all that is

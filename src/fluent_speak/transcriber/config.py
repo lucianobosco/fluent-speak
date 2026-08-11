@@ -5,6 +5,7 @@ from __future__ import annotations
 import tomllib
 from dataclasses import asdict, dataclass
 from pathlib import Path
+from typing import Any
 
 
 @dataclass
@@ -34,11 +35,11 @@ class TranscriberConfig:
     no_speech_threshold: float = 0.6
     beam_size: int = 5
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         return asdict(self)
 
     @classmethod
-    def from_dict(cls, raw: dict) -> TranscriberConfig:
+    def from_dict(cls, raw: dict[str, Any]) -> TranscriberConfig:
         """Build while ignoring unknown keys, so older TOML files keep working."""
         known = set(cls.__dataclass_fields__)
         return cls(**{k: v for k, v in raw.items() if k in known})

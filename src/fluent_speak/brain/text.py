@@ -8,6 +8,7 @@ be sentences a voice engine knows how to read out loud.
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
 
 # End of sentence: a period, question or exclamation mark followed by a space or
 # by the end of the text. The negative lookbehind avoids cutting inside decimals
@@ -58,7 +59,7 @@ def _first_sentence(buffer: str) -> tuple[str | None, str]:
     return None, buffer
 
 
-def sentence_buffer():
+def sentence_buffer() -> Callable[[str | None], list[str]]:
     """Accumulates chunks from a stream and releases whole sentences.
 
     It is used like this, so speaking can start while the model is still

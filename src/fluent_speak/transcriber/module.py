@@ -66,18 +66,18 @@ class Transcriber:
 
         try:
             entry, duracion = self._preparar(audio)
-            segmentos, detectado = await asyncio.to_thread(self._engine.transcribe, entry, idioma)
+            segments, detectado = await asyncio.to_thread(self._engine.transcribe, entry, idioma)
         except Exception as exc:
             self.diagnostics.record(Attempt(0.0, time.monotonic() - started, "", error=str(exc)))
             raise
 
         elapsed = time.monotonic() - started
-        text = "".join(s.text for s in segmentos).strip()
+        text = "".join(s.text for s in segments).strip()
 
         self.diagnostics.record(Attempt(duracion, elapsed, text, language=detectado or idioma))
         return Transcription(
             text=text,
-            segments=segmentos,
+            segments=segments,
             language=detectado or idioma,
             audio_duration_s=duracion,
             elapsed_s=elapsed,

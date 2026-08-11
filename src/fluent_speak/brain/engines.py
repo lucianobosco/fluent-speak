@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import contextlib
 import json
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from typing import Any, Protocol
 
 from fluent_speak.brain.config import BrainConfig
@@ -57,9 +57,9 @@ class OllamaEngine(Engine):
         if self._client is None:
             try:
                 import httpx
-            except ImportError as exc:  # pragma: no cover - httpx is a core dependency
+            except ImportError as exc:
                 raise RuntimeError(
-                    "httpx es necesario para hablar con Ollama. Instalalo con: pip install httpx"
+                    "httpx is needed to talk to Ollama. Install it with: pip install httpx"
                 ) from exc
             self._client = httpx.Client(
                 base_url=self._config.host.rstrip("/"),
@@ -107,9 +107,9 @@ class OllamaEngine(Engine):
                 if chunk.get("error"):
                     raise RuntimeError(f"Ollama: {chunk['error']}")
                 # Only `content`: the reasoning goes in `thinking` and is not spoken
-                contenido = chunk.get("message", {}).get("content", "")
-                if contenido:
-                    yield contenido
+                content = chunk.get("message", {}).get("content", "")
+                if content:
+                    yield content
                 if chunk.get("done"):
                     break
 
@@ -143,7 +143,7 @@ class OllamaEngine(Engine):
                     _without_latest(loaded.get("model", "")),
                 }
                 if wanted in names:
-                    return loaded.get("size_vram", 0) // (1024 * 1024)
+                    return int(loaded.get("size_vram", 0)) // (1024 * 1024)
             return 0
         except Exception:  # noqa: BLE001 - VRAM is informative, not critical
             return 0
@@ -161,7 +161,7 @@ def _without_latest(name: str) -> str:
     return name[: -len(":latest")] if name.endswith(":latest") else name
 
 
-ENGINES: dict[str, type[Engine]] = {
+ENGINES: dict[str, Callable[[BrainConfig], Engine]] = {
     "ollama": OllamaEngine,
 }
 
@@ -170,7 +170,6 @@ def build(config: BrainConfig) -> Engine:
     """Returns the engine the configuration asks for."""
     cls_ = ENGINES.get(config.engine)
     if cls_ is None:
-        raise ValueError(
-            f"Motor de razonamiento desconocido: {config.engine!r}. Hay: {list(ENGINES)}"
-        )
-    return cls_(config)
+        raise ValueError(f"Unknown reasoning engine: {config.engine!r}. There is: {list(ENGINES)}")
+    engine: Engine = cls_(config)
+    return engine

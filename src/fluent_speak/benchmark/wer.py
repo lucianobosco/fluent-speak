@@ -61,36 +61,39 @@ def word_error_rate(reference: str, hypothesis: str, *, strip_accents: bool = Tr
     something up.
     """
     ref = normalize(reference, strip_accents=strip_accents).split()
-    hip = normalize(hypothesis, strip_accents=strip_accents).split()
+    hyp = normalize(hypothesis, strip_accents=strip_accents).split()
 
     if not ref:
-        return WerResult(0.0 if not hip else 1.0, 0, len(hip), 0, 0)
+        return WerResult(0.0 if not hyp else 1.0, 0, len(hyp), 0, 0)
 
     # Word-level Levenshtein, keeping only two rows: the full matrix is not
     # needed and would waste memory on long sentences.
-    anterior = list(range(len(hip) + 1))
-    ops_ant = [(0, i, 0) for i in range(len(hip) + 1)]  # (sust, ins, borr)
+    previous = list(range(len(hyp) + 1))
+    # each entry is (substitutions, insertions, deletions)
+    ops_previous = [(0, i, 0) for i in range(len(hyp) + 1)]
 
-    for i, palabra_ref in enumerate(ref, start=1):
+    for i, ref_word in enumerate(ref, start=1):
         current = [i]
-        ops_act = [(0, 0, i)]
-        for j, palabra_hip in enumerate(hip, start=1):
-            if palabra_ref == palabra_hip:
-                coste, ops = anterior[j - 1], ops_ant[j - 1]
+        ops_current = [(0, 0, i)]
+        for j, hyp_word in enumerate(hyp, start=1):
+            if ref_word == hyp_word:
+                cost, ops = previous[j - 1], ops_previous[j - 1]
             else:
-                candidatos = (
-                    (anterior[j - 1] + 1, _mas(ops_ant[j - 1], sust=1)),  # substitute
-                    (current[j - 1] + 1, _mas(ops_act[j - 1], ins=1)),  # insert
-                    (anterior[j] + 1, _mas(ops_ant[j], borr=1)),  # delete
+                candidates = (
+                    (previous[j - 1] + 1, _plus(ops_previous[j - 1], subs=1)),  # substitute
+                    (current[j - 1] + 1, _plus(ops_current[j - 1], ins=1)),  # insert
+                    (previous[j] + 1, _plus(ops_previous[j], dels=1)),  # delete
                 )
-                coste, ops = min(candidatos, key=lambda c: c[0])
-            current.append(coste)
-            ops_act.append(ops)
-        anterior, ops_ant = current, ops_act
+                cost, ops = min(candidates, key=lambda c: c[0])
+            current.append(cost)
+            ops_current.append(ops)
+        previous, ops_previous = current, ops_current
 
-    sust, ins, borr = ops_ant[-1]
-    return WerResult((sust + ins + borr) / len(ref), sust, ins, borr, len(ref))
+    subs, ins, dels = ops_previous[-1]
+    return WerResult((subs + ins + dels) / len(ref), subs, ins, dels, len(ref))
 
 
-def _mas(ops: tuple[int, int, int], *, sust: int = 0, ins: int = 0, borr: int = 0):
-    return (ops[0] + sust, ops[1] + ins, ops[2] + borr)
+def _plus(
+    ops: tuple[int, int, int], *, subs: int = 0, ins: int = 0, dels: int = 0
+) -> tuple[int, int, int]:
+    return (ops[0] + subs, ops[1] + ins, ops[2] + dels)

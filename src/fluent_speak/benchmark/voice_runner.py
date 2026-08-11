@@ -16,6 +16,7 @@ import json
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 from fluent_speak.benchmark.runner import vram_used_mb
 from fluent_speak.benchmark.wer import normalize, word_error_rate
@@ -86,7 +87,7 @@ class VoiceResult:
     sample_path: str = ""
     question_sample_path: str = ""
     error: str | None = None
-    samples: list[dict] = field(default_factory=list)
+    samples: list[dict[str, Any]] = field(default_factory=list)
     english_total: int = 0
     english_ok: int = 0
     english_lost: list[str] = field(default_factory=list)
@@ -113,7 +114,7 @@ def run_voice(
     transcriber: Transcriber,
     *,
     phrases: list[str] | None = None,
-    samples_dir: str | Path = "data/muestras",
+    samples_dir: str | Path = "data/samples",
 ) -> VoiceResult:
     """Measure one engine: make it talk and check whether it can be understood.
 
@@ -125,16 +126,19 @@ def run_voice(
     """
     import time
 
-    phrases = phrases or PHRASES
+    # `is not None` rather than a truthiness check: an explicit empty list means
+    # there is nothing to measure, and silently substituting the defaults for it
+    # would report numbers for phrases the caller never asked about.
+    phrases = phrases if phrases is not None else PHRASES
     result = VoiceResult(engine=config.engine, voice=config.voice, speaker=config.speaker)
-    vram_antes = vram_used_mb()
+    vram_before = vram_used_mb()
 
     try:
         voice = Voice(config)
         started = time.monotonic()
         voice.warm_up()
         result.load_s = time.monotonic() - started
-        result.vram_mb = max(0, vram_used_mb() - vram_antes)
+        result.vram_mb = max(0, vram_used_mb() - vram_before)
 
         errors = 0.0
         for index, phrase in enumerate(phrases):

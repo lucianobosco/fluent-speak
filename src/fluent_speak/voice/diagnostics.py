@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections import deque
 from dataclasses import dataclass, field
+from typing import Any
 
 
 @dataclass(frozen=True)
@@ -57,7 +58,7 @@ class Diagnostics:
             return 0.0
         return self.total_audio_s / self.total_elapsed_s
 
-    def summary(self) -> dict:
+    def summary(self) -> dict[str, Any]:
         return {
             "total": self.total,
             "failed": self.failed,

@@ -5,6 +5,7 @@ from __future__ import annotations
 from collections import deque
 from dataclasses import dataclass, field
 from statistics import median
+from typing import Any
 
 
 @dataclass(frozen=True)
@@ -65,7 +66,7 @@ class Diagnostics:
     def tokens_per_s(self) -> float:
         return self.total_tokens / self.total_elapsed_s if self.total_elapsed_s else 0.0
 
-    def summary(self) -> dict:
+    def summary(self) -> dict[str, Any]:
         return {
             "total": self.total,
             "failed": self.failed,

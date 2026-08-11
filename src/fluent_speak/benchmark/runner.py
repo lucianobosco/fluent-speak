@@ -14,6 +14,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 from fluent_speak.benchmark.dataset import Sample
 from fluent_speak.benchmark.wer import word_error_rate
@@ -47,7 +48,7 @@ class ComboResult:
     load_s: float = 0.0
     vram_mb: int = 0
     error: str | None = None
-    transcriptions: list[dict] = field(default_factory=list)
+    transcriptions: list[dict[str, Any]] = field(default_factory=list)
 
     @property
     def label(self) -> str:
@@ -229,6 +230,6 @@ def _wav_duration_s(path: Path) -> float:
 
     try:
         with wave.open(str(path)) as w:
-            return w.getnframes() / w.getframerate()
+            return float(w.getnframes()) / float(w.getframerate())
     except (OSError, wave.Error):
         return 0.0

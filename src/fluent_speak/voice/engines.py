@@ -13,6 +13,7 @@ The three have very different natures and it is worth keeping that in mind:
 from __future__ import annotations
 
 import time
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -44,22 +45,22 @@ class PiperEngine(Engine):
 
     def __init__(self, config: VoiceConfig | None = None) -> None:
         self._config = config or VoiceConfig(engine="piper")
-        self._voz: Any = None
+        self._loaded: Any = None
 
     def load(self) -> None:
-        if self._voz is not None:
+        if self._loaded is not None:
             return
         try:
             from piper import PiperVoice
         except ImportError as exc:
             raise RuntimeError(
-                'Piper es necesario para este motor. Instalalo con: pip install -e ".[piper]"'
+                'Piper is needed for this engine. Install it with: pip install -e ".[piper]"'
             ) from exc
 
         model = Path(self._config.voice)
         if not model.is_file():
             raise RuntimeError(f"No Piper voice at {model}")
-        self._voz = PiperVoice.load(str(model))
+        self._loaded = PiperVoice.load(str(model))
 
     def synthesize(self, text: str) -> Speech:
         import io
@@ -83,13 +84,13 @@ class PiperEngine(Engine):
         # first audio and the total time are the same
         buffer = io.BytesIO()
         with wave.open(buffer, "wb") as out:
-            self._voz.synthesize_wav(text, out, syn_config=settings)
+            self._loaded.synthesize_wav(text, out, syn_config=settings)
 
         elapsed = time.monotonic() - started
         return Speech(
             audio=buffer.getvalue(),
             format="wav",
-            sample_rate=self._voz.config.sample_rate,
+            sample_rate=self._loaded.config.sample_rate,
             first_chunk_s=elapsed,
             elapsed_s=elapsed,
         )
@@ -120,7 +121,7 @@ class EdgeEngine(Engine):
             import edge_tts
         except ImportError as exc:
             raise RuntimeError(
-                'edge-tts es necesario para este motor. Instalalo con: pip install -e ".[edge]"'
+                'edge-tts is needed for this engine. Install it with: pip install -e ".[edge]"'
             ) from exc
 
         started = time.monotonic()
@@ -158,7 +159,7 @@ class XttsEngine(Engine):
     """
 
     name = "xtts"
-    MODELO = "tts_models/multilingual/multi-dataset/xtts_v2"
+    MODEL = "tts_models/multilingual/multi-dataset/xtts_v2"
 
     def __init__(self, config: VoiceConfig | None = None) -> None:
         self._config = config or VoiceConfig(engine="xtts")
@@ -171,10 +172,10 @@ class XttsEngine(Engine):
             from TTS.api import TTS
         except ImportError as exc:
             raise RuntimeError(
-                'Coqui es necesario para este motor. Instalalo con: pip install -e ".[xtts]"'
+                'Coqui is needed for this engine. Install it with: pip install -e ".[xtts]"'
             ) from exc
 
-        model = TTS(model_name=self.MODELO, progress_bar=False)
+        model = TTS(model_name=self.MODEL, progress_bar=False)
 
         target = self._config.device
         if target == "auto":
@@ -218,7 +219,7 @@ class XttsEngine(Engine):
         )
 
 
-ENGINES: dict[str, type[Engine]] = {
+ENGINES: dict[str, Callable[[VoiceConfig], Engine]] = {
     "piper": PiperEngine,
     "edge": EdgeEngine,
     "xtts": XttsEngine,
@@ -229,5 +230,6 @@ def build(config: VoiceConfig) -> Engine:
     """Create the engine named by the configuration."""
     cls_ = ENGINES.get(config.engine)
     if cls_ is None:
-        raise ValueError(f"Motor de voz desconocido: {config.engine!r}. Hay: {list(ENGINES)}")
-    return cls_(config)
+        raise ValueError(f"Unknown voice engine: {config.engine!r}. There is: {list(ENGINES)}")
+    engine: Engine = cls_(config)
+    return engine

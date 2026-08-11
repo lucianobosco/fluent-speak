@@ -59,17 +59,19 @@ def duration_of_encoded(data: bytes) -> float:
     if data[:4] == b"RIFF":
         try:
             with wave.open(io.BytesIO(data)) as w:
-                return w.getnframes() / w.getframerate()
+                return float(w.getnframes()) / float(w.getframerate())
         except (OSError, wave.Error, ZeroDivisionError):
             return 0.0
 
     try:
         import av
 
-        with av.open(io.BytesIO(data)) as contenedor:
-            if contenedor.duration:
-                return contenedor.duration / av.time_base
-            track = contenedor.streams.audio[0]
+        container = av.open(io.BytesIO(data))
+        with container:
+            duration = getattr(container, "duration", None)
+            if duration:
+                return float(duration) / av.time_base
+            track = container.streams.audio[0]
             if track.duration and track.time_base:
                 return float(track.duration * track.time_base)
     except Exception:  # noqa: BLE001 - unreadable format: report zero
@@ -106,9 +108,10 @@ def to_mono_16k(audio: RawAudio) -> bytes:
                 np.linspace(0, len(samples) - 1, target),
                 np.arange(len(samples)),
                 samples,
-            )
+            ).astype(np.float32)
 
-    return np.clip(samples, -32768, 32767).astype(np.int16).tobytes()
+    clipped: bytes = np.clip(samples, -32768, 32767).astype(np.int16).tobytes()
+    return clipped
 
 
 def apply_gain(pcm: bytes, gain: float) -> bytes:
@@ -119,7 +122,8 @@ def apply_gain(pcm: bytes, gain: float) -> bytes:
     import numpy as np
 
     samples = np.frombuffer(pcm, dtype=np.int16).astype(np.float32) * gain
-    return np.clip(samples, -32768, 32767).astype(np.int16).tobytes()
+    louder: bytes = np.clip(samples, -32768, 32767).astype(np.int16).tobytes()
+    return louder
 
 
 def level(pcm: bytes) -> int:

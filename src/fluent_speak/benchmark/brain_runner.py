@@ -24,6 +24,7 @@ from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 from statistics import median
+from typing import Any
 
 from fluent_speak.benchmark.wer import word_error_rate
 from fluent_speak.brain import Brain, BrainConfig, is_speakable
@@ -73,7 +74,7 @@ class BrainResult:
     turns: int = 0
     load_s: float = 0.0
     error: str | None = None
-    samples: list[dict] = field(default_factory=list)
+    samples: list[dict[str, Any]] = field(default_factory=list)
 
     @property
     def label(self) -> str:
@@ -86,14 +87,15 @@ def dirty_inputs(
     *,
     phrases: list[str] | None = None,
     cache: Path | None = DIRTY_INPUTS_CACHE,
-) -> list[dict]:
+) -> list[dict[str, Any]]:
     """Build the dirty input: sentence → module 3 → module 2 → whatever comes out.
 
     It is stored on disk because it does not depend on the model being measured,
     and because comparing models over different inputs would compare nothing.
     """
     if cache and cache.is_file():
-        return json.loads(cache.read_text(encoding="utf-8"))
+        cached: list[dict[str, Any]] = json.loads(cache.read_text(encoding="utf-8"))
+        return cached
 
     phrases = phrases or PHRASES
     inputs = []
@@ -116,7 +118,7 @@ def dirty_inputs(
 
 def run_brain(
     config: BrainConfig,
-    inputs: list[dict],
+    inputs: list[dict[str, Any]],
     voice: Voice,
     transcriber: Transcriber,
 ) -> BrainResult:
