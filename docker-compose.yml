@@ -1,9 +1,9 @@
-# Transcriptor y banco de pruebas.
+# A voice assistant and its test bench.
 #
-#   make bench     mide todas las combinaciones (una a una)
-#   make up        abre el benchmark en http://localhost:8501
+#   make bench     measures every combination (one at a time)
+#   make up        opens the benchmark at http://localhost:8501
 
-x-comun: &comun
+x-common: &common
   build:
     context: .
     args:
@@ -12,8 +12,8 @@ x-comun: &comun
       GID: "${GID:-1000}"
   image: fluent-speak:latest
   environment:
-    # El código va montado (ver volumes) y esto lo pone por delante del paquete
-    # instalado en la imagen, para no reconstruir por cada cambio
+    # The code is mounted (see volumes) and this puts it ahead of the package
+    # installed in the image, so a change does not mean a rebuild
     PYTHONPATH: /app/src
     OLLAMA_HOST: http://ollama:11434
     REDIS_HOST: redis
@@ -23,21 +23,21 @@ x-comun: &comun
     NUMBA_CACHE_DIR: /models/numba
     MPLCONFIGDIR: /models/matplotlib
   volumes:
-    # Montado, no copiado en la imagen: tocar un TOML tiene que surtir efecto
-    # sin reconstruir. Sin esto, los .load("config/...") de dentro del
-    # contenedor caen silenciosamente a los valores por defecto.
+    # Mounted, not copied into the image: editing a TOML has to take effect
+    # without rebuilding. Without this, the `.load("config/...")` calls inside
+    # the container fall back to the defaults, silently.
     - ./config:/app/config:ro
-    # El código, montado: Streamlit ya recarga solo al detectar el cambio, así
-    # que editar un fichero se ve en el navegador sin reconstruir la imagen. La
-    # imagen sigue trayendo su copia, para que el contenedor funcione suelto.
-    # Sin :ro a propósito: `make fmt` escribe aquí dentro.
+    # The code, mounted: Streamlit reloads on its own when it sees a change, so
+    # editing a file shows up in the browser without rebuilding the image. The
+    # image still carries its own copy, so the container works on its own.
+    # No :ro on purpose: `make fmt` writes in here.
     - ./src:/app/src
-    # Muestras y resultados, para poder mirarlos desde fuera
+    # Samples and results, so they can be looked at from outside
     - ./data:/app/data
-    # Caché de modelos: sin esto se redescargan en cada arranque
+    # Model cache: without it they are downloaded again on every start
     - models:/models
-  # GPU: requiere driver NVIDIA y nvidia-container-toolkit en el host.
-  # Quitá este bloque para medir solo en CPU.
+  # GPU: needs the NVIDIA driver and nvidia-container-toolkit on the host.
+  # Drop this block to measure on CPU only.
   deploy:
     resources:
       reservations:
@@ -47,21 +47,21 @@ x-comun: &comun
             capabilities: [gpu]
 
 services:
-  # Vista del benchmark. No mide: solo lee lo que dejó `bench`.
+  # The benchmark viewer. It measures nothing: it only reads what `bench` left.
   app:
-    <<: *comun
+    <<: *common
     ports:
       - "8501:8501"
     restart: unless-stopped
 
-  # El barrido. A demanda, no en segundo plano: tarda y usa la GPU entera.
+  # The sweep. On demand, not in the background: it takes a while and uses the whole GPU.
   bench:
-    <<: *comun
+    <<: *common
     profiles: ["bench"]
     entrypoint: ["fluent-speak", "bench"]
 
-  # El motor de la caja 4. Vive aparte porque sirve modelos por HTTP y conviene
-  # que siga levantado entre barridos: cargar uno de 8B cuesta segundos.
+  # Module 4's engine. It lives apart because it serves models over HTTP and is
+  # better left up between sweeps: loading an 8B one costs seconds.
   ollama:
     image: ollama/ollama:latest
     volumes:
@@ -77,17 +77,18 @@ services:
               count: all
               capabilities: [gpu]
 
-  # El que levanta las conversaciones que encarga la interfaz. Vive aparte
-  # porque necesita la GPU y los modelos, y la página no debe tener ninguno.
-  simulador:
-    <<: *comun
+  # The one that runs the conversations the interface orders. It lives apart
+  # because it needs the GPU and the models, and the page must have neither.
+  simulator:
+    <<: *common
     entrypoint: ["fluent-speak", "simulate-serve"]
     restart: unless-stopped
     depends_on: [redis, ollama]
 
-  # Canal entre el simulador y la interfaz. El simulador corre en su proceso,
-  # con los modelos; la interfaz lee los turnos según se publican. Sin esto
-  # habría que elegir entre escribir a disco o cargar los modelos en la página.
+  # The channel between the simulator and the interface. The simulator runs in
+  # its own process, with the models; the interface reads the turns as they are
+  # published. Without this you would have to choose between writing to disk and
+  # loading the models into the page.
   redis:
     image: redis:7-alpine
     command: ["redis-server", "--save", "", "--appendonly", "no"]

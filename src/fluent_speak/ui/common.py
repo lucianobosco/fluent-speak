@@ -18,41 +18,41 @@ CONFIG = Path("config")
 
 # Freshly measured, before versioning it with `make save`
 RESULTS_TRANSCRIBER = Path("data/benchmark.json")
-RESULTS_VOICE = Path("data/benchmark-voz.json")
-RESULTS_BRAIN = Path("data/benchmark-cerebro.json")
+RESULTS_VOICE = Path("data/benchmark-voice.json")
+RESULTS_BRAIN = Path("data/benchmark-brain.json")
 
 
-def saved_measurements(patron: str) -> list[Path]:
+def saved_measurements(pattern: str) -> list[Path]:
     """The saved measurements, newest first.
 
     They are versioned in benchmarks/ on purpose, so the interface has to let
     you look at all of them and not only at the latest one.
     """
-    return sorted(ARCHIVE.glob(patron), reverse=True)
+    return sorted(ARCHIVE.glob(pattern), reverse=True)
 
 
-def pick_measurement(reciente: Path, patron: str) -> Path | None:
+def pick_measurement(fresh: Path, pattern: str) -> Path | None:
     """Selector for which measurement to look at: the fresh one or any saved one."""
-    opciones = saved_measurements(patron)
-    if reciente.is_file() and reciente not in opciones:
-        opciones.insert(0, reciente)
-    if not opciones:
+    options = saved_measurements(pattern)
+    if fresh.is_file() and fresh not in options:
+        options.insert(0, fresh)
+    if not options:
         return None
-    if len(opciones) == 1:
-        st.caption(f"Medición: `{opciones[0].name}`")
-        return opciones[0]
+    if len(options) == 1:
+        st.caption(f"Measurement: `{options[0].name}`")
+        return options[0]
     return st.selectbox(
-        "Medición",
-        opciones,
+        "Measurement",
+        options,
         format_func=lambda p: p.name,
-        help="Cada barrido queda guardado. Podés comparar con los anteriores.",
+        help="Every sweep is kept. You can compare against the earlier ones.",
     )
 
 
 @st.cache_data(show_spinner=False)
-def _read_text(ruta: str, _mtime: float) -> str:
+def _read_text(path: str, _mtime: float) -> str:
     """The mtime is part of the key: touching the file invalidates only its cache entry."""
-    return Path(ruta).read_text(encoding="utf-8")
+    return Path(path).read_text(encoding="utf-8")
 
 
 def load_results(source: Path, parser):
@@ -92,14 +92,14 @@ class Installed:
     """What sits in config/, which is not always what the rule picks."""
 
     label: str
-    detalle: str
+    detail: str
 
 
 def installed_transcriber() -> Installed:
     from fluent_speak.transcriber import TranscriberConfig
 
     c = TranscriberConfig.load(CONFIG / "transcriber.toml")
-    return Installed(f"{c.model} · {c.device} · {c.compute_type}", f"idioma {c.language}")
+    return Installed(f"{c.model} · {c.device} · {c.compute_type}", f"language {c.language}")
 
 
 def installed_voice() -> Installed:
@@ -107,14 +107,14 @@ def installed_voice() -> Installed:
 
     c = VoiceConfig.load(CONFIG / "voice.toml")
     name = Path(c.voice).stem if "/" in c.voice else c.voice
-    return Installed(f"{c.engine} · {name}", f"velocidad {c.speed}")
+    return Installed(f"{c.engine} · {name}", f"speed {c.speed}")
 
 
 def installed_brain() -> Installed:
     from fluent_speak.brain import BrainConfig
 
     c = BrainConfig.load(CONFIG / "brain.toml")
-    return Installed(c.model, f"{c.engine}, recuerda {c.history_turns} turnos")
+    return Installed(c.model, f"{c.engine}, remembers {c.history_turns} turns")
 
 
 def page_style() -> None:
@@ -147,26 +147,26 @@ def page_style() -> None:
     )
 
 
-def verdict(regla: str | None, reason: str, puesto: Installed, porque: str = "") -> None:
+def verdict(rule: str | None, reason: str, installed: Installed, why: str = "") -> None:
     """Always show both things: what the rule picks and what is installed.
 
     Keeping them apart is deliberate. In two of the three modules the rule was
     knowingly disobeyed, and hiding that behind a green trophy would make the
     screen say the opposite of what the project argues.
     """
-    coinciden = bool(regla) and regla in puesto.label
+    agree = bool(rule) and rule in installed.label
 
-    if coinciden:
-        st.success(f"**Lo que está puesto es lo que elige la regla** — {reason}", icon="🏆")
+    if agree:
+        st.success(f"**What is installed is what the rule picks** — {reason}", icon="🏆")
         return
 
     left, right = st.columns(2)
     with left:
-        st.info(f"**La regla elige** · {regla or 'nada'}\n\n{reason}", icon="🏆")
+        st.info(f"**The rule picks** · {rule or 'nothing'}\n\n{reason}", icon="🏆")
     with right:
         st.warning(
-            f"**Lo que está puesto** · {puesto.label}\n\n"
-            f"{porque or 'Ver RESULTS.md para el porqué.'}",
+            f"**What is installed** · {installed.label}\n\n"
+            f"{why or 'See RESULTS.md for the reasoning.'}",
             icon="📌",
         )
 
@@ -178,21 +178,21 @@ def criterion(title: str, changed: bool, body) -> None:
     changed cannot be invisible, because then a table sorted under a made-up
     criterion looks like the truth.
     """
-    mark = " ⚠️ cambiado por vos" if changed else " (el de la regla)"
-    with st.expander(f"Criterio: {title}{mark}", expanded=changed):
+    mark = " ⚠️ changed by you" if changed else " (the rule's)"
+    with st.expander(f"Criterion: {title}{mark}", expanded=changed):
         body()
 
 
-def remembered(clave: str, default_):
+def remembered(key: str, default_):
     """Return a widget's value and make it survive a page change.
 
     Streamlit throws away the state of widgets that were not painted on the
     previous run; handing the value back to itself is what keeps a threshold
     from resetting when you come back to the page.
     """
-    st.session_state.setdefault(clave, default_)
-    st.session_state[clave] = st.session_state[clave]
-    return st.session_state[clave]
+    st.session_state.setdefault(key, default_)
+    st.session_state[key] = st.session_state[key]
+    return st.session_state[key]
 
 
 # ── Word-by-word differences ────────────────────────────────────────
@@ -207,10 +207,10 @@ def word_diff(said: str, ear: str) -> str:
     from fluent_speak.benchmark.wer import normalize
 
     a, b = said.split(), ear.split()
-    comparador = difflib.SequenceMatcher(None, [normalize(p) for p in a], [normalize(p) for p in b])
+    diff = difflib.SequenceMatcher(None, [normalize(p) for p in a], [normalize(p) for p in b])
 
     parts: list[str] = []
-    for label, i1, i2, j1, j2 in comparador.get_opcodes():
+    for label, i1, i2, j1, j2 in diff.get_opcodes():
         if label == "equal":
             parts.append(" ".join(b[j1:j2]))
         elif label == "delete":
@@ -224,5 +224,5 @@ def word_diff(said: str, ear: str) -> str:
 
 def column_help(text: str) -> None:
     """A collapsed 'what each column measures' block."""
-    with st.expander("Qué mide cada columna"):
+    with st.expander("What each column measures"):
         st.markdown(text)

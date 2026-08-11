@@ -2,7 +2,7 @@
 
 from fluent_speak.voice import Voice, VoiceConfig
 
-v = Voice(VoiceConfig(engine="piper", voice="data/voces/es_AR-daniela-high.onnx"))
+v = Voice(VoiceConfig(engine="piper", voice="data/voices/es_AR-daniela-high.onnx"))
 speech = await v.say("Hola, ¿cómo va?")
 """
 

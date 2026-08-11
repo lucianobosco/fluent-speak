@@ -1,41 +1,42 @@
-# Configuración por defecto del transcriptor.
+# Default configuration for the transcriber.
 #
-# Elegida midiendo, no a ojo: `make bench` sobre 20 frases de español
-# rioplatense con su transcripción real (OpenSLR SLR61), en una RTX A5000.
-# Ver RESULTS.md para la tabla completa.
+# Chosen by measuring, not by eye: `make bench` over 20 Rioplatense Spanish
+# phrases with their real transcripts (OpenSLR SLR61), on an RTX A5000.
+# See RESULTS.md for the full table.
 #
-# La regla del benchmark (descartar por encima del 10% de WER y, de lo que
-# quede, el más rápido) elegía `small`. Se descarta esa elección a conciencia:
-# cuando todo va sobrado de velocidad, «el más rápido» deja de discriminar y
-# solo paga precisión. Para una frase de tres segundos, small tarda 0,10 s y
-# turbo 0,16 s; turbo comete menos de la mitad de errores.
+# The benchmark's rule (drop anything above 10% WER and, of what is left, take
+# the fastest) picked `small`. That choice is knowingly overridden: when
+# everything has speed to spare, "the fastest" stops discriminating and only
+# pays in accuracy. For a three-second phrase, small takes 0.10 s and turbo
+# 0.16 s; turbo makes less than half the errors.
 #
-#   small          5,5% de error   29x tiempo real    640 MB
-#   large-v3-turbo 2,0% de error   19x tiempo real   1056 MB
+#   small          5.5% error   29x realtime    640 MB
+#   large-v3-turbo 2.0% error   19x realtime   1056 MB
 #
-# int8_float16 y no float16: misma calidad exacta, la mitad de VRAM. Ese ahorro
-# cuenta cuando la tarjeta la comparta con el modelo que razone.
+# int8_float16 rather than float16: exactly the same quality, half the VRAM.
+# That saving counts once the card is shared with the model that reasons.
 
 [transcriber]
 model = "large-v3-turbo"
-device = "cuda"                # "auto" si no hay tarjeta; "cpu" para forzar
-compute_type = "int8_float16"  # en CPU usá "int8"
+device = "cuda"                # "auto" if there is no card; "cpu" to force it
+compute_type = "int8_float16"  # on CPU use "int8"
 language = "es"
 
-# Vocabulario del dominio. Sin esto "Python" se transcribe como "país".
+# Domain vocabulary, and spoken material: it is written the way the speakers
+# actually talk, so it stays Spanish. Without it "Python" comes out as "país".
 initial_prompt = "Charla técnica en español rioplatense con voseo (fijate, mirá, decime, andá, tenés, podés, querés, sabés, contame). Términos: Python, JavaScript, Docker, Kubernetes, Jira, ticket, backlog, sprint, pull request, deploy, bucket, BigQuery, logs, commit, merge, endpoint, staging, Sentry, Grafana."
 
-# Las tres defensas contra las alucinaciones. Whisper sobre ruido no devuelve
-# vacío: suelta muletillas que tiene sobreaprendidas ("Gracias.", "Y ya está.").
+# The three defences against hallucination. Whisper does not return empty on
+# noise: it produces filler it has over-learned ("Gracias.", "Y ya está.").
 vad_filter = true
 condition_on_previous_text = false
 no_speech_threshold = 0.6
 
 beam_size = 5
 
-# ── Si algún día hace falta liberar la GPU entera ──────────────────
-# small en CPU da el mismo 5,5% de error sin tocar la tarjeta, a 3,8x tiempo
-# real: una frase de tres segundos pasa de 0,16 s a 0,8 s.
+# ── If the whole GPU ever has to be freed ──────────────────────────
+# small on CPU gives the same 5.5% error without touching the card, at 3.8x
+# realtime: a three-second phrase goes from 0.16 s to 0.8 s.
 #
 #   model = "small"
 #   device = "cpu"

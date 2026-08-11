@@ -58,7 +58,7 @@ class PiperEngine(Engine):
 
         model = Path(self._config.voice)
         if not model.is_file():
-            raise RuntimeError(f"No está la voz de Piper en {model}")
+            raise RuntimeError(f"No Piper voice at {model}")
         self._voz = PiperVoice.load(str(model))
 
     def synthesize(self, text: str) -> Speech:
@@ -195,7 +195,7 @@ class XttsEngine(Engine):
 
         reference = self._config.voice
         if not reference or not Path(reference).is_file():
-            raise RuntimeError(f"XTTS necesita un WAV de referencia; no está {reference}")
+            raise RuntimeError(f"XTTS needs a reference WAV; {reference} is missing")
 
         waveform = self._tts.tts(
             text=text,

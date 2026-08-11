@@ -95,7 +95,7 @@ def sentence_buffer():
 
 def has_markdown(text: str) -> bool:
     """Whether it carries anything that cannot be pronounced out loud."""
-    return any(patron.search(text) for patron in _MARKDOWN)
+    return any(pattern.search(text) for pattern in _MARKDOWN)
 
 
 def has_emoji(text: str) -> bool:
@@ -109,12 +109,12 @@ def looks_spanish(text: str) -> bool:
     words, which is how the real failure shows up —the model starts in Spanish
     and wanders off— and which no normal Spanish text contains.
     """
-    palabras = set(re.findall(r"[a-záéíóúñü]+", text.lower()))
-    if not palabras:
+    words = set(re.findall(r"[a-záéíóúñü]+", text.lower()))
+    if not words:
         return True
-    inglesas = {"the", "and", "you", "your", "with", "that", "this", "have", "here", "would"}
-    castellanas = {"que", "de", "la", "el", "en", "un", "una", "por", "para", "con", "no", "te"}
-    return len(palabras & castellanas) >= len(palabras & inglesas)
+    english = {"the", "and", "you", "your", "with", "that", "this", "have", "here", "would"}
+    spanish = {"que", "de", "la", "el", "en", "un", "una", "por", "para", "con", "no", "te"}
+    return len(words & spanish) >= len(words & english)
 
 
 def is_speakable(text: str, *, max_sentences: int = 3) -> tuple[bool, list[str]]:
@@ -123,15 +123,15 @@ def is_speakable(text: str, *, max_sentences: int = 3) -> tuple[bool, list[str]]
     Returns whether it passes and, if not, why. The reasons pile up: one reply
     can fail for several things at once and it is worth seeing them all.
     """
-    motivos = []
+    reasons = []
     if not text.strip():
-        return False, ["vacía"]
+        return False, ["empty"]
     if has_markdown(text):
-        motivos.append("markdown")
+        reasons.append("markdown")
     if has_emoji(text):
-        motivos.append("emojis")
+        reasons.append("emojis")
     if len(split_sentences(text)) > max_sentences:
-        motivos.append("demasiado larga")
+        reasons.append("too long")
     if not looks_spanish(text):
-        motivos.append("no es castellano")
-    return not motivos, motivos
+        reasons.append("not Spanish")
+    return not reasons, reasons

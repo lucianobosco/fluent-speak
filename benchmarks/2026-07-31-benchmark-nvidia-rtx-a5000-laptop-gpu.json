@@ -1,6 +1,6 @@
 {
-  "fecha": "2026-07-31T15:07:36+00:00",
-  "resultados": [
+  "date": "2026-07-31T15:07:36+00:00",
+  "results": [
     {
       "model": "tiny",
       "device": "cuda",
@@ -15,122 +15,122 @@
       "transcriptions": [
         {
           "id": "arm_06136_01392392097",
-          "referencia": "¿Me ayudás a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
-          "transcrito": "Me ayudas a buscar una tienda donde pueda comprarle un regalo a mi mamá.",
+          "reference": "¿Me ayudás a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
+          "transcribed": "Me ayudas a buscar una tienda donde pueda comprarle un regalo a mi mamá.",
           "wer": 0.0
         },
         {
           "id": "arm_09334_02069744309",
-          "referencia": "Estoy acá con una amiga discutiendo sobre enfermedades mentales",
-          "transcrito": "Estoy acá con una amiga discutiendo sobre enfermedades mentales.",
+          "reference": "Estoy acá con una amiga discutiendo sobre enfermedades mentales",
+          "transcribed": "Estoy acá con una amiga discutiendo sobre enfermedades mentales.",
           "wer": 0.0
         },
         {
           "id": "arm_09334_00497592021",
-          "referencia": "¿En qué calle está la casa?",
-          "transcrito": "¿En qué caje está la casa?",
+          "reference": "¿En qué calle está la casa?",
+          "transcribed": "¿En qué caje está la casa?",
           "wer": 0.1667
         },
         {
           "id": "arm_00610_00645568864",
-          "referencia": "Quiero que me des tu opinión sobre la situación económica del país.",
-          "transcrito": "Quiero que me de esto opinión sobre la situación económica del país.",
+          "reference": "Quiero que me des tu opinión sobre la situación económica del país.",
+          "transcribed": "Quiero que me de esto opinión sobre la situación económica del país.",
           "wer": 0.1667
         },
         {
           "id": "arm_07049_01090816678",
-          "referencia": "Los hamsters comen zanahorias",
-          "transcrito": "Los cámsters comenzan a ories.",
+          "reference": "Los hamsters comen zanahorias",
+          "transcribed": "Los cámsters comenzan a ories.",
           "wer": 1.0
         },
         {
           "id": "arm_08421_00477844608",
-          "referencia": "El mango me encanta",
-          "transcrito": "El mango me encanta.",
+          "reference": "El mango me encanta",
+          "transcribed": "El mango me encanta.",
           "wer": 0.0
         },
         {
           "id": "arm_06136_01335194328",
-          "referencia": "Lo importante de este mundo es dejarse llevar por los años.",
-          "transcrito": "Lo importante de este mundo es dejarse llevar por los años.",
+          "reference": "Lo importante de este mundo es dejarse llevar por los años.",
+          "transcribed": "Lo importante de este mundo es dejarse llevar por los años.",
           "wer": 0.0
         },
         {
           "id": "arm_08421_01041743698",
-          "referencia": "¿Hay algo en la lista de regalos con el envío gratis?",
-          "transcrito": "Hay algo en la lista de regalos con el envío gratis.",
+          "reference": "¿Hay algo en la lista de regalos con el envío gratis?",
+          "transcribed": "Hay algo en la lista de regalos con el envío gratis.",
           "wer": 0.0
         },
         {
           "id": "arm_05223_01647768933",
-          "referencia": "Quiero cambiar mi auto porque tiene muchos problemas.",
-          "transcrito": "Quiero cambiar mi auto porque tiene muchos problemas.",
+          "reference": "Quiero cambiar mi auto porque tiene muchos problemas.",
+          "transcribed": "Quiero cambiar mi auto porque tiene muchos problemas.",
           "wer": 0.0
         },
         {
           "id": "arm_04310_00764738383",
-          "referencia": "A Sofia y a Pablo les gustan el karaoke y el sushi",
-          "transcrito": "Asofia y apablo, le gustan el carauque y el suje.",
+          "reference": "A Sofia y a Pablo les gustan el karaoke y el sushi",
+          "transcribed": "Asofia y apablo, le gustan el carauque y el suje.",
           "wer": 0.5833
         },
         {
           "id": "arm_02484_00813200075",
-          "referencia": "Durante el temblor recuerde permanecer en calma, no correr, no gritar, no empujar",
-          "transcrito": "Durante el temblor, recuerde permanecer en calma, no correr, no gritar, no empujar.",
+          "reference": "Durante el temblor recuerde permanecer en calma, no correr, no gritar, no empujar",
+          "transcribed": "Durante el temblor, recuerde permanecer en calma, no correr, no gritar, no empujar.",
           "wer": 0.0
         },
         {
           "id": "arm_07049_00904692470",
-          "referencia": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
-          "transcrito": "Estoy entus llamado con meterme a jugar en el equipo de futuro.",
+          "reference": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
+          "transcribed": "Estoy entus llamado con meterme a jugar en el equipo de futuro.",
           "wer": 0.2727
         },
         {
           "id": "arm_09334_00285113528",
-          "referencia": "¿Podés verificar si hay alguna zapatería cerca de la casa de mis primos?",
-          "transcrito": "Podés verificar si algunas apaterías cerca de la casa de mis primos.",
+          "reference": "¿Podés verificar si hay alguna zapatería cerca de la casa de mis primos?",
+          "transcribed": "Podés verificar si algunas apaterías cerca de la casa de mis primos.",
           "wer": 0.2308
         },
         {
           "id": "arm_08421_01694495241",
-          "referencia": "Su trabajo es arriesgado y profundo",
-          "transcrito": "Su trabajo es arregado y profundo.",
+          "reference": "Su trabajo es arriesgado y profundo",
+          "transcribed": "Su trabajo es arregado y profundo.",
           "wer": 0.1667
         },
         {
           "id": "arm_06136_02109768581",
-          "referencia": "El caballo está amarrado",
-          "transcrito": "El caballo está amarrado.",
+          "reference": "El caballo está amarrado",
+          "transcribed": "El caballo está amarrado.",
           "wer": 0.0
         },
         {
           "id": "arm_08784_00798638638",
-          "referencia": "¿Me puedes decir que teléfono debo comprar?",
-          "transcrito": "¿Me puedes decir qué teléfono deba comprar?",
+          "reference": "¿Me puedes decir que teléfono debo comprar?",
+          "transcribed": "¿Me puedes decir qué teléfono deba comprar?",
           "wer": 0.1429
         },
         {
           "id": "arm_02484_01622388083",
-          "referencia": "El piyama de rayas es azul",
-          "transcrito": "El pijama de rayas es azul.",
+          "reference": "El piyama de rayas es azul",
+          "transcribed": "El pijama de rayas es azul.",
           "wer": 0.1667
         },
         {
           "id": "arm_08421_00874457932",
-          "referencia": "Si querés la compro y te la mando, llega pasado mañana",
-          "transcrito": "Si querés la compra y te la mando, llega a pasado mañana.",
+          "reference": "Si querés la compro y te la mando, llega pasado mañana",
+          "transcribed": "Si querés la compra y te la mando, llega a pasado mañana.",
           "wer": 0.1818
         },
         {
           "id": "arm_04310_00564533273",
-          "referencia": "Estoy muy ocupada con el trabajo",
-          "transcrito": "Estoy muy ocupada con el trabajo.",
+          "reference": "Estoy muy ocupada con el trabajo",
+          "transcribed": "Estoy muy ocupada con el trabajo.",
           "wer": 0.0
         },
         {
           "id": "arm_01523_01311544344",
-          "referencia": "¿Conoces los hornos indios para hacer tandoori?",
-          "transcrito": "Con los enos ornos índios para ser tandori.",
+          "reference": "¿Conoces los hornos indios para hacer tandoori?",
+          "transcribed": "Con los enos ornos índios para ser tandori.",
           "wer": 0.7143
         }
       ]
@@ -149,122 +149,122 @@
       "transcriptions": [
         {
           "id": "arm_06136_01392392097",
-          "referencia": "¿Me ayudás a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
-          "transcrito": "¿Me ayudas a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
+          "reference": "¿Me ayudás a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
+          "transcribed": "¿Me ayudas a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
           "wer": 0.0
         },
         {
           "id": "arm_09334_02069744309",
-          "referencia": "Estoy acá con una amiga discutiendo sobre enfermedades mentales",
-          "transcrito": "Estoy acá con una amiga discutiendo sobre enfermedades mentales.",
+          "reference": "Estoy acá con una amiga discutiendo sobre enfermedades mentales",
+          "transcribed": "Estoy acá con una amiga discutiendo sobre enfermedades mentales.",
           "wer": 0.0
         },
         {
           "id": "arm_09334_00497592021",
-          "referencia": "¿En qué calle está la casa?",
-          "transcrito": "¿En qué caja está la casa?",
+          "reference": "¿En qué calle está la casa?",
+          "transcribed": "¿En qué caja está la casa?",
           "wer": 0.1667
         },
         {
           "id": "arm_00610_00645568864",
-          "referencia": "Quiero que me des tu opinión sobre la situación económica del país.",
-          "transcrito": "Quiero que me des tu opinión sobre la situación económica del país.",
+          "reference": "Quiero que me des tu opinión sobre la situación económica del país.",
+          "transcribed": "Quiero que me des tu opinión sobre la situación económica del país.",
           "wer": 0.0
         },
         {
           "id": "arm_07049_01090816678",
-          "referencia": "Los hamsters comen zanahorias",
-          "transcrito": "Los campsters comenzan a orias.",
+          "reference": "Los hamsters comen zanahorias",
+          "transcribed": "Los campsters comenzan a orias.",
           "wer": 1.0
         },
         {
           "id": "arm_08421_00477844608",
-          "referencia": "El mango me encanta",
-          "transcrito": "El mango me encanta.",
+          "reference": "El mango me encanta",
+          "transcribed": "El mango me encanta.",
           "wer": 0.0
         },
         {
           "id": "arm_06136_01335194328",
-          "referencia": "Lo importante de este mundo es dejarse llevar por los años.",
-          "transcrito": "Lo importante de este mundo es dejarse llevar por los años.",
+          "reference": "Lo importante de este mundo es dejarse llevar por los años.",
+          "transcribed": "Lo importante de este mundo es dejarse llevar por los años.",
           "wer": 0.0
         },
         {
           "id": "arm_08421_01041743698",
-          "referencia": "¿Hay algo en la lista de regalos con el envío gratis?",
-          "transcrito": "Hay algo en la lista de regalos con el envío gratis.",
+          "reference": "¿Hay algo en la lista de regalos con el envío gratis?",
+          "transcribed": "Hay algo en la lista de regalos con el envío gratis.",
           "wer": 0.0
         },
         {
           "id": "arm_05223_01647768933",
-          "referencia": "Quiero cambiar mi auto porque tiene muchos problemas.",
-          "transcrito": "Quiero cambiar mi auto porque tiene muchos problemas.",
+          "reference": "Quiero cambiar mi auto porque tiene muchos problemas.",
+          "transcribed": "Quiero cambiar mi auto porque tiene muchos problemas.",
           "wer": 0.0
         },
         {
           "id": "arm_04310_00764738383",
-          "referencia": "A Sofia y a Pablo les gustan el karaoke y el sushi",
-          "transcrito": "Asofía y a Pablo le gustan el karaoke y el suje.",
+          "reference": "A Sofia y a Pablo les gustan el karaoke y el sushi",
+          "transcribed": "Asofía y a Pablo le gustan el karaoke y el suje.",
           "wer": 0.3333
         },
         {
           "id": "arm_02484_00813200075",
-          "referencia": "Durante el temblor recuerde permanecer en calma, no correr, no gritar, no empujar",
-          "transcrito": "Durante el temblor, recuerde permanecer en calma, no correr, no gritar, no empujar.",
+          "reference": "Durante el temblor recuerde permanecer en calma, no correr, no gritar, no empujar",
+          "transcribed": "Durante el temblor, recuerde permanecer en calma, no correr, no gritar, no empujar.",
           "wer": 0.0
         },
         {
           "id": "arm_07049_00904692470",
-          "referencia": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
-          "transcrito": "Estoy entusiasmado con meterme a jugana en el equipo de fútbol.",
+          "reference": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
+          "transcribed": "Estoy entusiasmado con meterme a jugana en el equipo de fútbol.",
           "wer": 0.0909
         },
         {
           "id": "arm_09334_00285113528",
-          "referencia": "¿Podés verificar si hay alguna zapatería cerca de la casa de mis primos?",
-          "transcrito": "Puedes verificar si hay algunas zapaterías cerca de la casa de mis primos?",
+          "reference": "¿Podés verificar si hay alguna zapatería cerca de la casa de mis primos?",
+          "transcribed": "Puedes verificar si hay algunas zapaterías cerca de la casa de mis primos?",
           "wer": 0.2308
         },
         {
           "id": "arm_08421_01694495241",
-          "referencia": "Su trabajo es arriesgado y profundo",
-          "transcrito": "Su trabajo es arreggado y profundo.",
+          "reference": "Su trabajo es arriesgado y profundo",
+          "transcribed": "Su trabajo es arreggado y profundo.",
           "wer": 0.1667
         },
         {
           "id": "arm_06136_02109768581",
-          "referencia": "El caballo está amarrado",
-          "transcrito": "El caballo está amarrado.",
+          "reference": "El caballo está amarrado",
+          "transcribed": "El caballo está amarrado.",
           "wer": 0.0
         },
         {
           "id": "arm_08784_00798638638",
-          "referencia": "¿Me puedes decir que teléfono debo comprar?",
-          "transcrito": "¿Me puedes decir que teléfono debo comprar?",
+          "reference": "¿Me puedes decir que teléfono debo comprar?",
+          "transcribed": "¿Me puedes decir que teléfono debo comprar?",
           "wer": 0.0
         },
         {
           "id": "arm_02484_01622388083",
-          "referencia": "El piyama de rayas es azul",
-          "transcrito": "El pichama de rayas es azul.",
+          "reference": "El piyama de rayas es azul",
+          "transcribed": "El pichama de rayas es azul.",
           "wer": 0.1667
         },
         {
           "id": "arm_08421_00874457932",
-          "referencia": "Si querés la compro y te la mando, llega pasado mañana",
-          "transcrito": "Si querés la compra y te la mando, llega pasado mañana.",
+          "reference": "Si querés la compro y te la mando, llega pasado mañana",
+          "transcribed": "Si querés la compra y te la mando, llega pasado mañana.",
           "wer": 0.0909
         },
         {
           "id": "arm_04310_00564533273",
-          "referencia": "Estoy muy ocupada con el trabajo",
-          "transcrito": "Estoy muy ocupada con el trabajo.",
+          "reference": "Estoy muy ocupada con el trabajo",
+          "transcribed": "Estoy muy ocupada con el trabajo.",
           "wer": 0.0
         },
         {
           "id": "arm_01523_01311544344",
-          "referencia": "¿Conoces los hornos indios para hacer tandoori?",
-          "transcrito": "Conocen los hornos indios para ser tandori.",
+          "reference": "¿Conoces los hornos indios para hacer tandoori?",
+          "transcribed": "Conocen los hornos indios para ser tandori.",
           "wer": 0.4286
         }
       ]
@@ -283,122 +283,122 @@
       "transcriptions": [
         {
           "id": "arm_06136_01392392097",
-          "referencia": "¿Me ayudás a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
-          "transcrito": "¿Me ayudas a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
+          "reference": "¿Me ayudás a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
+          "transcribed": "¿Me ayudas a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
           "wer": 0.0
         },
         {
           "id": "arm_09334_02069744309",
-          "referencia": "Estoy acá con una amiga discutiendo sobre enfermedades mentales",
-          "transcrito": "Estoy acá con una amiga discutiendo sobre enfermedades mentales.",
+          "reference": "Estoy acá con una amiga discutiendo sobre enfermedades mentales",
+          "transcribed": "Estoy acá con una amiga discutiendo sobre enfermedades mentales.",
           "wer": 0.0
         },
         {
           "id": "arm_09334_00497592021",
-          "referencia": "¿En qué calle está la casa?",
-          "transcrito": "¿En qué calle está la casa?",
+          "reference": "¿En qué calle está la casa?",
+          "transcribed": "¿En qué calle está la casa?",
           "wer": 0.0
         },
         {
           "id": "arm_00610_00645568864",
-          "referencia": "Quiero que me des tu opinión sobre la situación económica del país.",
-          "transcrito": "Quiero que me des tu opinión sobre la situación económica del país.",
+          "reference": "Quiero que me des tu opinión sobre la situación económica del país.",
+          "transcribed": "Quiero que me des tu opinión sobre la situación económica del país.",
           "wer": 0.0
         },
         {
           "id": "arm_07049_01090816678",
-          "referencia": "Los hamsters comen zanahorias",
-          "transcrito": "Los campsters comen zanahorias.",
+          "reference": "Los hamsters comen zanahorias",
+          "transcribed": "Los campsters comen zanahorias.",
           "wer": 0.25
         },
         {
           "id": "arm_08421_00477844608",
-          "referencia": "El mango me encanta",
-          "transcrito": "El mango me encanta.",
+          "reference": "El mango me encanta",
+          "transcribed": "El mango me encanta.",
           "wer": 0.0
         },
         {
           "id": "arm_06136_01335194328",
-          "referencia": "Lo importante de este mundo es dejarse llevar por los años.",
-          "transcrito": "Lo importante de este mundo es dejarse llevar por los años.",
+          "reference": "Lo importante de este mundo es dejarse llevar por los años.",
+          "transcribed": "Lo importante de este mundo es dejarse llevar por los años.",
           "wer": 0.0
         },
         {
           "id": "arm_08421_01041743698",
-          "referencia": "¿Hay algo en la lista de regalos con el envío gratis?",
-          "transcrito": "¿Hay algo en la lista de regalos con el envío gratis?",
+          "reference": "¿Hay algo en la lista de regalos con el envío gratis?",
+          "transcribed": "¿Hay algo en la lista de regalos con el envío gratis?",
           "wer": 0.0
         },
         {
           "id": "arm_05223_01647768933",
-          "referencia": "Quiero cambiar mi auto porque tiene muchos problemas.",
-          "transcrito": "Quiero cambiar mi auto porque tiene muchos problemas.",
+          "reference": "Quiero cambiar mi auto porque tiene muchos problemas.",
+          "transcribed": "Quiero cambiar mi auto porque tiene muchos problemas.",
           "wer": 0.0
         },
         {
           "id": "arm_04310_00764738383",
-          "referencia": "A Sofia y a Pablo les gustan el karaoke y el sushi",
-          "transcrito": "A Sofía y a Pablo le gustan el karaoke y el suyé.",
+          "reference": "A Sofia y a Pablo les gustan el karaoke y el sushi",
+          "transcribed": "A Sofía y a Pablo le gustan el karaoke y el suyé.",
           "wer": 0.1667
         },
         {
           "id": "arm_02484_00813200075",
-          "referencia": "Durante el temblor recuerde permanecer en calma, no correr, no gritar, no empujar",
-          "transcrito": "Durante el temblor, recuerde permanecer en calma, no correr, no gritar, no empujar.",
+          "reference": "Durante el temblor recuerde permanecer en calma, no correr, no gritar, no empujar",
+          "transcribed": "Durante el temblor, recuerde permanecer en calma, no correr, no gritar, no empujar.",
           "wer": 0.0
         },
         {
           "id": "arm_07049_00904692470",
-          "referencia": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
-          "transcrito": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
+          "reference": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
+          "transcribed": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
           "wer": 0.0
         },
         {
           "id": "arm_09334_00285113528",
-          "referencia": "¿Podés verificar si hay alguna zapatería cerca de la casa de mis primos?",
-          "transcrito": "¿Puedes verificar si hay algunas zapaterías cerca de la casa de mis primos?",
+          "reference": "¿Podés verificar si hay alguna zapatería cerca de la casa de mis primos?",
+          "transcribed": "¿Puedes verificar si hay algunas zapaterías cerca de la casa de mis primos?",
           "wer": 0.2308
         },
         {
           "id": "arm_08421_01694495241",
-          "referencia": "Su trabajo es arriesgado y profundo",
-          "transcrito": "Su trabajo es arriesgado y profundo.",
+          "reference": "Su trabajo es arriesgado y profundo",
+          "transcribed": "Su trabajo es arriesgado y profundo.",
           "wer": 0.0
         },
         {
           "id": "arm_06136_02109768581",
-          "referencia": "El caballo está amarrado",
-          "transcrito": "El caballo está amarrado.",
+          "reference": "El caballo está amarrado",
+          "transcribed": "El caballo está amarrado.",
           "wer": 0.0
         },
         {
           "id": "arm_08784_00798638638",
-          "referencia": "¿Me puedes decir que teléfono debo comprar?",
-          "transcrito": "¿Me puedes decir qué teléfono debo comprar?",
+          "reference": "¿Me puedes decir que teléfono debo comprar?",
+          "transcribed": "¿Me puedes decir qué teléfono debo comprar?",
           "wer": 0.0
         },
         {
           "id": "arm_02484_01622388083",
-          "referencia": "El piyama de rayas es azul",
-          "transcrito": "El pijama de rayas es azul.",
+          "reference": "El piyama de rayas es azul",
+          "transcribed": "El pijama de rayas es azul.",
           "wer": 0.1667
         },
         {
           "id": "arm_08421_00874457932",
-          "referencia": "Si querés la compro y te la mando, llega pasado mañana",
-          "transcrito": "Si querés la compro y te la mando, llega pasado mañana.",
+          "reference": "Si querés la compro y te la mando, llega pasado mañana",
+          "transcribed": "Si querés la compro y te la mando, llega pasado mañana.",
           "wer": 0.0
         },
         {
           "id": "arm_04310_00564533273",
-          "referencia": "Estoy muy ocupada con el trabajo",
-          "transcrito": "Estoy muy ocupada con el trabajo.",
+          "reference": "Estoy muy ocupada con el trabajo",
+          "transcribed": "Estoy muy ocupada con el trabajo.",
           "wer": 0.0
         },
         {
           "id": "arm_01523_01311544344",
-          "referencia": "¿Conoces los hornos indios para hacer tandoori?",
-          "transcrito": "Conoce los hornos indios para ser tandoori.",
+          "reference": "¿Conoces los hornos indios para hacer tandoori?",
+          "transcribed": "Conoce los hornos indios para ser tandoori.",
           "wer": 0.2857
         }
       ]
@@ -417,122 +417,122 @@
       "transcriptions": [
         {
           "id": "arm_06136_01392392097",
-          "referencia": "¿Me ayudás a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
-          "transcrito": "¿Me ayudas a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
+          "reference": "¿Me ayudás a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
+          "transcribed": "¿Me ayudas a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
           "wer": 0.0
         },
         {
           "id": "arm_09334_02069744309",
-          "referencia": "Estoy acá con una amiga discutiendo sobre enfermedades mentales",
-          "transcrito": "Estoy acá con una amiga discutiendo sobre enfermedades mentales.",
+          "reference": "Estoy acá con una amiga discutiendo sobre enfermedades mentales",
+          "transcribed": "Estoy acá con una amiga discutiendo sobre enfermedades mentales.",
           "wer": 0.0
         },
         {
           "id": "arm_09334_00497592021",
-          "referencia": "¿En qué calle está la casa?",
-          "transcrito": "¿En qué calle está la casa?",
+          "reference": "¿En qué calle está la casa?",
+          "transcribed": "¿En qué calle está la casa?",
           "wer": 0.0
         },
         {
           "id": "arm_00610_00645568864",
-          "referencia": "Quiero que me des tu opinión sobre la situación económica del país.",
-          "transcrito": "Quiero que me dé tu opinión sobre la situación económica del país.",
+          "reference": "Quiero que me des tu opinión sobre la situación económica del país.",
+          "transcribed": "Quiero que me dé tu opinión sobre la situación económica del país.",
           "wer": 0.0833
         },
         {
           "id": "arm_07049_01090816678",
-          "referencia": "Los hamsters comen zanahorias",
-          "transcrito": "Los hamsters comen zanahorias.",
+          "reference": "Los hamsters comen zanahorias",
+          "transcribed": "Los hamsters comen zanahorias.",
           "wer": 0.0
         },
         {
           "id": "arm_08421_00477844608",
-          "referencia": "El mango me encanta",
-          "transcrito": "El mango me encanta.",
+          "reference": "El mango me encanta",
+          "transcribed": "El mango me encanta.",
           "wer": 0.0
         },
         {
           "id": "arm_06136_01335194328",
-          "referencia": "Lo importante de este mundo es dejarse llevar por los años.",
-          "transcrito": "Lo importante de este mundo es dejarse llevar por los años.",
+          "reference": "Lo importante de este mundo es dejarse llevar por los años.",
+          "transcribed": "Lo importante de este mundo es dejarse llevar por los años.",
           "wer": 0.0
         },
         {
           "id": "arm_08421_01041743698",
-          "referencia": "¿Hay algo en la lista de regalos con el envío gratis?",
-          "transcrito": "¿Hay algo en la lista de regalos con el envío gratis?",
+          "reference": "¿Hay algo en la lista de regalos con el envío gratis?",
+          "transcribed": "¿Hay algo en la lista de regalos con el envío gratis?",
           "wer": 0.0
         },
         {
           "id": "arm_05223_01647768933",
-          "referencia": "Quiero cambiar mi auto porque tiene muchos problemas.",
-          "transcrito": "Quiero cambiar mi auto porque tiene muchos problemas.",
+          "reference": "Quiero cambiar mi auto porque tiene muchos problemas.",
+          "transcribed": "Quiero cambiar mi auto porque tiene muchos problemas.",
           "wer": 0.0
         },
         {
           "id": "arm_04310_00764738383",
-          "referencia": "A Sofia y a Pablo les gustan el karaoke y el sushi",
-          "transcrito": "A Sofía y a Pablo le gustan el karaoke y el sushi.",
+          "reference": "A Sofia y a Pablo les gustan el karaoke y el sushi",
+          "transcribed": "A Sofía y a Pablo le gustan el karaoke y el sushi.",
           "wer": 0.0833
         },
         {
           "id": "arm_02484_00813200075",
-          "referencia": "Durante el temblor recuerde permanecer en calma, no correr, no gritar, no empujar",
-          "transcrito": "Durante el temblor, recuerde permanecer en calma, no correr, no gritar, no empujar.",
+          "reference": "Durante el temblor recuerde permanecer en calma, no correr, no gritar, no empujar",
+          "transcribed": "Durante el temblor, recuerde permanecer en calma, no correr, no gritar, no empujar.",
           "wer": 0.0
         },
         {
           "id": "arm_07049_00904692470",
-          "referencia": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
-          "transcrito": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
+          "reference": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
+          "transcribed": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
           "wer": 0.0
         },
         {
           "id": "arm_09334_00285113528",
-          "referencia": "¿Podés verificar si hay alguna zapatería cerca de la casa de mis primos?",
-          "transcrito": "¿Podés verificar si hay alguna zapatería cerca de la casa de mis primos?",
+          "reference": "¿Podés verificar si hay alguna zapatería cerca de la casa de mis primos?",
+          "transcribed": "¿Podés verificar si hay alguna zapatería cerca de la casa de mis primos?",
           "wer": 0.0
         },
         {
           "id": "arm_08421_01694495241",
-          "referencia": "Su trabajo es arriesgado y profundo",
-          "transcrito": "Su trabajo es arriesgado y profundo.",
+          "reference": "Su trabajo es arriesgado y profundo",
+          "transcribed": "Su trabajo es arriesgado y profundo.",
           "wer": 0.0
         },
         {
           "id": "arm_06136_02109768581",
-          "referencia": "El caballo está amarrado",
-          "transcrito": "El caballo está amarrado.",
+          "reference": "El caballo está amarrado",
+          "transcribed": "El caballo está amarrado.",
           "wer": 0.0
         },
         {
           "id": "arm_08784_00798638638",
-          "referencia": "¿Me puedes decir que teléfono debo comprar?",
-          "transcrito": "¿Me puedes decir qué teléfono debo comprar?",
+          "reference": "¿Me puedes decir que teléfono debo comprar?",
+          "transcribed": "¿Me puedes decir qué teléfono debo comprar?",
           "wer": 0.0
         },
         {
           "id": "arm_02484_01622388083",
-          "referencia": "El piyama de rayas es azul",
-          "transcrito": "El pijama de rayas es azul.",
+          "reference": "El piyama de rayas es azul",
+          "transcribed": "El pijama de rayas es azul.",
           "wer": 0.1667
         },
         {
           "id": "arm_08421_00874457932",
-          "referencia": "Si querés la compro y te la mando, llega pasado mañana",
-          "transcrito": "Si querés la compro y te la mando, llega pasado mañana.",
+          "reference": "Si querés la compro y te la mando, llega pasado mañana",
+          "transcribed": "Si querés la compro y te la mando, llega pasado mañana.",
           "wer": 0.0
         },
         {
           "id": "arm_04310_00564533273",
-          "referencia": "Estoy muy ocupada con el trabajo",
-          "transcrito": "Estoy muy ocupada con el trabajo.",
+          "reference": "Estoy muy ocupada con el trabajo",
+          "transcribed": "Estoy muy ocupada con el trabajo.",
           "wer": 0.0
         },
         {
           "id": "arm_01523_01311544344",
-          "referencia": "¿Conoces los hornos indios para hacer tandoori?",
-          "transcrito": "Conocer los hornos indios para hacer tandoori.",
+          "reference": "¿Conoces los hornos indios para hacer tandoori?",
+          "transcribed": "Conocer los hornos indios para hacer tandoori.",
           "wer": 0.1429
         }
       ]
@@ -551,122 +551,122 @@
       "transcriptions": [
         {
           "id": "arm_06136_01392392097",
-          "referencia": "¿Me ayudás a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
-          "transcrito": "¿Me ayudás a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
+          "reference": "¿Me ayudás a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
+          "transcribed": "¿Me ayudás a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
           "wer": 0.0
         },
         {
           "id": "arm_09334_02069744309",
-          "referencia": "Estoy acá con una amiga discutiendo sobre enfermedades mentales",
-          "transcrito": "Estoy acá con una amiga discutiendo sobre enfermedades mentales",
+          "reference": "Estoy acá con una amiga discutiendo sobre enfermedades mentales",
+          "transcribed": "Estoy acá con una amiga discutiendo sobre enfermedades mentales",
           "wer": 0.0
         },
         {
           "id": "arm_09334_00497592021",
-          "referencia": "¿En qué calle está la casa?",
-          "transcrito": "¿En qué calle está la casa?",
+          "reference": "¿En qué calle está la casa?",
+          "transcribed": "¿En qué calle está la casa?",
           "wer": 0.0
         },
         {
           "id": "arm_00610_00645568864",
-          "referencia": "Quiero que me des tu opinión sobre la situación económica del país.",
-          "transcrito": "Quiero que me des tu opinión sobre la situación económica del país",
+          "reference": "Quiero que me des tu opinión sobre la situación económica del país.",
+          "transcribed": "Quiero que me des tu opinión sobre la situación económica del país",
           "wer": 0.0
         },
         {
           "id": "arm_07049_01090816678",
-          "referencia": "Los hamsters comen zanahorias",
-          "transcrito": "Los hamsters comen zanahorias",
+          "reference": "Los hamsters comen zanahorias",
+          "transcribed": "Los hamsters comen zanahorias",
           "wer": 0.0
         },
         {
           "id": "arm_08421_00477844608",
-          "referencia": "El mango me encanta",
-          "transcrito": "El mango me encanta",
+          "reference": "El mango me encanta",
+          "transcribed": "El mango me encanta",
           "wer": 0.0
         },
         {
           "id": "arm_06136_01335194328",
-          "referencia": "Lo importante de este mundo es dejarse llevar por los años.",
-          "transcrito": "Lo importante de este mundo es dejarse llevar por los años",
+          "reference": "Lo importante de este mundo es dejarse llevar por los años.",
+          "transcribed": "Lo importante de este mundo es dejarse llevar por los años",
           "wer": 0.0
         },
         {
           "id": "arm_08421_01041743698",
-          "referencia": "¿Hay algo en la lista de regalos con el envío gratis?",
-          "transcrito": "¿Hay algo en la lista de regalos con el envío gratis?",
+          "reference": "¿Hay algo en la lista de regalos con el envío gratis?",
+          "transcribed": "¿Hay algo en la lista de regalos con el envío gratis?",
           "wer": 0.0
         },
         {
           "id": "arm_05223_01647768933",
-          "referencia": "Quiero cambiar mi auto porque tiene muchos problemas.",
-          "transcrito": "Quiero cambiar mi auto porque tiene muchos problemas",
+          "reference": "Quiero cambiar mi auto porque tiene muchos problemas.",
+          "transcribed": "Quiero cambiar mi auto porque tiene muchos problemas",
           "wer": 0.0
         },
         {
           "id": "arm_04310_00764738383",
-          "referencia": "A Sofia y a Pablo les gustan el karaoke y el sushi",
-          "transcrito": "A Sofía y a Pablo le gustan el karaoke y el sushi",
+          "reference": "A Sofia y a Pablo les gustan el karaoke y el sushi",
+          "transcribed": "A Sofía y a Pablo le gustan el karaoke y el sushi",
           "wer": 0.0833
         },
         {
           "id": "arm_02484_00813200075",
-          "referencia": "Durante el temblor recuerde permanecer en calma, no correr, no gritar, no empujar",
-          "transcrito": "Durante el temblor recuerde permanecer en calma, no correr, no gritar, no empujar",
+          "reference": "Durante el temblor recuerde permanecer en calma, no correr, no gritar, no empujar",
+          "transcribed": "Durante el temblor recuerde permanecer en calma, no correr, no gritar, no empujar",
           "wer": 0.0
         },
         {
           "id": "arm_07049_00904692470",
-          "referencia": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
-          "transcrito": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol",
+          "reference": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
+          "transcribed": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol",
           "wer": 0.0
         },
         {
           "id": "arm_09334_00285113528",
-          "referencia": "¿Podés verificar si hay alguna zapatería cerca de la casa de mis primos?",
-          "transcrito": "podés verificar si hay alguna zapatería cerca de la casa de mis primos",
+          "reference": "¿Podés verificar si hay alguna zapatería cerca de la casa de mis primos?",
+          "transcribed": "podés verificar si hay alguna zapatería cerca de la casa de mis primos",
           "wer": 0.0
         },
         {
           "id": "arm_08421_01694495241",
-          "referencia": "Su trabajo es arriesgado y profundo",
-          "transcrito": "Su trabajo es arriesgado y profundo",
+          "reference": "Su trabajo es arriesgado y profundo",
+          "transcribed": "Su trabajo es arriesgado y profundo",
           "wer": 0.0
         },
         {
           "id": "arm_06136_02109768581",
-          "referencia": "El caballo está amarrado",
-          "transcrito": "El caballo está amarrado",
+          "reference": "El caballo está amarrado",
+          "transcribed": "El caballo está amarrado",
           "wer": 0.0
         },
         {
           "id": "arm_08784_00798638638",
-          "referencia": "¿Me puedes decir que teléfono debo comprar?",
-          "transcrito": "¿Me puedes decir qué teléfono debo comprar?",
+          "reference": "¿Me puedes decir que teléfono debo comprar?",
+          "transcribed": "¿Me puedes decir qué teléfono debo comprar?",
           "wer": 0.0
         },
         {
           "id": "arm_02484_01622388083",
-          "referencia": "El piyama de rayas es azul",
-          "transcrito": "El pijama de rayas es azul",
+          "reference": "El piyama de rayas es azul",
+          "transcribed": "El pijama de rayas es azul",
           "wer": 0.1667
         },
         {
           "id": "arm_08421_00874457932",
-          "referencia": "Si querés la compro y te la mando, llega pasado mañana",
-          "transcrito": "Si querés la compro y te la mando, llega pasado mañana",
+          "reference": "Si querés la compro y te la mando, llega pasado mañana",
+          "transcribed": "Si querés la compro y te la mando, llega pasado mañana",
           "wer": 0.0
         },
         {
           "id": "arm_04310_00564533273",
-          "referencia": "Estoy muy ocupada con el trabajo",
-          "transcrito": "Estoy muy ocupada con el trabajo",
+          "reference": "Estoy muy ocupada con el trabajo",
+          "transcribed": "Estoy muy ocupada con el trabajo",
           "wer": 0.0
         },
         {
           "id": "arm_01523_01311544344",
-          "referencia": "¿Conoces los hornos indios para hacer tandoori?",
-          "transcrito": "Conocer los hornos indios para hacer tandoori",
+          "reference": "¿Conoces los hornos indios para hacer tandoori?",
+          "transcribed": "Conocer los hornos indios para hacer tandoori",
           "wer": 0.1429
         }
       ]
@@ -685,122 +685,122 @@
       "transcriptions": [
         {
           "id": "arm_06136_01392392097",
-          "referencia": "¿Me ayudás a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
-          "transcrito": "¿Me ayudás a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
+          "reference": "¿Me ayudás a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
+          "transcribed": "¿Me ayudás a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
           "wer": 0.0
         },
         {
           "id": "arm_09334_02069744309",
-          "referencia": "Estoy acá con una amiga discutiendo sobre enfermedades mentales",
-          "transcrito": "Estoy acá con una amiga discutiendo sobre enfermedades mentales.",
+          "reference": "Estoy acá con una amiga discutiendo sobre enfermedades mentales",
+          "transcribed": "Estoy acá con una amiga discutiendo sobre enfermedades mentales.",
           "wer": 0.0
         },
         {
           "id": "arm_09334_00497592021",
-          "referencia": "¿En qué calle está la casa?",
-          "transcrito": "¿En qué calle está la casa?",
+          "reference": "¿En qué calle está la casa?",
+          "transcribed": "¿En qué calle está la casa?",
           "wer": 0.0
         },
         {
           "id": "arm_00610_00645568864",
-          "referencia": "Quiero que me des tu opinión sobre la situación económica del país.",
-          "transcrito": "Quiero que me des tu opinión sobre la situación económica del país",
+          "reference": "Quiero que me des tu opinión sobre la situación económica del país.",
+          "transcribed": "Quiero que me des tu opinión sobre la situación económica del país",
           "wer": 0.0
         },
         {
           "id": "arm_07049_01090816678",
-          "referencia": "Los hamsters comen zanahorias",
-          "transcrito": "Los hamsters comen zanahorias.",
+          "reference": "Los hamsters comen zanahorias",
+          "transcribed": "Los hamsters comen zanahorias.",
           "wer": 0.0
         },
         {
           "id": "arm_08421_00477844608",
-          "referencia": "El mango me encanta",
-          "transcrito": "el mango me encanta",
+          "reference": "El mango me encanta",
+          "transcribed": "el mango me encanta",
           "wer": 0.0
         },
         {
           "id": "arm_06136_01335194328",
-          "referencia": "Lo importante de este mundo es dejarse llevar por los años.",
-          "transcrito": "Lo importante de este mundo es dejarse llevar por los años.",
+          "reference": "Lo importante de este mundo es dejarse llevar por los años.",
+          "transcribed": "Lo importante de este mundo es dejarse llevar por los años.",
           "wer": 0.0
         },
         {
           "id": "arm_08421_01041743698",
-          "referencia": "¿Hay algo en la lista de regalos con el envío gratis?",
-          "transcrito": "¿Hay algo en la lista de regalos con el envío gratis?",
+          "reference": "¿Hay algo en la lista de regalos con el envío gratis?",
+          "transcribed": "¿Hay algo en la lista de regalos con el envío gratis?",
           "wer": 0.0
         },
         {
           "id": "arm_05223_01647768933",
-          "referencia": "Quiero cambiar mi auto porque tiene muchos problemas.",
-          "transcrito": "Quiero cambiar mi auto porque tiene muchos problemas.",
+          "reference": "Quiero cambiar mi auto porque tiene muchos problemas.",
+          "transcribed": "Quiero cambiar mi auto porque tiene muchos problemas.",
           "wer": 0.0
         },
         {
           "id": "arm_04310_00764738383",
-          "referencia": "A Sofia y a Pablo les gustan el karaoke y el sushi",
-          "transcrito": "A Sofía y a Pablo le gustan el karaoke y el sushi.",
+          "reference": "A Sofia y a Pablo les gustan el karaoke y el sushi",
+          "transcribed": "A Sofía y a Pablo le gustan el karaoke y el sushi.",
           "wer": 0.0833
         },
         {
           "id": "arm_02484_00813200075",
-          "referencia": "Durante el temblor recuerde permanecer en calma, no correr, no gritar, no empujar",
-          "transcrito": "Durante el temblor recuerde permanecer en calma, no correr, no gritar, no empujar.",
+          "reference": "Durante el temblor recuerde permanecer en calma, no correr, no gritar, no empujar",
+          "transcribed": "Durante el temblor recuerde permanecer en calma, no correr, no gritar, no empujar.",
           "wer": 0.0
         },
         {
           "id": "arm_07049_00904692470",
-          "referencia": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
-          "transcrito": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
+          "reference": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
+          "transcribed": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
           "wer": 0.0
         },
         {
           "id": "arm_09334_00285113528",
-          "referencia": "¿Podés verificar si hay alguna zapatería cerca de la casa de mis primos?",
-          "transcrito": "Podés verificar si hay alguna zapatería cerca de la casa de mis primos?",
+          "reference": "¿Podés verificar si hay alguna zapatería cerca de la casa de mis primos?",
+          "transcribed": "Podés verificar si hay alguna zapatería cerca de la casa de mis primos?",
           "wer": 0.0
         },
         {
           "id": "arm_08421_01694495241",
-          "referencia": "Su trabajo es arriesgado y profundo",
-          "transcrito": "Su trabajo es arriesgado y profundo.",
+          "reference": "Su trabajo es arriesgado y profundo",
+          "transcribed": "Su trabajo es arriesgado y profundo.",
           "wer": 0.0
         },
         {
           "id": "arm_06136_02109768581",
-          "referencia": "El caballo está amarrado",
-          "transcrito": "el caballo está amarrado",
+          "reference": "El caballo está amarrado",
+          "transcribed": "el caballo está amarrado",
           "wer": 0.0
         },
         {
           "id": "arm_08784_00798638638",
-          "referencia": "¿Me puedes decir que teléfono debo comprar?",
-          "transcrito": "¿Me podés decir qué teléfono debo comprar?",
+          "reference": "¿Me puedes decir que teléfono debo comprar?",
+          "transcribed": "¿Me podés decir qué teléfono debo comprar?",
           "wer": 0.1429
         },
         {
           "id": "arm_02484_01622388083",
-          "referencia": "El piyama de rayas es azul",
-          "transcrito": "El pijama de rayas es azul.",
+          "reference": "El piyama de rayas es azul",
+          "transcribed": "El pijama de rayas es azul.",
           "wer": 0.1667
         },
         {
           "id": "arm_08421_00874457932",
-          "referencia": "Si querés la compro y te la mando, llega pasado mañana",
-          "transcrito": "Si querés la compro y te la mando, llega pasado mañana.",
+          "reference": "Si querés la compro y te la mando, llega pasado mañana",
+          "transcribed": "Si querés la compro y te la mando, llega pasado mañana.",
           "wer": 0.0
         },
         {
           "id": "arm_04310_00564533273",
-          "referencia": "Estoy muy ocupada con el trabajo",
-          "transcrito": "Estoy muy ocupada con el trabajo.",
+          "reference": "Estoy muy ocupada con el trabajo",
+          "transcribed": "Estoy muy ocupada con el trabajo.",
           "wer": 0.0
         },
         {
           "id": "arm_01523_01311544344",
-          "referencia": "¿Conoces los hornos indios para hacer tandoori?",
-          "transcrito": "Conocer los hornos indios para hacer tandoori?",
+          "reference": "¿Conoces los hornos indios para hacer tandoori?",
+          "transcribed": "Conocer los hornos indios para hacer tandoori?",
           "wer": 0.1429
         }
       ]
@@ -819,122 +819,122 @@
       "transcriptions": [
         {
           "id": "arm_06136_01392392097",
-          "referencia": "¿Me ayudás a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
-          "transcrito": "¿Me ayudas a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
+          "reference": "¿Me ayudás a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
+          "transcribed": "¿Me ayudas a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
           "wer": 0.0
         },
         {
           "id": "arm_09334_02069744309",
-          "referencia": "Estoy acá con una amiga discutiendo sobre enfermedades mentales",
-          "transcrito": "Estoy acá con una amiga discutiendo sobre enfermedades mentales.",
+          "reference": "Estoy acá con una amiga discutiendo sobre enfermedades mentales",
+          "transcribed": "Estoy acá con una amiga discutiendo sobre enfermedades mentales.",
           "wer": 0.0
         },
         {
           "id": "arm_09334_00497592021",
-          "referencia": "¿En qué calle está la casa?",
-          "transcrito": "¿En qué calle está la casa?",
+          "reference": "¿En qué calle está la casa?",
+          "transcribed": "¿En qué calle está la casa?",
           "wer": 0.0
         },
         {
           "id": "arm_00610_00645568864",
-          "referencia": "Quiero que me des tu opinión sobre la situación económica del país.",
-          "transcrito": "Quiero que me des tu opinión sobre la situación económica del país.",
+          "reference": "Quiero que me des tu opinión sobre la situación económica del país.",
+          "transcribed": "Quiero que me des tu opinión sobre la situación económica del país.",
           "wer": 0.0
         },
         {
           "id": "arm_07049_01090816678",
-          "referencia": "Los hamsters comen zanahorias",
-          "transcrito": "Los campsters comen zanahorias.",
+          "reference": "Los hamsters comen zanahorias",
+          "transcribed": "Los campsters comen zanahorias.",
           "wer": 0.25
         },
         {
           "id": "arm_08421_00477844608",
-          "referencia": "El mango me encanta",
-          "transcrito": "El mango me encanta.",
+          "reference": "El mango me encanta",
+          "transcribed": "El mango me encanta.",
           "wer": 0.0
         },
         {
           "id": "arm_06136_01335194328",
-          "referencia": "Lo importante de este mundo es dejarse llevar por los años.",
-          "transcrito": "Lo importante de este mundo es dejarse llevar por los años.",
+          "reference": "Lo importante de este mundo es dejarse llevar por los años.",
+          "transcribed": "Lo importante de este mundo es dejarse llevar por los años.",
           "wer": 0.0
         },
         {
           "id": "arm_08421_01041743698",
-          "referencia": "¿Hay algo en la lista de regalos con el envío gratis?",
-          "transcrito": "¿Hay algo en la lista de regalos con el envío gratis?",
+          "reference": "¿Hay algo en la lista de regalos con el envío gratis?",
+          "transcribed": "¿Hay algo en la lista de regalos con el envío gratis?",
           "wer": 0.0
         },
         {
           "id": "arm_05223_01647768933",
-          "referencia": "Quiero cambiar mi auto porque tiene muchos problemas.",
-          "transcrito": "Quiero cambiar mi auto porque tiene muchos problemas.",
+          "reference": "Quiero cambiar mi auto porque tiene muchos problemas.",
+          "transcribed": "Quiero cambiar mi auto porque tiene muchos problemas.",
           "wer": 0.0
         },
         {
           "id": "arm_04310_00764738383",
-          "referencia": "A Sofia y a Pablo les gustan el karaoke y el sushi",
-          "transcrito": "A Sofía y a Pablo le gustan el karaoke y el suyé.",
+          "reference": "A Sofia y a Pablo les gustan el karaoke y el sushi",
+          "transcribed": "A Sofía y a Pablo le gustan el karaoke y el suyé.",
           "wer": 0.1667
         },
         {
           "id": "arm_02484_00813200075",
-          "referencia": "Durante el temblor recuerde permanecer en calma, no correr, no gritar, no empujar",
-          "transcrito": "Durante el temblor, recuerde permanecer en calma, no correr, no gritar, no empujar.",
+          "reference": "Durante el temblor recuerde permanecer en calma, no correr, no gritar, no empujar",
+          "transcribed": "Durante el temblor, recuerde permanecer en calma, no correr, no gritar, no empujar.",
           "wer": 0.0
         },
         {
           "id": "arm_07049_00904692470",
-          "referencia": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
-          "transcrito": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
+          "reference": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
+          "transcribed": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
           "wer": 0.0
         },
         {
           "id": "arm_09334_00285113528",
-          "referencia": "¿Podés verificar si hay alguna zapatería cerca de la casa de mis primos?",
-          "transcrito": "¿Puedes verificar si hay algunas zapaterías cerca de la casa de mis primos?",
+          "reference": "¿Podés verificar si hay alguna zapatería cerca de la casa de mis primos?",
+          "transcribed": "¿Puedes verificar si hay algunas zapaterías cerca de la casa de mis primos?",
           "wer": 0.2308
         },
         {
           "id": "arm_08421_01694495241",
-          "referencia": "Su trabajo es arriesgado y profundo",
-          "transcrito": "Su trabajo es arriesgado y profundo.",
+          "reference": "Su trabajo es arriesgado y profundo",
+          "transcribed": "Su trabajo es arriesgado y profundo.",
           "wer": 0.0
         },
         {
           "id": "arm_06136_02109768581",
-          "referencia": "El caballo está amarrado",
-          "transcrito": "El caballo está amarrado.",
+          "reference": "El caballo está amarrado",
+          "transcribed": "El caballo está amarrado.",
           "wer": 0.0
         },
         {
           "id": "arm_08784_00798638638",
-          "referencia": "¿Me puedes decir que teléfono debo comprar?",
-          "transcrito": "¿Me puedes decir qué teléfono debo comprar?",
+          "reference": "¿Me puedes decir que teléfono debo comprar?",
+          "transcribed": "¿Me puedes decir qué teléfono debo comprar?",
           "wer": 0.0
         },
         {
           "id": "arm_02484_01622388083",
-          "referencia": "El piyama de rayas es azul",
-          "transcrito": "El pijama de rayas es azul.",
+          "reference": "El piyama de rayas es azul",
+          "transcribed": "El pijama de rayas es azul.",
           "wer": 0.1667
         },
         {
           "id": "arm_08421_00874457932",
-          "referencia": "Si querés la compro y te la mando, llega pasado mañana",
-          "transcrito": "Si querés la compro y te la mando, llega pasado mañana.",
+          "reference": "Si querés la compro y te la mando, llega pasado mañana",
+          "transcribed": "Si querés la compro y te la mando, llega pasado mañana.",
           "wer": 0.0
         },
         {
           "id": "arm_04310_00564533273",
-          "referencia": "Estoy muy ocupada con el trabajo",
-          "transcrito": "Estoy muy ocupada con el trabajo.",
+          "reference": "Estoy muy ocupada con el trabajo",
+          "transcribed": "Estoy muy ocupada con el trabajo.",
           "wer": 0.0
         },
         {
           "id": "arm_01523_01311544344",
-          "referencia": "¿Conoces los hornos indios para hacer tandoori?",
-          "transcrito": "Conoce los hornos indios para ser Tandori.",
+          "reference": "¿Conoces los hornos indios para hacer tandoori?",
+          "transcribed": "Conoce los hornos indios para ser Tandori.",
           "wer": 0.4286
         }
       ]
@@ -953,122 +953,122 @@
       "transcriptions": [
         {
           "id": "arm_06136_01392392097",
-          "referencia": "¿Me ayudás a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
-          "transcrito": "¿Me ayudas a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
+          "reference": "¿Me ayudás a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
+          "transcribed": "¿Me ayudas a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
           "wer": 0.0
         },
         {
           "id": "arm_09334_02069744309",
-          "referencia": "Estoy acá con una amiga discutiendo sobre enfermedades mentales",
-          "transcrito": "Estoy acá con una amiga discutiendo sobre enfermedades mentales.",
+          "reference": "Estoy acá con una amiga discutiendo sobre enfermedades mentales",
+          "transcribed": "Estoy acá con una amiga discutiendo sobre enfermedades mentales.",
           "wer": 0.0
         },
         {
           "id": "arm_09334_00497592021",
-          "referencia": "¿En qué calle está la casa?",
-          "transcrito": "¿En qué calle está la casa?",
+          "reference": "¿En qué calle está la casa?",
+          "transcribed": "¿En qué calle está la casa?",
           "wer": 0.0
         },
         {
           "id": "arm_00610_00645568864",
-          "referencia": "Quiero que me des tu opinión sobre la situación económica del país.",
-          "transcrito": "Quiero que me dé tu opinión sobre la situación económica del país.",
+          "reference": "Quiero que me des tu opinión sobre la situación económica del país.",
+          "transcribed": "Quiero que me dé tu opinión sobre la situación económica del país.",
           "wer": 0.0833
         },
         {
           "id": "arm_07049_01090816678",
-          "referencia": "Los hamsters comen zanahorias",
-          "transcrito": "Los hamsters comen zanahorias.",
+          "reference": "Los hamsters comen zanahorias",
+          "transcribed": "Los hamsters comen zanahorias.",
           "wer": 0.0
         },
         {
           "id": "arm_08421_00477844608",
-          "referencia": "El mango me encanta",
-          "transcrito": "¡El mango me encanta!",
+          "reference": "El mango me encanta",
+          "transcribed": "¡El mango me encanta!",
           "wer": 0.0
         },
         {
           "id": "arm_06136_01335194328",
-          "referencia": "Lo importante de este mundo es dejarse llevar por los años.",
-          "transcrito": "Lo importante de este mundo es dejarse llevar por los años.",
+          "reference": "Lo importante de este mundo es dejarse llevar por los años.",
+          "transcribed": "Lo importante de este mundo es dejarse llevar por los años.",
           "wer": 0.0
         },
         {
           "id": "arm_08421_01041743698",
-          "referencia": "¿Hay algo en la lista de regalos con el envío gratis?",
-          "transcrito": "¿Hay algo en la lista de regalos con el envío gratis?",
+          "reference": "¿Hay algo en la lista de regalos con el envío gratis?",
+          "transcribed": "¿Hay algo en la lista de regalos con el envío gratis?",
           "wer": 0.0
         },
         {
           "id": "arm_05223_01647768933",
-          "referencia": "Quiero cambiar mi auto porque tiene muchos problemas.",
-          "transcrito": "Quiero cambiar mi auto porque tiene muchos problemas.",
+          "reference": "Quiero cambiar mi auto porque tiene muchos problemas.",
+          "transcribed": "Quiero cambiar mi auto porque tiene muchos problemas.",
           "wer": 0.0
         },
         {
           "id": "arm_04310_00764738383",
-          "referencia": "A Sofia y a Pablo les gustan el karaoke y el sushi",
-          "transcrito": "A Sofía y a Pablo le gustan el karaoke y el sushi.",
+          "reference": "A Sofia y a Pablo les gustan el karaoke y el sushi",
+          "transcribed": "A Sofía y a Pablo le gustan el karaoke y el sushi.",
           "wer": 0.0833
         },
         {
           "id": "arm_02484_00813200075",
-          "referencia": "Durante el temblor recuerde permanecer en calma, no correr, no gritar, no empujar",
-          "transcrito": "Durante el temblor, recuerde permanecer en calma, no correr, no gritar, no empujar.",
+          "reference": "Durante el temblor recuerde permanecer en calma, no correr, no gritar, no empujar",
+          "transcribed": "Durante el temblor, recuerde permanecer en calma, no correr, no gritar, no empujar.",
           "wer": 0.0
         },
         {
           "id": "arm_07049_00904692470",
-          "referencia": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
-          "transcrito": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
+          "reference": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
+          "transcribed": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
           "wer": 0.0
         },
         {
           "id": "arm_09334_00285113528",
-          "referencia": "¿Podés verificar si hay alguna zapatería cerca de la casa de mis primos?",
-          "transcrito": "¿Podés verificar si hay alguna zapatería cerca de la casa de mis primos?",
+          "reference": "¿Podés verificar si hay alguna zapatería cerca de la casa de mis primos?",
+          "transcribed": "¿Podés verificar si hay alguna zapatería cerca de la casa de mis primos?",
           "wer": 0.0
         },
         {
           "id": "arm_08421_01694495241",
-          "referencia": "Su trabajo es arriesgado y profundo",
-          "transcrito": "Su trabajo es arriesgado y profundo.",
+          "reference": "Su trabajo es arriesgado y profundo",
+          "transcribed": "Su trabajo es arriesgado y profundo.",
           "wer": 0.0
         },
         {
           "id": "arm_06136_02109768581",
-          "referencia": "El caballo está amarrado",
-          "transcrito": "El caballo está amarrado.",
+          "reference": "El caballo está amarrado",
+          "transcribed": "El caballo está amarrado.",
           "wer": 0.0
         },
         {
           "id": "arm_08784_00798638638",
-          "referencia": "¿Me puedes decir que teléfono debo comprar?",
-          "transcrito": "¿Me puedes decir qué teléfono debo comprar?",
+          "reference": "¿Me puedes decir que teléfono debo comprar?",
+          "transcribed": "¿Me puedes decir qué teléfono debo comprar?",
           "wer": 0.0
         },
         {
           "id": "arm_02484_01622388083",
-          "referencia": "El piyama de rayas es azul",
-          "transcrito": "El pijama de rayas es azul.",
+          "reference": "El piyama de rayas es azul",
+          "transcribed": "El pijama de rayas es azul.",
           "wer": 0.1667
         },
         {
           "id": "arm_08421_00874457932",
-          "referencia": "Si querés la compro y te la mando, llega pasado mañana",
-          "transcrito": "Si querés la compro y te la mando, llega pasado mañana.",
+          "reference": "Si querés la compro y te la mando, llega pasado mañana",
+          "transcribed": "Si querés la compro y te la mando, llega pasado mañana.",
           "wer": 0.0
         },
         {
           "id": "arm_04310_00564533273",
-          "referencia": "Estoy muy ocupada con el trabajo",
-          "transcrito": "Estoy muy ocupada con el trabajo.",
+          "reference": "Estoy muy ocupada con el trabajo",
+          "transcribed": "Estoy muy ocupada con el trabajo.",
           "wer": 0.0
         },
         {
           "id": "arm_01523_01311544344",
-          "referencia": "¿Conoces los hornos indios para hacer tandoori?",
-          "transcrito": "Conocer los hornos indios para hacer tandoori.",
+          "reference": "¿Conoces los hornos indios para hacer tandoori?",
+          "transcribed": "Conocer los hornos indios para hacer tandoori.",
           "wer": 0.1429
         }
       ]
@@ -1087,122 +1087,122 @@
       "transcriptions": [
         {
           "id": "arm_06136_01392392097",
-          "referencia": "¿Me ayudás a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
-          "transcrito": "¿Me ayudas a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
+          "reference": "¿Me ayudás a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
+          "transcribed": "¿Me ayudas a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
           "wer": 0.0
         },
         {
           "id": "arm_09334_02069744309",
-          "referencia": "Estoy acá con una amiga discutiendo sobre enfermedades mentales",
-          "transcrito": "Estoy acá con una amiga discutiendo sobre enfermedades mentales",
+          "reference": "Estoy acá con una amiga discutiendo sobre enfermedades mentales",
+          "transcribed": "Estoy acá con una amiga discutiendo sobre enfermedades mentales",
           "wer": 0.0
         },
         {
           "id": "arm_09334_00497592021",
-          "referencia": "¿En qué calle está la casa?",
-          "transcrito": "¿En qué calle está la casa?",
+          "reference": "¿En qué calle está la casa?",
+          "transcribed": "¿En qué calle está la casa?",
           "wer": 0.0
         },
         {
           "id": "arm_00610_00645568864",
-          "referencia": "Quiero que me des tu opinión sobre la situación económica del país.",
-          "transcrito": "Quiero que me des tu opinión sobre la situación económica del país",
+          "reference": "Quiero que me des tu opinión sobre la situación económica del país.",
+          "transcribed": "Quiero que me des tu opinión sobre la situación económica del país",
           "wer": 0.0
         },
         {
           "id": "arm_07049_01090816678",
-          "referencia": "Los hamsters comen zanahorias",
-          "transcrito": "Los hámsters comen zanahorias",
+          "reference": "Los hamsters comen zanahorias",
+          "transcribed": "Los hámsters comen zanahorias",
           "wer": 0.0
         },
         {
           "id": "arm_08421_00477844608",
-          "referencia": "El mango me encanta",
-          "transcrito": "El mango me encanta",
+          "reference": "El mango me encanta",
+          "transcribed": "El mango me encanta",
           "wer": 0.0
         },
         {
           "id": "arm_06136_01335194328",
-          "referencia": "Lo importante de este mundo es dejarse llevar por los años.",
-          "transcrito": "Lo importante de este mundo es dejarse llevar por los años",
+          "reference": "Lo importante de este mundo es dejarse llevar por los años.",
+          "transcribed": "Lo importante de este mundo es dejarse llevar por los años",
           "wer": 0.0
         },
         {
           "id": "arm_08421_01041743698",
-          "referencia": "¿Hay algo en la lista de regalos con el envío gratis?",
-          "transcrito": "¿Hay algo en la lista de regalos con el envío gratis?",
+          "reference": "¿Hay algo en la lista de regalos con el envío gratis?",
+          "transcribed": "¿Hay algo en la lista de regalos con el envío gratis?",
           "wer": 0.0
         },
         {
           "id": "arm_05223_01647768933",
-          "referencia": "Quiero cambiar mi auto porque tiene muchos problemas.",
-          "transcrito": "Quiero cambiar mi auto porque tiene muchos problemas",
+          "reference": "Quiero cambiar mi auto porque tiene muchos problemas.",
+          "transcribed": "Quiero cambiar mi auto porque tiene muchos problemas",
           "wer": 0.0
         },
         {
           "id": "arm_04310_00764738383",
-          "referencia": "A Sofia y a Pablo les gustan el karaoke y el sushi",
-          "transcrito": "A Sofía y a Pablo le gustan el karaoke y el sushi",
+          "reference": "A Sofia y a Pablo les gustan el karaoke y el sushi",
+          "transcribed": "A Sofía y a Pablo le gustan el karaoke y el sushi",
           "wer": 0.0833
         },
         {
           "id": "arm_02484_00813200075",
-          "referencia": "Durante el temblor recuerde permanecer en calma, no correr, no gritar, no empujar",
-          "transcrito": "Durante el temblor recuerde permanecer en calma, no correr, no gritar, no empujar",
+          "reference": "Durante el temblor recuerde permanecer en calma, no correr, no gritar, no empujar",
+          "transcribed": "Durante el temblor recuerde permanecer en calma, no correr, no gritar, no empujar",
           "wer": 0.0
         },
         {
           "id": "arm_07049_00904692470",
-          "referencia": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
-          "transcrito": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol",
+          "reference": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
+          "transcribed": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol",
           "wer": 0.0
         },
         {
           "id": "arm_09334_00285113528",
-          "referencia": "¿Podés verificar si hay alguna zapatería cerca de la casa de mis primos?",
-          "transcrito": "podés verificar si hay alguna zapatería cerca de la casa de mis primos",
+          "reference": "¿Podés verificar si hay alguna zapatería cerca de la casa de mis primos?",
+          "transcribed": "podés verificar si hay alguna zapatería cerca de la casa de mis primos",
           "wer": 0.0
         },
         {
           "id": "arm_08421_01694495241",
-          "referencia": "Su trabajo es arriesgado y profundo",
-          "transcrito": "Su trabajo es arriesgado y profundo",
+          "reference": "Su trabajo es arriesgado y profundo",
+          "transcribed": "Su trabajo es arriesgado y profundo",
           "wer": 0.0
         },
         {
           "id": "arm_06136_02109768581",
-          "referencia": "El caballo está amarrado",
-          "transcrito": "El caballo está amarrado",
+          "reference": "El caballo está amarrado",
+          "transcribed": "El caballo está amarrado",
           "wer": 0.0
         },
         {
           "id": "arm_08784_00798638638",
-          "referencia": "¿Me puedes decir que teléfono debo comprar?",
-          "transcrito": "¿Me puedes decir qué teléfono debo comprar?",
+          "reference": "¿Me puedes decir que teléfono debo comprar?",
+          "transcribed": "¿Me puedes decir qué teléfono debo comprar?",
           "wer": 0.0
         },
         {
           "id": "arm_02484_01622388083",
-          "referencia": "El piyama de rayas es azul",
-          "transcrito": "El pijama de rayas es azul",
+          "reference": "El piyama de rayas es azul",
+          "transcribed": "El pijama de rayas es azul",
           "wer": 0.1667
         },
         {
           "id": "arm_08421_00874457932",
-          "referencia": "Si querés la compro y te la mando, llega pasado mañana",
-          "transcrito": "Si querés la compro y te la mando, llega pasado mañana",
+          "reference": "Si querés la compro y te la mando, llega pasado mañana",
+          "transcribed": "Si querés la compro y te la mando, llega pasado mañana",
           "wer": 0.0
         },
         {
           "id": "arm_04310_00564533273",
-          "referencia": "Estoy muy ocupada con el trabajo",
-          "transcrito": "Estoy muy ocupada con el trabajo",
+          "reference": "Estoy muy ocupada con el trabajo",
+          "transcribed": "Estoy muy ocupada con el trabajo",
           "wer": 0.0
         },
         {
           "id": "arm_01523_01311544344",
-          "referencia": "¿Conoces los hornos indios para hacer tandoori?",
-          "transcrito": "Conocer los hornos indios para hacer tandoori",
+          "reference": "¿Conoces los hornos indios para hacer tandoori?",
+          "transcribed": "Conocer los hornos indios para hacer tandoori",
           "wer": 0.1429
         }
       ]
@@ -1221,122 +1221,122 @@
       "transcriptions": [
         {
           "id": "arm_06136_01392392097",
-          "referencia": "¿Me ayudás a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
-          "transcrito": "Me asudas a buscar una tienda donde pueda comprarle un regalo a mi mamá.",
+          "reference": "¿Me ayudás a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
+          "transcribed": "Me asudas a buscar una tienda donde pueda comprarle un regalo a mi mamá.",
           "wer": 0.0714
         },
         {
           "id": "arm_09334_02069744309",
-          "referencia": "Estoy acá con una amiga discutiendo sobre enfermedades mentales",
-          "transcrito": "Estoy acá con una amiga discutiendo sobre enfermedades mentales.",
+          "reference": "Estoy acá con una amiga discutiendo sobre enfermedades mentales",
+          "transcribed": "Estoy acá con una amiga discutiendo sobre enfermedades mentales.",
           "wer": 0.0
         },
         {
           "id": "arm_09334_00497592021",
-          "referencia": "¿En qué calle está la casa?",
-          "transcrito": "¿En qué caje está la casa?",
+          "reference": "¿En qué calle está la casa?",
+          "transcribed": "¿En qué caje está la casa?",
           "wer": 0.1667
         },
         {
           "id": "arm_00610_00645568864",
-          "referencia": "Quiero que me des tu opinión sobre la situación económica del país.",
-          "transcrito": "Quiero que me de esto opinión sobre la situación económica del país.",
+          "reference": "Quiero que me des tu opinión sobre la situación económica del país.",
+          "transcribed": "Quiero que me de esto opinión sobre la situación económica del país.",
           "wer": 0.1667
         },
         {
           "id": "arm_07049_01090816678",
-          "referencia": "Los hamsters comen zanahorias",
-          "transcrito": "Los cámsters comenzan a ories.",
+          "reference": "Los hamsters comen zanahorias",
+          "transcribed": "Los cámsters comenzan a ories.",
           "wer": 1.0
         },
         {
           "id": "arm_08421_00477844608",
-          "referencia": "El mango me encanta",
-          "transcrito": "El mango me encanta.",
+          "reference": "El mango me encanta",
+          "transcribed": "El mango me encanta.",
           "wer": 0.0
         },
         {
           "id": "arm_06136_01335194328",
-          "referencia": "Lo importante de este mundo es dejarse llevar por los años.",
-          "transcrito": "Lo importante de este mundo es dejarse llevar por los años.",
+          "reference": "Lo importante de este mundo es dejarse llevar por los años.",
+          "transcribed": "Lo importante de este mundo es dejarse llevar por los años.",
           "wer": 0.0
         },
         {
           "id": "arm_08421_01041743698",
-          "referencia": "¿Hay algo en la lista de regalos con el envío gratis?",
-          "transcrito": "Hay algo en la lista de regalos con el envío gratis.",
+          "reference": "¿Hay algo en la lista de regalos con el envío gratis?",
+          "transcribed": "Hay algo en la lista de regalos con el envío gratis.",
           "wer": 0.0
         },
         {
           "id": "arm_05223_01647768933",
-          "referencia": "Quiero cambiar mi auto porque tiene muchos problemas.",
-          "transcrito": "Quiero cambiar mi auto porque tiene muchos problemas.",
+          "reference": "Quiero cambiar mi auto porque tiene muchos problemas.",
+          "transcribed": "Quiero cambiar mi auto porque tiene muchos problemas.",
           "wer": 0.0
         },
         {
           "id": "arm_04310_00764738383",
-          "referencia": "A Sofia y a Pablo les gustan el karaoke y el sushi",
-          "transcrito": "Asofía y apablo, le gustan el carauque y el suje.",
+          "reference": "A Sofia y a Pablo les gustan el karaoke y el sushi",
+          "transcribed": "Asofía y apablo, le gustan el carauque y el suje.",
           "wer": 0.5833
         },
         {
           "id": "arm_02484_00813200075",
-          "referencia": "Durante el temblor recuerde permanecer en calma, no correr, no gritar, no empujar",
-          "transcrito": "Durante el temblor, recuerde permanecer en calma, no correr, no gritar, no empujar.",
+          "reference": "Durante el temblor recuerde permanecer en calma, no correr, no gritar, no empujar",
+          "transcribed": "Durante el temblor, recuerde permanecer en calma, no correr, no gritar, no empujar.",
           "wer": 0.0
         },
         {
           "id": "arm_07049_00904692470",
-          "referencia": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
-          "transcrito": "Estoy entus llamado con meterme a jugar en el equipo de futuro.",
+          "reference": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
+          "transcribed": "Estoy entus llamado con meterme a jugar en el equipo de futuro.",
           "wer": 0.2727
         },
         {
           "id": "arm_09334_00285113528",
-          "referencia": "¿Podés verificar si hay alguna zapatería cerca de la casa de mis primos?",
-          "transcrito": "Podés verificar si algunas apaterías cerca de la casa de mis primos.",
+          "reference": "¿Podés verificar si hay alguna zapatería cerca de la casa de mis primos?",
+          "transcribed": "Podés verificar si algunas apaterías cerca de la casa de mis primos.",
           "wer": 0.2308
         },
         {
           "id": "arm_08421_01694495241",
-          "referencia": "Su trabajo es arriesgado y profundo",
-          "transcrito": "Su trabajo es arregado y profundo.",
+          "reference": "Su trabajo es arriesgado y profundo",
+          "transcribed": "Su trabajo es arregado y profundo.",
           "wer": 0.1667
         },
         {
           "id": "arm_06136_02109768581",
-          "referencia": "El caballo está amarrado",
-          "transcrito": "El caballo está amarrado.",
+          "reference": "El caballo está amarrado",
+          "transcribed": "El caballo está amarrado.",
           "wer": 0.0
         },
         {
           "id": "arm_08784_00798638638",
-          "referencia": "¿Me puedes decir que teléfono debo comprar?",
-          "transcrito": "¿Me puedes decir qué teléfono deba comprar?",
+          "reference": "¿Me puedes decir que teléfono debo comprar?",
+          "transcribed": "¿Me puedes decir qué teléfono deba comprar?",
           "wer": 0.1429
         },
         {
           "id": "arm_02484_01622388083",
-          "referencia": "El piyama de rayas es azul",
-          "transcrito": "El pijama de rayas es azul.",
+          "reference": "El piyama de rayas es azul",
+          "transcribed": "El pijama de rayas es azul.",
           "wer": 0.1667
         },
         {
           "id": "arm_08421_00874457932",
-          "referencia": "Si querés la compro y te la mando, llega pasado mañana",
-          "transcrito": "Si querés la compra y te la mando, llega a pasado mañana.",
+          "reference": "Si querés la compro y te la mando, llega pasado mañana",
+          "transcribed": "Si querés la compra y te la mando, llega a pasado mañana.",
           "wer": 0.1818
         },
         {
           "id": "arm_04310_00564533273",
-          "referencia": "Estoy muy ocupada con el trabajo",
-          "transcrito": "Estoy muy ocupada con el trabajo.",
+          "reference": "Estoy muy ocupada con el trabajo",
+          "transcribed": "Estoy muy ocupada con el trabajo.",
           "wer": 0.0
         },
         {
           "id": "arm_01523_01311544344",
-          "referencia": "¿Conoces los hornos indios para hacer tandoori?",
-          "transcrito": "Con los enos ornos índios para ser tandori.",
+          "reference": "¿Conoces los hornos indios para hacer tandoori?",
+          "transcribed": "Con los enos ornos índios para ser tandori.",
           "wer": 0.7143
         }
       ]
@@ -1355,122 +1355,122 @@
       "transcriptions": [
         {
           "id": "arm_06136_01392392097",
-          "referencia": "¿Me ayudás a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
-          "transcrito": "¿Me ayudas a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
+          "reference": "¿Me ayudás a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
+          "transcribed": "¿Me ayudas a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
           "wer": 0.0
         },
         {
           "id": "arm_09334_02069744309",
-          "referencia": "Estoy acá con una amiga discutiendo sobre enfermedades mentales",
-          "transcrito": "Estoy acá con una amiga discutiendo sobre enfermedades mentales.",
+          "reference": "Estoy acá con una amiga discutiendo sobre enfermedades mentales",
+          "transcribed": "Estoy acá con una amiga discutiendo sobre enfermedades mentales.",
           "wer": 0.0
         },
         {
           "id": "arm_09334_00497592021",
-          "referencia": "¿En qué calle está la casa?",
-          "transcrito": "¿En qué caja está la casa?",
+          "reference": "¿En qué calle está la casa?",
+          "transcribed": "¿En qué caja está la casa?",
           "wer": 0.1667
         },
         {
           "id": "arm_00610_00645568864",
-          "referencia": "Quiero que me des tu opinión sobre la situación económica del país.",
-          "transcrito": "Quiero que me des tu opinión sobre la situación económica del país.",
+          "reference": "Quiero que me des tu opinión sobre la situación económica del país.",
+          "transcribed": "Quiero que me des tu opinión sobre la situación económica del país.",
           "wer": 0.0
         },
         {
           "id": "arm_07049_01090816678",
-          "referencia": "Los hamsters comen zanahorias",
-          "transcrito": "Los campsters comenzan a orias.",
+          "reference": "Los hamsters comen zanahorias",
+          "transcribed": "Los campsters comenzan a orias.",
           "wer": 1.0
         },
         {
           "id": "arm_08421_00477844608",
-          "referencia": "El mango me encanta",
-          "transcrito": "El mango me encanta.",
+          "reference": "El mango me encanta",
+          "transcribed": "El mango me encanta.",
           "wer": 0.0
         },
         {
           "id": "arm_06136_01335194328",
-          "referencia": "Lo importante de este mundo es dejarse llevar por los años.",
-          "transcrito": "Lo importante de este mundo es dejarse llevar por los años.",
+          "reference": "Lo importante de este mundo es dejarse llevar por los años.",
+          "transcribed": "Lo importante de este mundo es dejarse llevar por los años.",
           "wer": 0.0
         },
         {
           "id": "arm_08421_01041743698",
-          "referencia": "¿Hay algo en la lista de regalos con el envío gratis?",
-          "transcrito": "Hay algo en la lista de regalos con el envío gratis.",
+          "reference": "¿Hay algo en la lista de regalos con el envío gratis?",
+          "transcribed": "Hay algo en la lista de regalos con el envío gratis.",
           "wer": 0.0
         },
         {
           "id": "arm_05223_01647768933",
-          "referencia": "Quiero cambiar mi auto porque tiene muchos problemas.",
-          "transcrito": "Quiero cambiar mi auto porque tiene muchos problemas.",
+          "reference": "Quiero cambiar mi auto porque tiene muchos problemas.",
+          "transcribed": "Quiero cambiar mi auto porque tiene muchos problemas.",
           "wer": 0.0
         },
         {
           "id": "arm_04310_00764738383",
-          "referencia": "A Sofia y a Pablo les gustan el karaoke y el sushi",
-          "transcrito": "Asofia y a Pablo le gustan el karaoke y el suje.",
+          "reference": "A Sofia y a Pablo les gustan el karaoke y el sushi",
+          "transcribed": "Asofia y a Pablo le gustan el karaoke y el suje.",
           "wer": 0.3333
         },
         {
           "id": "arm_02484_00813200075",
-          "referencia": "Durante el temblor recuerde permanecer en calma, no correr, no gritar, no empujar",
-          "transcrito": "Durante el temblor, recuerde permanecer en calma, no correr, no gritar, no empujar.",
+          "reference": "Durante el temblor recuerde permanecer en calma, no correr, no gritar, no empujar",
+          "transcribed": "Durante el temblor, recuerde permanecer en calma, no correr, no gritar, no empujar.",
           "wer": 0.0
         },
         {
           "id": "arm_07049_00904692470",
-          "referencia": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
-          "transcrito": "Estoy entusiasmado con meterme a jugana en el equipo de fútbol.",
+          "reference": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
+          "transcribed": "Estoy entusiasmado con meterme a jugana en el equipo de fútbol.",
           "wer": 0.0909
         },
         {
           "id": "arm_09334_00285113528",
-          "referencia": "¿Podés verificar si hay alguna zapatería cerca de la casa de mis primos?",
-          "transcrito": "Puedes verificar si hay algunas zapaterías cerca de la casa de mis primos?",
+          "reference": "¿Podés verificar si hay alguna zapatería cerca de la casa de mis primos?",
+          "transcribed": "Puedes verificar si hay algunas zapaterías cerca de la casa de mis primos?",
           "wer": 0.2308
         },
         {
           "id": "arm_08421_01694495241",
-          "referencia": "Su trabajo es arriesgado y profundo",
-          "transcrito": "Su trabajo es arreggado y profundo.",
+          "reference": "Su trabajo es arriesgado y profundo",
+          "transcribed": "Su trabajo es arreggado y profundo.",
           "wer": 0.1667
         },
         {
           "id": "arm_06136_02109768581",
-          "referencia": "El caballo está amarrado",
-          "transcrito": "El caballo está amarrado.",
+          "reference": "El caballo está amarrado",
+          "transcribed": "El caballo está amarrado.",
           "wer": 0.0
         },
         {
           "id": "arm_08784_00798638638",
-          "referencia": "¿Me puedes decir que teléfono debo comprar?",
-          "transcrito": "¿Me puedes decir que teléfono debo comprar?",
+          "reference": "¿Me puedes decir que teléfono debo comprar?",
+          "transcribed": "¿Me puedes decir que teléfono debo comprar?",
           "wer": 0.0
         },
         {
           "id": "arm_02484_01622388083",
-          "referencia": "El piyama de rayas es azul",
-          "transcrito": "El pichama de rayas es azul.",
+          "reference": "El piyama de rayas es azul",
+          "transcribed": "El pichama de rayas es azul.",
           "wer": 0.1667
         },
         {
           "id": "arm_08421_00874457932",
-          "referencia": "Si querés la compro y te la mando, llega pasado mañana",
-          "transcrito": "Si querés la compra y te la mando, llega pasado mañana.",
+          "reference": "Si querés la compro y te la mando, llega pasado mañana",
+          "transcribed": "Si querés la compra y te la mando, llega pasado mañana.",
           "wer": 0.0909
         },
         {
           "id": "arm_04310_00564533273",
-          "referencia": "Estoy muy ocupada con el trabajo",
-          "transcrito": "Estoy muy ocupada con el trabajo.",
+          "reference": "Estoy muy ocupada con el trabajo",
+          "transcribed": "Estoy muy ocupada con el trabajo.",
           "wer": 0.0
         },
         {
           "id": "arm_01523_01311544344",
-          "referencia": "¿Conoces los hornos indios para hacer tandoori?",
-          "transcrito": "Conocen los hornos indios para ser Tandori.",
+          "reference": "¿Conoces los hornos indios para hacer tandoori?",
+          "transcribed": "Conocen los hornos indios para ser Tandori.",
           "wer": 0.4286
         }
       ]
@@ -1489,122 +1489,122 @@
       "transcriptions": [
         {
           "id": "arm_06136_01392392097",
-          "referencia": "¿Me ayudás a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
-          "transcrito": "¿Me ayudas a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
+          "reference": "¿Me ayudás a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
+          "transcribed": "¿Me ayudas a buscar una tienda donde pueda comprarle un regalo a mi mamá?",
           "wer": 0.0
         },
         {
           "id": "arm_09334_02069744309",
-          "referencia": "Estoy acá con una amiga discutiendo sobre enfermedades mentales",
-          "transcrito": "Estoy acá con una amiga discutiendo sobre enfermedades mentales.",
+          "reference": "Estoy acá con una amiga discutiendo sobre enfermedades mentales",
+          "transcribed": "Estoy acá con una amiga discutiendo sobre enfermedades mentales.",
           "wer": 0.0
         },
         {
           "id": "arm_09334_00497592021",
-          "referencia": "¿En qué calle está la casa?",
-          "transcrito": "¿En qué calle está la casa?",
+          "reference": "¿En qué calle está la casa?",
+          "transcribed": "¿En qué calle está la casa?",
           "wer": 0.0
         },
         {
           "id": "arm_00610_00645568864",
-          "referencia": "Quiero que me des tu opinión sobre la situación económica del país.",
-          "transcrito": "Quiero que me des tu opinión sobre la situación económica del país.",
+          "reference": "Quiero que me des tu opinión sobre la situación económica del país.",
+          "transcribed": "Quiero que me des tu opinión sobre la situación económica del país.",
           "wer": 0.0
         },
         {
           "id": "arm_07049_01090816678",
-          "referencia": "Los hamsters comen zanahorias",
-          "transcrito": "Los campsters comen zanahorias.",
+          "reference": "Los hamsters comen zanahorias",
+          "transcribed": "Los campsters comen zanahorias.",
           "wer": 0.25
         },
         {
           "id": "arm_08421_00477844608",
-          "referencia": "El mango me encanta",
-          "transcrito": "El mango me encanta.",
+          "reference": "El mango me encanta",
+          "transcribed": "El mango me encanta.",
           "wer": 0.0
         },
         {
           "id": "arm_06136_01335194328",
-          "referencia": "Lo importante de este mundo es dejarse llevar por los años.",
-          "transcrito": "Lo importante de este mundo es dejarse llevar por los años.",
+          "reference": "Lo importante de este mundo es dejarse llevar por los años.",
+          "transcribed": "Lo importante de este mundo es dejarse llevar por los años.",
           "wer": 0.0
         },
         {
           "id": "arm_08421_01041743698",
-          "referencia": "¿Hay algo en la lista de regalos con el envío gratis?",
-          "transcrito": "¿Hay algo en la lista de regalos con el envío gratis?",
+          "reference": "¿Hay algo en la lista de regalos con el envío gratis?",
+          "transcribed": "¿Hay algo en la lista de regalos con el envío gratis?",
           "wer": 0.0
         },
         {
           "id": "arm_05223_01647768933",
-          "referencia": "Quiero cambiar mi auto porque tiene muchos problemas.",
-          "transcrito": "Quiero cambiar mi auto porque tiene muchos problemas.",
+          "reference": "Quiero cambiar mi auto porque tiene muchos problemas.",
+          "transcribed": "Quiero cambiar mi auto porque tiene muchos problemas.",
           "wer": 0.0
         },
         {
           "id": "arm_04310_00764738383",
-          "referencia": "A Sofia y a Pablo les gustan el karaoke y el sushi",
-          "transcrito": "A Sofía y a Pablo le gustan el karaoke y el suyé.",
+          "reference": "A Sofia y a Pablo les gustan el karaoke y el sushi",
+          "transcribed": "A Sofía y a Pablo le gustan el karaoke y el suyé.",
           "wer": 0.1667
         },
         {
           "id": "arm_02484_00813200075",
-          "referencia": "Durante el temblor recuerde permanecer en calma, no correr, no gritar, no empujar",
-          "transcrito": "Durante el temblor, recuerde permanecer en calma, no correr, no gritar, no empujar.",
+          "reference": "Durante el temblor recuerde permanecer en calma, no correr, no gritar, no empujar",
+          "transcribed": "Durante el temblor, recuerde permanecer en calma, no correr, no gritar, no empujar.",
           "wer": 0.0
         },
         {
           "id": "arm_07049_00904692470",
-          "referencia": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
-          "transcrito": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
+          "reference": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
+          "transcribed": "Estoy entusiasmado con meterme a jugar en el equipo de fútbol.",
           "wer": 0.0
         },
         {
           "id": "arm_09334_00285113528",
-          "referencia": "¿Podés verificar si hay alguna zapatería cerca de la casa de mis primos?",
-          "transcrito": "¿Puedes verificar si hay algunas zapaterías cerca de la casa de mis primos?",
+          "reference": "¿Podés verificar si hay alguna zapatería cerca de la casa de mis primos?",
+          "transcribed": "¿Puedes verificar si hay algunas zapaterías cerca de la casa de mis primos?",
           "wer": 0.2308
         },
         {
           "id": "arm_08421_01694495241",
-          "referencia": "Su trabajo es arriesgado y profundo",
-          "transcrito": "Su trabajo es arriesgado y profundo.",
+          "reference": "Su trabajo es arriesgado y profundo",
+          "transcribed": "Su trabajo es arriesgado y profundo.",
           "wer": 0.0
         },
         {
           "id": "arm_06136_02109768581",
-          "referencia": "El caballo está amarrado",
-          "transcrito": "El caballo está amarrado.",
+          "reference": "El caballo está amarrado",
+          "transcribed": "El caballo está amarrado.",
           "wer": 0.0
         },
         {
           "id": "arm_08784_00798638638",
-          "referencia": "¿Me puedes decir que teléfono debo comprar?",
-          "transcrito": "¿Me puedes decir qué teléfono debo comprar?",
+          "reference": "¿Me puedes decir que teléfono debo comprar?",
+          "transcribed": "¿Me puedes decir qué teléfono debo comprar?",
           "wer": 0.0
         },
         {
           "id": "arm_02484_01622388083",
-          "referencia": "El piyama de rayas es azul",
-          "transcrito": "El pijama de rayas es azul.",
+          "reference": "El piyama de rayas es azul",
+          "transcribed": "El pijama de rayas es azul.",
           "wer": 0.1667
         },
         {
           "id": "arm_08421_00874457932",
-          "referencia": "Si querés la compro y te la mando, llega pasado mañana",
-          "transcrito": "Si querés la compro y te la mando, llega pasado mañana.",
+          "reference": "Si querés la compro y te la mando, llega pasado mañana",
+          "transcribed": "Si querés la compro y te la mando, llega pasado mañana.",
           "wer": 0.0
         },
         {
           "id": "arm_04310_00564533273",
-          "referencia": "Estoy muy ocupada con el trabajo",
-          "transcrito": "Estoy muy ocupada con el trabajo.",
+          "reference": "Estoy muy ocupada con el trabajo",
+          "transcribed": "Estoy muy ocupada con el trabajo.",
           "wer": 0.0
         },
         {
           "id": "arm_01523_01311544344",
-          "referencia": "¿Conoces los hornos indios para hacer tandoori?",
-          "transcrito": "Conoce los hornos indios para ser tandoori.",
+          "reference": "¿Conoces los hornos indios para hacer tandoori?",
+          "transcribed": "Conoce los hornos indios para ser tandoori.",
           "wer": 0.2857
         }
       ]

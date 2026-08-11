@@ -38,7 +38,7 @@ def corpus(tmp_path):
     return audio, index
 
 
-def test_samples_are_paired_with_their_reference(corpus):
+def test_samples_are_paired_with_their_reference(corpus) -> None:
     samples = load_openslr(*corpus)
 
     assert {m.id: m.reference for m in samples} == {
@@ -47,20 +47,20 @@ def test_samples_are_paired_with_their_reference(corpus):
     }
 
 
-def test_entries_without_audio_are_skipped(corpus):
+def test_entries_without_audio_are_skipped(corpus) -> None:
     """The index lists more rows than there are files; measuring against audio that
     does not exist is worthless."""
     assert len(load_openslr(*corpus)) == 2
 
 
-def test_the_sample_is_stable_across_runs(corpus):
+def test_the_sample_is_stable_across_runs(corpus) -> None:
     a = load_openslr(*corpus, limit=1)
     b = load_openslr(*corpus, limit=1)
 
     assert [m.id for m in a] == [m.id for m in b]
 
 
-def test_duration_adds_up(corpus):
+def test_duration_adds_up(corpus) -> None:
     assert total_duration_s(load_openslr(*corpus)) == pytest.approx(5.0)
 
 
@@ -73,7 +73,7 @@ def result(model, wer, elapsed, audio=100.0, error=None):
     )
 
 
-def test_the_fastest_among_the_accurate_ones_wins():
+def test_the_fastest_among_the_accurate_ones_wins() -> None:
     winner, _ = pick_winner(
         [
             result("preciso-lento", 0.02, 50),
@@ -85,7 +85,7 @@ def test_the_fastest_among_the_accurate_ones_wins():
     assert winner.model == "preciso-rapido"
 
 
-def test_speed_never_beats_the_error_ceiling():
+def test_speed_never_beats_the_error_ceiling() -> None:
     """Fast but transcribing badly is useless: that was the explicit requirement."""
     winner, reason = pick_winner([result("basura-veloz", 0.35, 1)], max_wer=0.10)
 
@@ -93,27 +93,27 @@ def test_speed_never_beats_the_error_ceiling():
     assert "35" in reason or "Ninguna" in reason
 
 
-def test_when_nobody_qualifies_it_says_so_instead_of_choosing():
+def test_when_nobody_qualifies_it_says_so_instead_of_choosing() -> None:
     winner, reason = pick_winner([result("a", 0.15, 5), result("b", 0.20, 2)], max_wer=0.10)
 
     assert winner is None
     assert "15" in reason  # it names the most accurate one as a hint
 
 
-def test_failed_combinations_are_ignored():
+def test_failed_combinations_are_ignored() -> None:
     winner, _ = pick_winner([result("roto", 0.0, 1, error="sin VRAM"), result("bueno", 0.05, 20)])
 
     assert winner.model == "bueno"
 
 
-def test_without_any_result_it_does_not_invent_one():
+def test_without_any_result_it_does_not_invent_one() -> None:
     winner, reason = pick_winner([])
 
     assert winner is None
-    assert "ejecutarse" in reason
+    assert "managed to run" in reason
 
 
-def test_the_threshold_changes_the_answer():
+def test_the_threshold_changes_the_answer() -> None:
     results = [result("fiel", 0.02, 50), result("rapido", 0.06, 10)]
 
     assert pick_winner(results, max_wer=0.10)[0].model == "rapido"

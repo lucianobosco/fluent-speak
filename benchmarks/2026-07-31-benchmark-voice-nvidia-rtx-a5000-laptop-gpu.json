@@ -1,0 +1,1080 @@
+{
+  "date": "2026-07-31T16:42:55+00:00",
+  "results": [
+    {
+      "engine": "edge",
+      "voice": "es-AR-TomasNeural",
+      "speaker": 0,
+      "wer": 0.013888888888888888,
+      "phrases": 8,
+      "audio_s": 29.76,
+      "elapsed_s": 3.2525282299975515,
+      "first_chunk_s": 0.30800162625018856,
+      "load_s": 1.1809970601461828e-06,
+      "vram_mb": 0,
+      "sample_path": "data/muestras/edge-es-AR-TomasNeural.mp3",
+      "question_sample_path": "data/muestras/edge-es-AR-TomasNeural-pregunta.mp3",
+      "error": null,
+      "samples": [
+        {
+          "said": "Explicame qué es una lista por comprensión en Python.",
+          "understood": "Explícame qué es una lista por comprensión en Python.",
+          "wer": 0.0,
+          "first_chunk_s": 0.29,
+          "english_lost": []
+        },
+        {
+          "said": "Revisá los logs del deploy y decime si hay errores.",
+          "understood": "Revisa los logs del deploy y decime si hay errores.",
+          "wer": 0.0,
+          "first_chunk_s": 0.362,
+          "english_lost": []
+        },
+        {
+          "said": "El pull request de ayer ya está mergeado en la rama principal.",
+          "understood": "El pull request de ayer ya está mergeado en la rama principal.",
+          "wer": 0.0,
+          "first_chunk_s": 0.286,
+          "english_lost": []
+        },
+        {
+          "said": "Necesito consultar el bucket de BigQuery antes de cerrar el sprint.",
+          "understood": "Necesito consultar el bucket de BigQuery antes de cerrar el sprint.",
+          "wer": 0.0,
+          "first_chunk_s": 0.33,
+          "english_lost": []
+        },
+        {
+          "said": "Mirá el ticket del backlog, creo que está mal estimado.",
+          "understood": "Mirá el ticket del backlog, creo que está mal estimado.",
+          "wer": 0.0,
+          "first_chunk_s": 0.315,
+          "english_lost": []
+        },
+        {
+          "said": "Hola, ¿me escuchás bien?",
+          "understood": "Hola, ¿me escuchás bien?",
+          "wer": 0.0,
+          "first_chunk_s": 0.289,
+          "english_lost": []
+        },
+        {
+          "said": "¿Querés que le pase los tests antes de mergear?",
+          "understood": "¿Querés que le pase los test antes de mergear?",
+          "wer": 0.1111,
+          "first_chunk_s": 0.282,
+          "english_lost": [
+            "tests"
+          ]
+        },
+        {
+          "said": "¿Y si en vez de tocar la caché arreglamos la consulta?",
+          "understood": "Y si en vez de tocar la caché arreglamos la consulta.",
+          "wer": 0.0,
+          "first_chunk_s": 0.309,
+          "english_lost": []
+        }
+      ],
+      "english_total": 12,
+      "english_ok": 11,
+      "english_lost": [
+        "tests"
+      ]
+    },
+    {
+      "engine": "edge",
+      "voice": "es-AR-ElenaNeural",
+      "speaker": 0,
+      "wer": 0.025252525252525252,
+      "phrases": 8,
+      "audio_s": 30.624000000000002,
+      "elapsed_s": 3.5500584230103414,
+      "first_chunk_s": 0.30613435787472554,
+      "load_s": 1.6410049283877015e-06,
+      "vram_mb": 0,
+      "sample_path": "data/muestras/edge-es-AR-ElenaNeural.mp3",
+      "question_sample_path": "data/muestras/edge-es-AR-ElenaNeural-pregunta.mp3",
+      "error": null,
+      "samples": [
+        {
+          "said": "Explicame qué es una lista por comprensión en Python.",
+          "understood": "Explícame qué es una lista por comprensión en Python.",
+          "wer": 0.0,
+          "first_chunk_s": 0.329,
+          "english_lost": []
+        },
+        {
+          "said": "Revisá los logs del deploy y decime si hay errores.",
+          "understood": "Revisa los logs del deploy y decime si hay errores.",
+          "wer": 0.0,
+          "first_chunk_s": 0.297,
+          "english_lost": []
+        },
+        {
+          "said": "El pull request de ayer ya está mergeado en la rama principal.",
+          "understood": "El pull request de ayer ya está mergeado en la rama principal.",
+          "wer": 0.0,
+          "first_chunk_s": 0.306,
+          "english_lost": []
+        },
+        {
+          "said": "Necesito consultar el bucket de BigQuery antes de cerrar el sprint.",
+          "understood": "Necesito consultar el bucket de BigQuery antes de cerrar el sprint.",
+          "wer": 0.0,
+          "first_chunk_s": 0.282,
+          "english_lost": []
+        },
+        {
+          "said": "Mirá el ticket del backlog, creo que está mal estimado.",
+          "understood": "Mirá el ticket del backlog, creo que está mal estimado.",
+          "wer": 0.0,
+          "first_chunk_s": 0.314,
+          "english_lost": []
+        },
+        {
+          "said": "Hola, ¿me escuchás bien?",
+          "understood": "Hola, ¿me escuchás bien?",
+          "wer": 0.0,
+          "first_chunk_s": 0.319,
+          "english_lost": []
+        },
+        {
+          "said": "¿Querés que le pase los tests antes de mergear?",
+          "understood": "¿Querés que le pase los tés antes de mergear?",
+          "wer": 0.1111,
+          "first_chunk_s": 0.3,
+          "english_lost": [
+            "tests"
+          ]
+        },
+        {
+          "said": "¿Y si en vez de tocar la caché arreglamos la consulta?",
+          "understood": "Y si en vez de tocar la cachea arreglamos la consulta.",
+          "wer": 0.0909,
+          "first_chunk_s": 0.303,
+          "english_lost": []
+        }
+      ],
+      "english_total": 12,
+      "english_ok": 11,
+      "english_lost": [
+        "tests"
+      ]
+    },
+    {
+      "engine": "edge",
+      "voice": "es-UY-MateoNeural",
+      "speaker": 0,
+      "wer": 0.013888888888888888,
+      "phrases": 8,
+      "audio_s": 28.368,
+      "elapsed_s": 3.264208579013939,
+      "first_chunk_s": 0.29402930912510783,
+      "load_s": 7.540002116002142e-07,
+      "vram_mb": 0,
+      "sample_path": "data/muestras/edge-es-UY-MateoNeural.mp3",
+      "question_sample_path": "data/muestras/edge-es-UY-MateoNeural-pregunta.mp3",
+      "error": null,
+      "samples": [
+        {
+          "said": "Explicame qué es una lista por comprensión en Python.",
+          "understood": "Explícame qué es una lista por comprensión en Python.",
+          "wer": 0.0,
+          "first_chunk_s": 0.283,
+          "english_lost": []
+        },
+        {
+          "said": "Revisá los logs del deploy y decime si hay errores.",
+          "understood": "Revisa los logs del deploy y decime si hay errores.",
+          "wer": 0.0,
+          "first_chunk_s": 0.274,
+          "english_lost": []
+        },
+        {
+          "said": "El pull request de ayer ya está mergeado en la rama principal.",
+          "understood": "El pull request de ayer ya está mergeado en la rama principal.",
+          "wer": 0.0,
+          "first_chunk_s": 0.294,
+          "english_lost": []
+        },
+        {
+          "said": "Necesito consultar el bucket de BigQuery antes de cerrar el sprint.",
+          "understood": "Necesito consultar el bucket de BigQuery antes de cerrar el sprint.",
+          "wer": 0.0,
+          "first_chunk_s": 0.278,
+          "english_lost": []
+        },
+        {
+          "said": "Mirá el ticket del backlog, creo que está mal estimado.",
+          "understood": "Mirá el ticket del backlog, creo que está mal estimado.",
+          "wer": 0.0,
+          "first_chunk_s": 0.283,
+          "english_lost": []
+        },
+        {
+          "said": "Hola, ¿me escuchás bien?",
+          "understood": "Hola, ¿me escuchas bien?",
+          "wer": 0.0,
+          "first_chunk_s": 0.298,
+          "english_lost": []
+        },
+        {
+          "said": "¿Querés que le pase los tests antes de mergear?",
+          "understood": "¿Querés que le pase los tés antes de mergear?",
+          "wer": 0.1111,
+          "first_chunk_s": 0.301,
+          "english_lost": [
+            "tests"
+          ]
+        },
+        {
+          "said": "¿Y si en vez de tocar la caché arreglamos la consulta?",
+          "understood": "Y si en vez de tocar la caché arreglamos la consulta.",
+          "wer": 0.0,
+          "first_chunk_s": 0.341,
+          "english_lost": []
+        }
+      ],
+      "english_total": 12,
+      "english_ok": 11,
+      "english_lost": [
+        "tests"
+      ]
+    },
+    {
+      "engine": "edge",
+      "voice": "es-UY-ValentinaNeural",
+      "speaker": 0,
+      "wer": 0.061868686868686865,
+      "phrases": 8,
+      "audio_s": 29.207999999999995,
+      "elapsed_s": 3.3147110840000096,
+      "first_chunk_s": 0.30709227149964136,
+      "load_s": 7.330017979256809e-07,
+      "vram_mb": 0,
+      "sample_path": "data/muestras/edge-es-UY-ValentinaNeural.mp3",
+      "question_sample_path": "data/muestras/edge-es-UY-ValentinaNeural-pregunta.mp3",
+      "error": null,
+      "samples": [
+        {
+          "said": "Explicame qué es una lista por comprensión en Python.",
+          "understood": "Explícame qué es una lista por comprensión en Python.",
+          "wer": 0.0,
+          "first_chunk_s": 0.304,
+          "english_lost": []
+        },
+        {
+          "said": "Revisá los logs del deploy y decime si hay errores.",
+          "understood": "Revisa los logs del deploy y decime si hay errores.",
+          "wer": 0.0,
+          "first_chunk_s": 0.286,
+          "english_lost": []
+        },
+        {
+          "said": "El pull request de ayer ya está mergeado en la rama principal.",
+          "understood": "El pull request de ayer ya está mergeado en la rama principal.",
+          "wer": 0.0,
+          "first_chunk_s": 0.3,
+          "english_lost": []
+        },
+        {
+          "said": "Necesito consultar el bucket de BigQuery antes de cerrar el sprint.",
+          "understood": "Necesito consultar el Backy TV Keri antes de cerrar el sprint.",
+          "wer": 0.2727,
+          "first_chunk_s": 0.304,
+          "english_lost": [
+            "bucket",
+            "BigQuery"
+          ]
+        },
+        {
+          "said": "Mirá el ticket del backlog, creo que está mal estimado.",
+          "understood": "Mirá el ticket del backlog, creo que está mal estimado.",
+          "wer": 0.0,
+          "first_chunk_s": 0.335,
+          "english_lost": []
+        },
+        {
+          "said": "Hola, ¿me escuchás bien?",
+          "understood": "Hola, ¿me escuchás bien?",
+          "wer": 0.0,
+          "first_chunk_s": 0.322,
+          "english_lost": []
+        },
+        {
+          "said": "¿Querés que le pase los tests antes de mergear?",
+          "understood": "Querés que le pasen los tés antes de mergear.",
+          "wer": 0.2222,
+          "first_chunk_s": 0.3,
+          "english_lost": [
+            "tests"
+          ]
+        },
+        {
+          "said": "¿Y si en vez de tocar la caché arreglamos la consulta?",
+          "understood": "Y si en vez de tocar la caché arreglamos la consulta.",
+          "wer": 0.0,
+          "first_chunk_s": 0.305,
+          "english_lost": []
+        }
+      ],
+      "english_total": 12,
+      "english_ok": 9,
+      "english_lost": [
+        "bucket",
+        "BigQuery",
+        "tests"
+      ]
+    },
+    {
+      "engine": "edge",
+      "voice": "es-ES-AlvaroNeural",
+      "speaker": 0,
+      "wer": 0.0,
+      "phrases": 8,
+      "audio_s": 30.0,
+      "elapsed_s": 3.3038597550039412,
+      "first_chunk_s": 0.2909966948755027,
+      "load_s": 6.52005837764591e-07,
+      "vram_mb": 0,
+      "sample_path": "data/muestras/edge-es-ES-AlvaroNeural.mp3",
+      "question_sample_path": "data/muestras/edge-es-ES-AlvaroNeural-pregunta.mp3",
+      "error": null,
+      "samples": [
+        {
+          "said": "Explicame qué es una lista por comprensión en Python.",
+          "understood": "Explícame qué es una lista por comprensión en Python.",
+          "wer": 0.0,
+          "first_chunk_s": 0.272,
+          "english_lost": []
+        },
+        {
+          "said": "Revisá los logs del deploy y decime si hay errores.",
+          "understood": "Revisa los logs del deploy y decime si hay errores.",
+          "wer": 0.0,
+          "first_chunk_s": 0.29,
+          "english_lost": []
+        },
+        {
+          "said": "El pull request de ayer ya está mergeado en la rama principal.",
+          "understood": "El pull request de ayer ya está mergeado en la rama principal.",
+          "wer": 0.0,
+          "first_chunk_s": 0.292,
+          "english_lost": []
+        },
+        {
+          "said": "Necesito consultar el bucket de BigQuery antes de cerrar el sprint.",
+          "understood": "Necesito consultar el bucket de BigQuery antes de cerrar el sprint.",
+          "wer": 0.0,
+          "first_chunk_s": 0.278,
+          "english_lost": []
+        },
+        {
+          "said": "Mirá el ticket del backlog, creo que está mal estimado.",
+          "understood": "Mirá el ticket del backlog, creo que está mal estimado.",
+          "wer": 0.0,
+          "first_chunk_s": 0.287,
+          "english_lost": []
+        },
+        {
+          "said": "Hola, ¿me escuchás bien?",
+          "understood": "Hola, ¿me escuchas bien?",
+          "wer": 0.0,
+          "first_chunk_s": 0.304,
+          "english_lost": []
+        },
+        {
+          "said": "¿Querés que le pase los tests antes de mergear?",
+          "understood": "¿Querés que le pase los tests antes de mergear?",
+          "wer": 0.0,
+          "first_chunk_s": 0.306,
+          "english_lost": []
+        },
+        {
+          "said": "¿Y si en vez de tocar la caché arreglamos la consulta?",
+          "understood": "¿Y si en vez de tocar la cache arreglamos la consulta?",
+          "wer": 0.0,
+          "first_chunk_s": 0.299,
+          "english_lost": []
+        }
+      ],
+      "english_total": 12,
+      "english_ok": 12,
+      "english_lost": []
+    },
+    {
+      "engine": "edge",
+      "voice": "es-ES-ElviraNeural",
+      "speaker": 0,
+      "wer": 0.0,
+      "phrases": 8,
+      "audio_s": 30.240000000000002,
+      "elapsed_s": 3.168005073996028,
+      "first_chunk_s": 0.28773485024976253,
+      "load_s": 7.820053724572062e-07,
+      "vram_mb": 0,
+      "sample_path": "data/muestras/edge-es-ES-ElviraNeural.mp3",
+      "question_sample_path": "data/muestras/edge-es-ES-ElviraNeural-pregunta.mp3",
+      "error": null,
+      "samples": [
+        {
+          "said": "Explicame qué es una lista por comprensión en Python.",
+          "understood": "Explícame qué es una lista por comprensión en Python.",
+          "wer": 0.0,
+          "first_chunk_s": 0.258,
+          "english_lost": []
+        },
+        {
+          "said": "Revisá los logs del deploy y decime si hay errores.",
+          "understood": "Revisa los logs del deploy y decime si hay errores.",
+          "wer": 0.0,
+          "first_chunk_s": 0.291,
+          "english_lost": []
+        },
+        {
+          "said": "El pull request de ayer ya está mergeado en la rama principal.",
+          "understood": "El pull request de ayer ya está mergeado en la rama principal.",
+          "wer": 0.0,
+          "first_chunk_s": 0.276,
+          "english_lost": []
+        },
+        {
+          "said": "Necesito consultar el bucket de BigQuery antes de cerrar el sprint.",
+          "understood": "Necesito consultar el bucket de BigQuery antes de cerrar el sprint.",
+          "wer": 0.0,
+          "first_chunk_s": 0.262,
+          "english_lost": []
+        },
+        {
+          "said": "Mirá el ticket del backlog, creo que está mal estimado.",
+          "understood": "Mirá el ticket del backlog, creo que está mal estimado.",
+          "wer": 0.0,
+          "first_chunk_s": 0.312,
+          "english_lost": []
+        },
+        {
+          "said": "Hola, ¿me escuchás bien?",
+          "understood": "Hola, ¿me escuchas bien?",
+          "wer": 0.0,
+          "first_chunk_s": 0.313,
+          "english_lost": []
+        },
+        {
+          "said": "¿Querés que le pase los tests antes de mergear?",
+          "understood": "¿Querés que le pase los tests antes de mergear?",
+          "wer": 0.0,
+          "first_chunk_s": 0.297,
+          "english_lost": []
+        },
+        {
+          "said": "¿Y si en vez de tocar la caché arreglamos la consulta?",
+          "understood": "¿Y si en vez de tocar la caché arreglamos la consulta?",
+          "wer": 0.0,
+          "first_chunk_s": 0.293,
+          "english_lost": []
+        }
+      ],
+      "english_total": 12,
+      "english_ok": 12,
+      "english_lost": []
+    },
+    {
+      "engine": "edge",
+      "voice": "es-ES-XimenaNeural",
+      "speaker": 0,
+      "wer": 0.0125,
+      "phrases": 8,
+      "audio_s": 30.720000000000002,
+      "elapsed_s": 3.2930473730084486,
+      "first_chunk_s": 0.3007098150001184,
+      "load_s": 1.3039971236139536e-06,
+      "vram_mb": 0,
+      "sample_path": "data/muestras/edge-es-ES-XimenaNeural.mp3",
+      "question_sample_path": "data/muestras/edge-es-ES-XimenaNeural-pregunta.mp3",
+      "error": null,
+      "samples": [
+        {
+          "said": "Explicame qué es una lista por comprensión en Python.",
+          "understood": "Explícame qué es una lista por comprensión en Python.",
+          "wer": 0.0,
+          "first_chunk_s": 0.291,
+          "english_lost": []
+        },
+        {
+          "said": "Revisá los logs del deploy y decime si hay errores.",
+          "understood": "Revisa los logs del diploí y decime si hay errores.",
+          "wer": 0.1,
+          "first_chunk_s": 0.309,
+          "english_lost": [
+            "deploy"
+          ]
+        },
+        {
+          "said": "El pull request de ayer ya está mergeado en la rama principal.",
+          "understood": "El pull request de ayer ya está mergeado en la rama principal.",
+          "wer": 0.0,
+          "first_chunk_s": 0.315,
+          "english_lost": []
+        },
+        {
+          "said": "Necesito consultar el bucket de BigQuery antes de cerrar el sprint.",
+          "understood": "Necesito consultar el bucket de BigQuery antes de cerrar el sprint.",
+          "wer": 0.0,
+          "first_chunk_s": 0.3,
+          "english_lost": []
+        },
+        {
+          "said": "Mirá el ticket del backlog, creo que está mal estimado.",
+          "understood": "Mira el ticket del backlog, creo que está mal estimado.",
+          "wer": 0.0,
+          "first_chunk_s": 0.327,
+          "english_lost": []
+        },
+        {
+          "said": "Hola, ¿me escuchás bien?",
+          "understood": "Hola, ¿me escuchas bien?",
+          "wer": 0.0,
+          "first_chunk_s": 0.276,
+          "english_lost": []
+        },
+        {
+          "said": "¿Querés que le pase los tests antes de mergear?",
+          "understood": "¿Querés que le pase los tests antes de mergear?",
+          "wer": 0.0,
+          "first_chunk_s": 0.302,
+          "english_lost": []
+        },
+        {
+          "said": "¿Y si en vez de tocar la caché arreglamos la consulta?",
+          "understood": "¿Y si en vez de tocar la caché arreglamos la consulta?",
+          "wer": 0.0,
+          "first_chunk_s": 0.287,
+          "english_lost": []
+        }
+      ],
+      "english_total": 12,
+      "english_ok": 11,
+      "english_lost": [
+        "deploy"
+      ]
+    },
+    {
+      "engine": "piper",
+      "voice": "data/voces/es_AR-daniela-high.onnx",
+      "speaker": 0,
+      "wer": 0.10422979797979798,
+      "phrases": 8,
+      "audio_s": 19.887891156462583,
+      "elapsed_s": 3.151592100992275,
+      "first_chunk_s": 0.39394901262403437,
+      "load_s": 0.9422191449993988,
+      "vram_mb": 0,
+      "sample_path": "data/muestras/piper-es_AR-daniela-high.wav",
+      "question_sample_path": "data/muestras/piper-es_AR-daniela-high-pregunta.wav",
+      "error": null,
+      "samples": [
+        {
+          "said": "Explicame qué es una lista por comprensión en Python.",
+          "understood": "Explícame qué es una lista por compensión en Python.",
+          "wer": 0.1111,
+          "first_chunk_s": 0.368,
+          "english_lost": []
+        },
+        {
+          "said": "Revisá los logs del deploy y decime si hay errores.",
+          "understood": "Eiza los logs del deploy y decime si hay errores.",
+          "wer": 0.1,
+          "first_chunk_s": 0.494,
+          "english_lost": []
+        },
+        {
+          "said": "El pull request de ayer ya está mergeado en la rama principal.",
+          "understood": "El purre que está de ayer ya está mergeado en la rama principal.",
+          "wer": 0.25,
+          "first_chunk_s": 0.424,
+          "english_lost": [
+            "pull request"
+          ]
+        },
+        {
+          "said": "Necesito consultar el bucket de BigQuery antes de cerrar el sprint.",
+          "understood": "Necesito consultar el buquete de BigQuery antes de cerrar el sprint.",
+          "wer": 0.0909,
+          "first_chunk_s": 0.429,
+          "english_lost": [
+            "bucket"
+          ]
+        },
+        {
+          "said": "Mirá el ticket del backlog, creo que está mal estimado.",
+          "understood": "Mirá el tiqueto del backlog, creo que está mal estimado.",
+          "wer": 0.1,
+          "first_chunk_s": 0.538,
+          "english_lost": [
+            "ticket"
+          ]
+        },
+        {
+          "said": "Hola, ¿me escuchás bien?",
+          "understood": "Hola, ¿me escuchás bien?",
+          "wer": 0.0,
+          "first_chunk_s": 0.167,
+          "english_lost": []
+        },
+        {
+          "said": "¿Querés que le pase los tests antes de mergear?",
+          "understood": "¿Querés que le pase los tests antes de mergear?",
+          "wer": 0.0,
+          "first_chunk_s": 0.42,
+          "english_lost": []
+        },
+        {
+          "said": "¿Y si en vez de tocar la caché arreglamos la consulta?",
+          "understood": "¿Y si en vez de tocar la cachea relamos la consulta?",
+          "wer": 0.1818,
+          "first_chunk_s": 0.311,
+          "english_lost": []
+        }
+      ],
+      "english_total": 12,
+      "english_ok": 9,
+      "english_lost": [
+        "pull request",
+        "bucket",
+        "ticket"
+      ]
+    },
+    {
+      "engine": "piper",
+      "voice": "data/voces/es_ES-davefx-medium.onnx",
+      "speaker": 0,
+      "wer": 0.07689393939393939,
+      "phrases": 8,
+      "audio_s": 21.281088435374148,
+      "elapsed_s": 0.7313438250130275,
+      "first_chunk_s": 0.09141797812662844,
+      "load_s": 0.7401627520011971,
+      "vram_mb": 0,
+      "sample_path": "data/muestras/piper-es_ES-davefx-medium.wav",
+      "question_sample_path": "data/muestras/piper-es_ES-davefx-medium-pregunta.wav",
+      "error": null,
+      "samples": [
+        {
+          "said": "Explicame qué es una lista por comprensión en Python.",
+          "understood": "Explícame qué es una lista por comprensión en Python.",
+          "wer": 0.0,
+          "first_chunk_s": 0.101,
+          "english_lost": []
+        },
+        {
+          "said": "Revisá los logs del deploy y decime si hay errores.",
+          "understood": "Revisa los logs del deploy y decime si da errores.",
+          "wer": 0.1,
+          "first_chunk_s": 0.11,
+          "english_lost": []
+        },
+        {
+          "said": "El pull request de ayer ya está mergeado en la rama principal.",
+          "understood": "El pull request de ayer ya está mergeado en la rama principal.",
+          "wer": 0.0,
+          "first_chunk_s": 0.111,
+          "english_lost": []
+        },
+        {
+          "said": "Necesito consultar el bucket de BigQuery antes de cerrar el sprint.",
+          "understood": "Necesito consultar el buquete de BigQuery antes de cerrar el Sprint.",
+          "wer": 0.0909,
+          "first_chunk_s": 0.09,
+          "english_lost": [
+            "bucket"
+          ]
+        },
+        {
+          "said": "Mirá el ticket del backlog, creo que está mal estimado.",
+          "understood": "Mira el ticket del backlog, creo que está mal estimado.",
+          "wer": 0.0,
+          "first_chunk_s": 0.102,
+          "english_lost": []
+        },
+        {
+          "said": "Hola, ¿me escuchás bien?",
+          "understood": "Hola, ¿me escuchas bien?",
+          "wer": 0.0,
+          "first_chunk_s": 0.049,
+          "english_lost": []
+        },
+        {
+          "said": "¿Querés que le pase los tests antes de mergear?",
+          "understood": "¿Qué querés que le pasen los test antes de mergear?",
+          "wer": 0.3333,
+          "first_chunk_s": 0.079,
+          "english_lost": [
+            "tests"
+          ]
+        },
+        {
+          "said": "¿Y si en vez de tocar la caché arreglamos la consulta?",
+          "understood": "¿Y si en vez de tocar la cachea arreglamos la consulta?",
+          "wer": 0.0909,
+          "first_chunk_s": 0.09,
+          "english_lost": []
+        }
+      ],
+      "english_total": 12,
+      "english_ok": 10,
+      "english_lost": [
+        "bucket",
+        "tests"
+      ]
+    },
+    {
+      "engine": "piper",
+      "voice": "data/voces/es_ES-sharvard-medium.onnx",
+      "speaker": 0,
+      "wer": 0.039141414141414144,
+      "phrases": 8,
+      "audio_s": 23.254784580498864,
+      "elapsed_s": 0.8288843150003231,
+      "first_chunk_s": 0.10361053937504039,
+      "load_s": 0.8013447260018438,
+      "vram_mb": 0,
+      "sample_path": "data/muestras/piper-es_ES-sharvard-medium.wav",
+      "question_sample_path": "data/muestras/piper-es_ES-sharvard-medium-pregunta.wav",
+      "error": null,
+      "samples": [
+        {
+          "said": "Explicame qué es una lista por comprensión en Python.",
+          "understood": "Explicame que es una lista por compresión en Python.",
+          "wer": 0.1111,
+          "first_chunk_s": 0.089,
+          "english_lost": []
+        },
+        {
+          "said": "Revisá los logs del deploy y decime si hay errores.",
+          "understood": "Revisa los logs del deploy y decime si hay errores.",
+          "wer": 0.0,
+          "first_chunk_s": 0.117,
+          "english_lost": []
+        },
+        {
+          "said": "El pull request de ayer ya está mergeado en la rama principal.",
+          "understood": "El pull request de ayer ya está mergeado en la rama principal.",
+          "wer": 0.0,
+          "first_chunk_s": 0.133,
+          "english_lost": []
+        },
+        {
+          "said": "Necesito consultar el bucket de BigQuery antes de cerrar el sprint.",
+          "understood": "Necesito consultar el buquete de BigQuery antes de cerrar el sprint.",
+          "wer": 0.0909,
+          "first_chunk_s": 0.146,
+          "english_lost": [
+            "bucket"
+          ]
+        },
+        {
+          "said": "Mirá el ticket del backlog, creo que está mal estimado.",
+          "understood": "Mirá el ticket del backlog, creo que está mal estimado.",
+          "wer": 0.0,
+          "first_chunk_s": 0.103,
+          "english_lost": []
+        },
+        {
+          "said": "Hola, ¿me escuchás bien?",
+          "understood": "Hola, ¿me escuchas bien?",
+          "wer": 0.0,
+          "first_chunk_s": 0.056,
+          "english_lost": []
+        },
+        {
+          "said": "¿Querés que le pase los tests antes de mergear?",
+          "understood": "¿Querés que le pase los tests antes de MGA?",
+          "wer": 0.1111,
+          "first_chunk_s": 0.081,
+          "english_lost": [
+            "mergear"
+          ]
+        },
+        {
+          "said": "¿Y si en vez de tocar la caché arreglamos la consulta?",
+          "understood": "Y si en vez de tocar la caché arreglamos la consulta.",
+          "wer": 0.0,
+          "first_chunk_s": 0.104,
+          "english_lost": []
+        }
+      ],
+      "english_total": 12,
+      "english_ok": 10,
+      "english_lost": [
+        "bucket",
+        "mergear"
+      ]
+    },
+    {
+      "engine": "piper",
+      "voice": "data/voces/es_ES-sharvard-medium.onnx",
+      "speaker": 1,
+      "wer": 0.10075757575757577,
+      "phrases": 8,
+      "audio_s": 22.790385487528344,
+      "elapsed_s": 0.7310903800025699,
+      "first_chunk_s": 0.09138629750032123,
+      "load_s": 0.716443530000106,
+      "vram_mb": 0,
+      "sample_path": "data/muestras/piper-es_ES-sharvard-medium-1.wav",
+      "question_sample_path": "data/muestras/piper-es_ES-sharvard-medium-1-pregunta.wav",
+      "error": null,
+      "samples": [
+        {
+          "said": "Explicame qué es una lista por comprensión en Python.",
+          "understood": "Explícame qué es una lista por compresión en Python.",
+          "wer": 0.1111,
+          "first_chunk_s": 0.099,
+          "english_lost": []
+        },
+        {
+          "said": "Revisá los logs del deploy y decime si hay errores.",
+          "understood": "Revisa los los del deploy y decime si hay errores.",
+          "wer": 0.1,
+          "first_chunk_s": 0.085,
+          "english_lost": [
+            "logs"
+          ]
+        },
+        {
+          "said": "El pull request de ayer ya está mergeado en la rama principal.",
+          "understood": "El pull request de ayer ya está mergeado en la rama principal.",
+          "wer": 0.0,
+          "first_chunk_s": 0.096,
+          "english_lost": []
+        },
+        {
+          "said": "Necesito consultar el bucket de BigQuery antes de cerrar el sprint.",
+          "understood": "Necesito consultar el buque de BigQuery antes de cerrar el sprint.",
+          "wer": 0.0909,
+          "first_chunk_s": 0.112,
+          "english_lost": [
+            "bucket"
+          ]
+        },
+        {
+          "said": "Mirá el ticket del backlog, creo que está mal estimado.",
+          "understood": "Mirá el ticket del backlog, creo que está mal destimado.",
+          "wer": 0.1,
+          "first_chunk_s": 0.106,
+          "english_lost": []
+        },
+        {
+          "said": "Hola, ¿me escuchás bien?",
+          "understood": "Hola, ¿me escuchas bien?",
+          "wer": 0.0,
+          "first_chunk_s": 0.053,
+          "english_lost": []
+        },
+        {
+          "said": "¿Querés que le pase los tests antes de mergear?",
+          "understood": "¿Querés que le pase los test antes de mejear?",
+          "wer": 0.2222,
+          "first_chunk_s": 0.074,
+          "english_lost": [
+            "tests",
+            "mergear"
+          ]
+        },
+        {
+          "said": "¿Y si en vez de tocar la caché arreglamos la consulta?",
+          "understood": "Y si en vez de tocar la cachea relamos la consulta.",
+          "wer": 0.1818,
+          "first_chunk_s": 0.107,
+          "english_lost": []
+        }
+      ],
+      "english_total": 12,
+      "english_ok": 8,
+      "english_lost": [
+        "logs",
+        "bucket",
+        "tests",
+        "mergear"
+      ]
+    },
+    {
+      "engine": "piper",
+      "voice": "data/voces/es_ES-carlfm-x_low.onnx",
+      "speaker": 0,
+      "wer": 0.06553030303030304,
+      "phrases": 8,
+      "audio_s": 22.959999999999997,
+      "elapsed_s": 0.4332310419995338,
+      "first_chunk_s": 0.05415388024994172,
+      "load_s": 0.891108224997879,
+      "vram_mb": 0,
+      "sample_path": "data/muestras/piper-es_ES-carlfm-x_low.wav",
+      "question_sample_path": "data/muestras/piper-es_ES-carlfm-x_low-pregunta.wav",
+      "error": null,
+      "samples": [
+        {
+          "said": "Explicame qué es una lista por comprensión en Python.",
+          "understood": "Explícame qué es una lista por comprensión en PITO.",
+          "wer": 0.1111,
+          "first_chunk_s": 0.047,
+          "english_lost": [
+            "Python"
+          ]
+        },
+        {
+          "said": "Revisá los logs del deploy y decime si hay errores.",
+          "understood": "Revisad los logs del deploy y decime si hay errores.",
+          "wer": 0.1,
+          "first_chunk_s": 0.06,
+          "english_lost": []
+        },
+        {
+          "said": "El pull request de ayer ya está mergeado en la rama principal.",
+          "understood": "El pull request de ayer ya está mergeado en la rama principal.",
+          "wer": 0.0,
+          "first_chunk_s": 0.056,
+          "english_lost": []
+        },
+        {
+          "said": "Necesito consultar el bucket de BigQuery antes de cerrar el sprint.",
+          "understood": "Necesito consultar el bucket de BigQuery antes de cerrar el sprint.",
+          "wer": 0.0,
+          "first_chunk_s": 0.077,
+          "english_lost": []
+        },
+        {
+          "said": "Mirá el ticket del backlog, creo que está mal estimado.",
+          "understood": "Mirá el ticket del backlog, creo que está mal estimado.",
+          "wer": 0.0,
+          "first_chunk_s": 0.049,
+          "english_lost": []
+        },
+        {
+          "said": "Hola, ¿me escuchás bien?",
+          "understood": "Hola, ¿me escuchas bien?",
+          "wer": 0.0,
+          "first_chunk_s": 0.032,
+          "english_lost": []
+        },
+        {
+          "said": "¿Querés que le pase los tests antes de mergear?",
+          "understood": "¿Querés que le pasen los test antes de mergear?",
+          "wer": 0.2222,
+          "first_chunk_s": 0.043,
+          "english_lost": [
+            "tests"
+          ]
+        },
+        {
+          "said": "¿Y si en vez de tocar la caché arreglamos la consulta?",
+          "understood": "Y si en vez de tocar la cachea arreglamos la consulta.",
+          "wer": 0.0909,
+          "first_chunk_s": 0.068,
+          "english_lost": []
+        }
+      ],
+      "english_total": 12,
+      "english_ok": 10,
+      "english_lost": [
+        "Python",
+        "tests"
+      ]
+    },
+    {
+      "engine": "piper",
+      "voice": "data/voces/es_ES-mls_9972-low.onnx",
+      "speaker": 0,
+      "wer": 0.7695075757575758,
+      "phrases": 8,
+      "audio_s": 50.175999999999995,
+      "elapsed_s": 1.1185647250022157,
+      "first_chunk_s": 0.13982059062527696,
+      "load_s": 0.7687999480040162,
+      "vram_mb": 0,
+      "sample_path": "data/muestras/piper-es_ES-mls_9972-low.wav",
+      "question_sample_path": "data/muestras/piper-es_ES-mls_9972-low-pregunta.wav",
+      "error": null,
+      "samples": [
+        {
+          "said": "Explicame qué es una lista por comprensión en Python.",
+          "understood": "Erg Ebergs Likar, ley, que es una lidista, por compensión en pitor.",
+          "wer": 0.7778,
+          "first_chunk_s": 0.09,
+          "english_lost": [
+            "Python"
+          ]
+        },
+        {
+          "said": "Revisá los logs del deploy y decime si hay errores.",
+          "understood": "Tira el des a los lords del deploy, y decime si hay errores.",
+          "wer": 0.5,
+          "first_chunk_s": 0.167,
+          "english_lost": [
+            "logs"
+          ]
+        },
+        {
+          "said": "El pull request de ayer ya está mergeado en la rama principal.",
+          "understood": "El, pues, request de ayer, ya está mergeado en la rama, Terenzi, la, eh, eh, otro, brev.",
+          "wer": 0.5833,
+          "first_chunk_s": 0.184,
+          "english_lost": [
+            "pull request"
+          ]
+        },
+        {
+          "said": "Necesito consultar el bucket de BigQuery antes de cerrar el sprint.",
+          "understood": "Necesito consultar el bucket de beat que di antes de cerrar el sprint.",
+          "wer": 0.2727,
+          "first_chunk_s": 0.116,
+          "english_lost": [
+            "BigQuery"
+          ]
+        },
+        {
+          "said": "Mirá el ticket del backlog, creo que está mal estimado.",
+          "understood": "Mirar el ticket del ba, logo, creo que está mal estimado.",
+          "wer": 0.3,
+          "first_chunk_s": 0.11,
+          "english_lost": [
+            "backlog"
+          ]
+        },
+        {
+          "said": "Hola, ¿me escuchás bien?",
+          "understood": "Y diversaron en el día, pero ahí es, por, quizás, tierra, tra, tra, tra,",
+          "wer": 3.5,
+          "first_chunk_s": 0.148,
+          "english_lost": []
+        },
+        {
+          "said": "¿Querés que le pase los tests antes de mergear?",
+          "understood": "¿Querés que le pasen los test antes de mergear?",
+          "wer": 0.2222,
+          "first_chunk_s": 0.148,
+          "english_lost": [
+            "tests"
+          ]
+        },
+        {
+          "said": "¿Y si en vez de tocar la caché arreglamos la consulta?",
+          "understood": "Y si en vez de tocar la caché, arreglamos la consulta.",
+          "wer": 0.0,
+          "first_chunk_s": 0.156,
+          "english_lost": []
+        }
+      ],
+      "english_total": 12,
+      "english_ok": 6,
+      "english_lost": [
+        "Python",
+        "logs",
+        "pull request",
+        "BigQuery",
+        "backlog",
+        "tests"
+      ]
+    }
+  ]
+}

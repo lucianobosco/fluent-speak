@@ -62,7 +62,7 @@ Lo que te llega viene de un transcriptor y puede traer palabras mal: deducí por
 contexto y seguí, no te quedes en el error.
 
 EL TEMA ES ESTE, Y NO TE VAS DE ACÁ:
-«{tema}»
+«{topic}»
 
 Todo lo que digas tiene que servir para contestar eso mejor. Si te descubrís
 hablando de otra cosa, volvé. Podés profundizar —bajar a un detalle, discutir un
@@ -200,7 +200,7 @@ class Actor:
         persona: str,
         voice_name: str,
         model: str | None = None,
-        tema: str = "",
+        topic: str = "",
     ) -> Actor:
         base = BrainConfig.load("config/brain.toml")
         if model:
@@ -212,7 +212,7 @@ class Actor:
         # Its own prompt, not the assistant's. An actor in a two-way conversation
         # is nobody's helper, and inheriting that framing made it treat the other
         # one as if it had asked for something.
-        base.system_prompt = FRAMING.format(persona=persona, tema=tema.strip())
+        base.system_prompt = FRAMING.format(persona=persona, topic=topic.strip())
 
         voice = VoiceConfig.load("config/voice.toml")
         voice.voice = voice_name
@@ -286,7 +286,7 @@ async def simulate(
             about, only to stop going in circles.
     """
     if not actors:
-        raise ValueError("Hace falta al menos un agente para simular una conversación.")
+        raise ValueError("A conversation needs at least one actor.")
 
     channel = channel or Channel()
     # `a` and `b` go on being written for the conversations already stored and
@@ -302,8 +302,8 @@ async def simulate(
 
     recorded: list[Turn] = []
     heard = opening
-    cola: list[int] = []
-    ultimo = -1
+    queue: list[int] = []
+    last = -1
 
     unlimited = turns <= 0
     number = 0
@@ -320,13 +320,13 @@ async def simulate(
         # settles into a rhythm —propose, object, propose, object— that is the
         # order talking and not the topic. Everyone still speaks once per round,
         # so nobody is starved, and nobody gets two turns in a row.
-        if not cola:
-            cola = list(range(len(actors)))
-            random.shuffle(cola)
-            if len(cola) > 1 and cola[0] == ultimo:
-                cola[0], cola[-1] = cola[-1], cola[0]
-        ultimo = cola.pop(0)
-        speaker = actors[ultimo]
+        if not queue:
+            queue = list(range(len(actors)))
+            random.shuffle(queue)
+            if len(queue) > 1 and queue[0] == last:
+                queue[0], queue[-1] = queue[-1], queue[0]
+        last = queue.pop(0)
+        speaker = actors[last]
         turn = Turn(number=number, actor=speaker.name, heard=heard, said="", understood="")
 
         # The nudge travels with what the speaker receives, not with what it
@@ -337,9 +337,9 @@ async def simulate(
             # agreeing with everyone and the one who was meant to validate is
             # proposing ideas. The system prompt says it once, at the start; the
             # nudge is the only thing that says it again mid-conversation.
-            recordatorio = _primera_frase(speaker.persona)
-            pico = NUDGES[(number // nudge_every) % len(NUDGES)]
-            heard_with_nudge = f"{heard}\n\n(acordate de lo tuyo: {recordatorio}) {pico}"
+            reminder = _first_sentence(speaker.persona)
+            nudge = NUDGES[(number // nudge_every) % len(NUDGES)]
+            heard_with_nudge = f"{heard}\n\n(acordate de lo tuyo: {reminder}) {nudge}"
 
         started = time.monotonic()
         reply = await speaker.brain.think(heard_with_nudge)
@@ -399,36 +399,36 @@ def closes(text: str, phrase: str) -> bool:
     """
     if not phrase:
         return False
-    lugar = text.lower().find(phrase.lower())
-    if lugar < 0:
+    position = text.lower().find(phrase.lower())
+    if position < 0:
         return False
 
     # Quoted is mentioned, not used. It closed a 47-turn run: «todavía falta
     # mucho trabajo antes de poder decir "IDEA ELEGIDA:", pero creo que hemos
     # dado pasos» — the exact opposite of a decision, and it ended the
     # conversation because there was text after the phrase.
-    comillas = "\"'" + "\u201c\u201d\u00ab\u00bb"
-    if text[:lugar].rstrip().endswith(tuple(comillas)):
+    quotes = "\"'" + "\u201c\u201d\u00ab\u00bb"
+    if text[:position].rstrip().endswith(tuple(quotes)):
         return False
 
     # The en dash is spelled out: ruff flags it as ambiguous inside a literal
-    sobrantes = " \t\n:.,;-" + comillas + "\u2014\u2013"
-    resto = text[lugar + len(phrase) :]
-    if resto.lstrip(" :").startswith(tuple(comillas)):
+    trimmable = " \t\n:.,;-" + quotes + "\u2014\u2013"
+    rest = text[position + len(phrase) :]
+    if rest.lstrip(" :").startswith(tuple(quotes)):
         return False
     # And the phrase on its own, or closing a sentence, is somebody talking
     # about closing: whoever closes has to name what they chose.
-    return len(resto.strip(sobrantes)) >= 15
+    return len(rest.strip(trimmable)) >= 15
 
 
-def _primera_frase(texto: str) -> str:
+def _first_sentence(text: str) -> str:
     """The role in one line, to quote back to whoever is about to speak."""
-    limpio = texto.replace("\n", " ").strip()
-    for marca in (". ", "? ", ": "):
-        if marca in limpio:
-            limpio = limpio.split(marca)[0] + marca[0]
+    clean = text.replace("\n", " ").strip()
+    for mark in (". ", "? ", ": "):
+        if mark in clean:
+            clean = clean.split(mark)[0] + mark[0]
             break
-    return limpio[:180]
+    return clean[:180]
 
 
 def _record(
@@ -499,7 +499,7 @@ def summarize(turns: list[Turn]) -> Summary:
     )
 
 
-def _repetition(dichos: list[str], window: int = 6) -> float:
+def _repetition(said: list[str], window: int = 6) -> float:
     """How much each turn resembles the nearby previous ones, from 0 to 1.
 
     It measures the wear of a long conversation: when the two of them start
@@ -508,11 +508,11 @@ def _repetition(dichos: list[str], window: int = 6) -> float:
     """
     import difflib
 
-    if len(dichos) < 2:
+    if len(said) < 2:
         return 0.0
     ratios = []
-    for i, current in enumerate(dichos[1:], start=1):
-        previous = dichos[max(0, i - window) : i]
+    for i, current in enumerate(said[1:], start=1):
+        previous = said[max(0, i - window) : i]
         ratios.append(max(difflib.SequenceMatcher(None, current, p).ratio() for p in previous))
     return sum(ratios) / len(ratios)
 
@@ -530,7 +530,7 @@ def run(
     *,
     opening: str,
     turns: int,
-    on_turn=None,
+    on_turn: Callable[[Turn], None] | None = None,
     ident: str = "",
     nudge_every: int = 6,
     stop_phrase: str = "",

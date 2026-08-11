@@ -60,12 +60,12 @@ class Diagnostics:
     def summary(self) -> dict:
         return {
             "total": self.total,
-            "fallidos": self.failed,
-            "caracteres": self.total_chars,
+            "failed": self.failed,
+            "chars": self.total_chars,
             "audio_s": round(self.total_audio_s, 2),
-            "proceso_s": round(self.total_elapsed_s, 2),
-            "primer_audio_s": round(self.average_first_chunk_s, 3),
-            "veces_tiempo_real": round(self.average_speed_ratio, 1),
+            "elapsed_s": round(self.total_elapsed_s, 2),
+            "first_chunk_s": round(self.average_first_chunk_s, 3),
+            "realtime_factor": round(self.average_speed_ratio, 1),
         }
 
     def reset(self) -> None:

@@ -154,11 +154,11 @@ def run_voice(
             result.first_chunk_s += speech.first_chunk_s
             result.samples.append(
                 {
-                    "dicho": phrase,
-                    "entendido": returned.text,
+                    "said": phrase,
+                    "understood": returned.text,
                     "wer": round(measured.wer, 4),
-                    "primer_audio_s": round(speech.first_chunk_s, 3),
-                    "ingles_perdido": lost,
+                    "first_chunk_s": round(speech.first_chunk_s, 3),
+                    "english_lost": lost,
                 }
             )
 
@@ -200,21 +200,21 @@ def pick_winner(
     """
     valid = [r for r in results if r.error is None and r.phrases > 0]
     if not valid:
-        return None, "Ningún motor llegó a ejecutarse."
+        return None, "No engine managed to run."
 
     eligible = [r for r in valid if r.wer <= max_wer]
     if not eligible:
-        mejor = min(valid, key=lambda r: r.wer)
+        best = min(valid, key=lambda r: r.wer)
         return None, (
-            f"Ninguno bajó del {max_wer:.0%} de WER de vuelta. El más inteligible fue "
-            f"{mejor.label} con {mejor.wer:.1%}."
+            f"None came in under {max_wer:.0%} round-trip WER. The most intelligible was "
+            f"{best.label}, at {best.wer:.1%}."
         )
 
     winner = min(eligible, key=lambda r: (round(r.first_chunk_s, 2), r.vram_mb))
     return winner, (
-        f"{winner.label}: {winner.wer:.1%} de WER de vuelta y {winner.first_chunk_s:.2f}s "
-        f"hasta el primer audio. Es el más rápido en empezar de los {len(eligible)} que se "
-        f"entienden; {len(valid) - len(eligible)} quedaron fuera."
+        f"{winner.label}: {winner.wer:.1%} round-trip WER and {winner.first_chunk_s:.2f}s "
+        f"to the first audio. The quickest to start of the {len(eligible)} that can be "
+        f"understood; {len(valid) - len(eligible)} were left out."
     )
 
 
@@ -224,8 +224,8 @@ def save(results: list[VoiceResult], path: str | Path) -> Path:
     target.write_text(
         json.dumps(
             {
-                "fecha": datetime.now(UTC).isoformat(timespec="seconds"),
-                "resultados": [asdict(r) for r in results],
+                "date": datetime.now(UTC).isoformat(timespec="seconds"),
+                "results": [asdict(r) for r in results],
             },
             ensure_ascii=False,
             indent=2,
@@ -237,7 +237,7 @@ def save(results: list[VoiceResult], path: str | Path) -> Path:
 
 def load(path: str | Path) -> list[VoiceResult]:
     raw = json.loads(Path(path).read_text(encoding="utf-8"))
-    return [VoiceResult(**r) for r in raw.get("resultados", [])]
+    return [VoiceResult(**r) for r in raw.get("results", [])]
 
 
 def default_transcriber() -> Transcriber:

@@ -51,21 +51,21 @@ class OllamaEngine(Engine):
 
     def __init__(self, config: BrainConfig | None = None) -> None:
         self._config = config or BrainConfig()
-        self._cliente: Any = None
+        self._client: Any = None
 
     def _get_client(self) -> Any:
-        if self._cliente is None:
+        if self._client is None:
             try:
                 import httpx
             except ImportError as exc:  # pragma: no cover - httpx is a core dependency
                 raise RuntimeError(
                     "httpx es necesario para hablar con Ollama. Instalalo con: pip install httpx"
                 ) from exc
-            self._cliente = httpx.Client(
+            self._client = httpx.Client(
                 base_url=self._config.host.rstrip("/"),
                 timeout=self._config.timeout_s,
             )
-        return self._cliente
+        return self._client
 
     def load(self) -> None:
         """Loads the model onto the GPU without generating anything, so the first turn is free."""

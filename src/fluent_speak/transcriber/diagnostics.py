@@ -72,16 +72,16 @@ class Diagnostics:
         """
         return self.empty / self.total if self.total else 0.0
 
-    def summary(self) -> dict:
+    def summary(self) -> dict[str, float]:
         """Flat summary, ready to display or serialise."""
         return {
             "total": self.total,
-            "vacíos": self.empty,
-            "fallidos": self.failed,
+            "empty": self.empty,
+            "failed": self.failed,
             "audio_s": round(self.total_audio_s, 2),
-            "proceso_s": round(self.total_elapsed_s, 2),
-            "veces_tiempo_real": round(self.average_speed_ratio, 1),
-            "tasa_vacíos": round(self.empty_rate, 2),
+            "elapsed_s": round(self.total_elapsed_s, 2),
+            "realtime_factor": round(self.average_speed_ratio, 1),
+            "empty_rate": round(self.empty_rate, 2),
         }
 
     def reset(self) -> None:

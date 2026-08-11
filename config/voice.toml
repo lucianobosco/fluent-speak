@@ -1,41 +1,42 @@
-# Configuración por defecto de la voz.
+# Default configuration for the voice.
 #
-# Elegida midiendo, no a ojo: `make bench-voice` recorre todas las voces
-# publicadas en es-AR, es-UY y es-ES, sintetiza ocho frases, las transcribe de
-# vuelta con la caja 2 y compara con el original. Si el transcriptor no entiende
-# la voz, una persona tampoco. Ver RESULTS.md para la tabla completa.
+# Chosen by measuring, not by eye: `make bench-voice` walks through every voice
+# published in es-AR, es-UY and es-ES, synthesises eight phrases, transcribes
+# them back with module 2 and compares against the original. If the transcriber
+# cannot understand the voice, a person will not either. See RESULTS.md for the
+# full table.
 #
-# Tomás gana por las dos columnas que importan: el WER de vuelta más bajo del
-# barrido (1,4%) y 11 de los 12 términos en inglés recuperados enteros.
+# Tomás wins on the two columns that matter: the lowest round-trip WER in the
+# sweep (1.4%) and 11 of the 12 English terms recovered whole.
 
 [voice]
 engine = "edge"
 voice = "es-AR-TomasNeural"
 speed = 1.0
 
-# ── Retoques ───────────────────────────────────────────────────────
-# Cambian cómo suena sin cambiar de voz. Los tres primeros valen en edge; los
-# de abajo, solo en Piper.
+# ── Adjustments ────────────────────────────────────────────────────
+# They change how it sounds without changing the voice. The first two apply to
+# edge; the ones below, only to Piper.
 #
-#   pitch_hz = 0        tono, ±50 Hz ya se nota mucho
-#   volume_pct = 0      volumen, en porcentaje relativo
+#   pitch_hz = 0        pitch; ±50 Hz is already very noticeable
+#   volume_pct = 0      volume, as a relative percentage
 #
-#   speaker = 0         qué locutor, en las voces de Piper que traen varios
-#   variation = 0.667   cuánto varía la entonación; menos suena plano
-#   cadence = 0.8       cuánto varía la duración de cada sonido
-#   pause_s = 0.2       silencio entre frases
+#   speaker = 0         which speaker, in the Piper voices that carry several
+#   variation = 0.667   how much the intonation varies; less sounds flat
+#   cadence = 0.8       how much the duration of each sound varies
+#   pause_s = 0.2       silence between sentences
 
-# ── Si necesitás que funcione sin internet ─────────────────────────
-# edge-tts sintetiza en servidores de Microsoft: es la única parte del bucle
-# que sale a la red. La alternativa local es XTTS clonando una referencia: entra
-# dentro del techo de WER, pero cuesta cerca de 1 s hasta oír algo y 1,8 GB de
-# VRAM.
+# ── If you need it to work with no internet ────────────────────────
+# edge-tts synthesises on Microsoft's servers: it is the only part of the loop
+# that goes out to the network. The local alternative is XTTS cloning a
+# reference: it fits under the WER ceiling, but costs close to 1 s before you
+# hear anything and 1.8 GB of VRAM.
 #
 #   engine = "xtts"
-#   voice = "data/voces/ref_daniela.wav"
+#   voice = "data/voices/ref_daniela.wav"
 #   device = "cuda"
 #
-# Piper es el más ligero y no se eligió: ninguna de sus cuatro voces castellanas
-# baja del 8,6% de WER de vuelta. Mastica el vocabulario técnico en inglés, que
-# es justo el que más se usa aquí — "pull request" le sale "purre que esté" y
-# "mergeado", "enverdeado".
+# Piper is the lightest and was not chosen: none of its four Castilian voices
+# gets under 8.6% round-trip WER. It chews up the English technical vocabulary,
+# which is exactly the vocabulary used here — "pull request" comes out as
+# "purre que esté", and "mergeado" as "enverdeado".

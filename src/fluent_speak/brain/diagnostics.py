@@ -68,12 +68,12 @@ class Diagnostics:
     def summary(self) -> dict:
         return {
             "total": self.total,
-            "fallidos": self.failed,
+            "failed": self.failed,
             "tokens": self.total_tokens,
-            "proceso_s": round(self.total_elapsed_s, 2),
-            "primera_frase_s": round(self.median_first_sentence_s, 3),
-            "peor_primera_frase_s": round(self.worst_first_sentence_s, 3),
-            "tokens_por_s": round(self.tokens_per_s, 1),
+            "elapsed_s": round(self.total_elapsed_s, 2),
+            "first_sentence_s": round(self.median_first_sentence_s, 3),
+            "worst_first_sentence_s": round(self.worst_first_sentence_s, 3),
+            "tokens_per_s": round(self.tokens_per_s, 1),
         }
 
     def reset(self) -> None:

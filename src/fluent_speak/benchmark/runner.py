@@ -95,7 +95,7 @@ def run_combo(
     import asyncio
 
     result = ComboResult(combo.model, combo.device, combo.compute_type)
-    vram_antes = vram_used_mb()
+    vram_before = vram_used_mb()
 
     config = TranscriberConfig(
         model=combo.model,
@@ -104,41 +104,41 @@ def run_combo(
         language=language,
         initial_prompt=initial_prompt,
     )
-    transcriptor = Transcriber(config)
+    transcriber = Transcriber(config)
 
     try:
-        inicio_carga = time.monotonic()
-        transcriptor.warm_up()
-        result.load_s = time.monotonic() - inicio_carga
-        result.vram_mb = max(0, vram_used_mb() - vram_antes)
+        load_started = time.monotonic()
+        transcriber.warm_up()
+        result.load_s = time.monotonic() - load_started
+        result.vram_mb = max(0, vram_used_mb() - vram_before)
 
-        errores_total = 0.0
+        error_total = 0.0
         for index, sample in enumerate(samples, start=1):
             audio = sample.audio_path.read_bytes()
-            transcripcion = asyncio.run(transcriptor.transcribe(audio))
+            transcript = asyncio.run(transcriber.transcribe(audio))
 
-            measured = word_error_rate(sample.reference, transcripcion.text)
-            errores_total += measured.wer
+            measured = word_error_rate(sample.reference, transcript.text)
+            error_total += measured.wer
             result.samples += 1
-            result.elapsed_s += transcripcion.elapsed_s
-            result.audio_s += _duracion_wav(sample.audio_path)
+            result.elapsed_s += transcript.elapsed_s
+            result.audio_s += _wav_duration_s(sample.audio_path)
             result.transcriptions.append(
                 {
                     "id": sample.id,
-                    "referencia": sample.reference,
-                    "transcrito": transcripcion.text,
+                    "reference": sample.reference,
+                    "transcribed": transcript.text,
                     "wer": round(measured.wer, 4),
                 }
             )
             if on_progress is not None:
                 on_progress(index, len(samples))
 
-        result.wer = errores_total / result.samples if result.samples else 1.0
+        result.wer = error_total / result.samples if result.samples else 1.0
     except Exception as exc:  # noqa: BLE001 - one broken combination must not stop the sweep
         result.error = f"{type(exc).__name__}: {exc}"
     finally:
         # Release the GPU before the next combination
-        del transcriptor
+        del transcriber
         gc.collect()
 
     return result
@@ -176,8 +176,8 @@ def save(results: list[ComboResult], path: str | Path) -> Path:
     target.write_text(
         json.dumps(
             {
-                "fecha": datetime.now(UTC).isoformat(timespec="seconds"),
-                "resultados": [asdict(r) for r in results],
+                "date": datetime.now(UTC).isoformat(timespec="seconds"),
+                "results": [asdict(r) for r in results],
             },
             ensure_ascii=False,
             indent=2,
@@ -190,7 +190,7 @@ def save(results: list[ComboResult], path: str | Path) -> Path:
 def load(path: str | Path) -> list[ComboResult]:
     """Read back saved results."""
     raw = json.loads(Path(path).read_text(encoding="utf-8"))
-    return [ComboResult(**r) for r in raw.get("resultados", [])]
+    return [ComboResult(**r) for r in raw.get("results", [])]
 
 
 def pick_winner(
@@ -205,26 +205,26 @@ def pick_winner(
     """
     valid = [r for r in results if r.error is None and r.samples > 0]
     if not valid:
-        return None, "Ninguna combinación llegó a ejecutarse."
+        return None, "No combination managed to run."
 
     eligible = [r for r in valid if r.wer <= max_wer]
     if not eligible:
-        mejor = min(valid, key=lambda r: r.wer)
+        best = min(valid, key=lambda r: r.wer)
         return None, (
-            f"Ninguna bajó del {max_wer:.0%} de WER. La más fiel fue "
-            f"{mejor.label} con {mejor.wer:.1%}."
+            f"None came in under {max_wer:.0%} WER. The most faithful was "
+            f"{best.label}, at {best.wer:.1%}."
         )
 
     winner = min(eligible, key=lambda r: r.s_per_audio_s)
-    descartados = len(valid) - len(eligible)
+    dropped = len(valid) - len(eligible)
     return winner, (
-        f"{winner.label}: {winner.wer:.1%} de WER y {winner.speed_ratio:.1f}× "
-        f"tiempo real. Es la más rápida de las {len(eligible)} que bajan del "
-        f"{max_wer:.0%}; {descartados} quedaron fuera por error alto."
+        f"{winner.label}: {winner.wer:.1%} WER and {winner.speed_ratio:.1f}× "
+        f"realtime. The fastest of the {len(eligible)} that come in under "
+        f"{max_wer:.0%}; {dropped} were left out for high error."
     )
 
 
-def _duracion_wav(path: Path) -> float:
+def _wav_duration_s(path: Path) -> float:
     import wave
 
     try:

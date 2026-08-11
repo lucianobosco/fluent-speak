@@ -66,16 +66,16 @@ def _with(*convs: dict) -> Channel:
 # ── Deleted while running ───────────────────────────────────────────
 
 
-def test_a_listed_conversation_is_not_deleted():
+def test_a_listed_conversation_is_not_deleted() -> None:
     assert not _with({"id": "abc", "state": "running"}).deleted("abc")
 
 
-def test_one_removed_from_the_index_counts_as_deleted():
+def test_one_removed_from_the_index_counts_as_deleted() -> None:
     # This is what "Borrar todas" does while the simulator is still running it
     assert _with({"id": "abc", "state": "running"}).deleted("otra")
 
 
-def test_without_redis_nothing_was_deleted(monkeypatch):
+def test_without_redis_nothing_was_deleted(monkeypatch) -> None:
     # With no channel there is no list to be removed from: the loop has to go on.
     # The patch is what guarantees there is none, even on a machine running one
     monkeypatch.setattr("fluent_speak.channel._client", lambda: None)
@@ -87,13 +87,13 @@ def test_without_redis_nothing_was_deleted(monkeypatch):
 # ── Rescuing the stale ones ─────────────────────────────────────────
 
 
-def test_a_running_one_with_no_heartbeat_is_rescued():
+def test_a_running_one_with_no_heartbeat_is_rescued() -> None:
     c = _with({"id": "abc", "state": "running"})
     assert c.rescue_stale() == ["abc"]
     assert c.state("abc")["state"] == "finished"
 
 
-def test_a_just_queued_one_is_left_alone():
+def test_a_just_queued_one_is_left_alone() -> None:
     # The bug that made Arrancar look broken: between requesting it and the
     # simulator picking it up there is no heartbeat, and the page rescued the
     # conversation it had just started
@@ -104,20 +104,20 @@ def test_a_just_queued_one_is_left_alone():
     assert c.state("abc")["state"] == "queued"
 
 
-def test_one_queued_with_nobody_to_pick_it_up_is_rescued_in_the_end():
+def test_one_queued_with_nobody_to_pick_it_up_is_rescued_in_the_end() -> None:
     import time
 
     c = _with({"id": "abc", "state": "queued", "queued_at": time.time() - QUEUE_GRACE_S - 1})
     assert c.rescue_stale() == ["abc"]
 
 
-def test_with_a_live_simulator_nothing_is_rescued():
+def test_with_a_live_simulator_nothing_is_rescued() -> None:
     c = _with({"id": "abc", "state": "running"})
-    c._cliente.keys[KEY_HEARTBEAT] = "1"
+    c._redis.keys[KEY_HEARTBEAT] = "1"
     assert c.rescue_stale() == []
 
 
-def test_starting_keeps_what_the_job_was_requested_with():
+def test_starting_keeps_what_the_job_was_requested_with() -> None:
     # The simulator only knows the four things it needs to run; the nudge, the
     # closing phrase and the profiles come from the request and must survive
     c = _with()

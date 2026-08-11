@@ -89,7 +89,11 @@ asyncio_mode = "auto"
 addopts = "--cov --cov-report=term-missing"
 
 [tool.mypy]
-python_version = "3.11"
+# 3.12 even though the package supports 3.11: numpy's bundled stubs use `type`
+# statements, which mypy rejects when asked to target 3.11, and the error is in
+# numpy rather than in anything here. Ruff's target-version is what actually keeps
+# the source 3.11-compatible.
+python_version = "3.12"
 files = ["src", "tests"]
 strict = true
 # The third-party half of this project has no types worth trusting: faster-whisper,

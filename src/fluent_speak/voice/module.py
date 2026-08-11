@@ -18,7 +18,7 @@ class Voice:
     """Text to audio.
 
     Usage:
-        v = Voice(VoiceConfig(engine="piper", voice="data/voces/daniela.onnx"))
+        v = Voice(VoiceConfig(engine="piper", voice="data/voices/daniela.onnx"))
         speech = await v.say("Hola, ¿cómo va?")
         open("out.wav", "wb").write(speech.audio)
     """

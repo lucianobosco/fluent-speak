@@ -1,8 +1,8 @@
 """Entry point of the interface.
 
-Two sections, because they are two different kinds of thing: **Módulos** is an
+Two sections, because they are two different kinds of thing: **Modules** is an
 archive — it already happened, it lives in versioned JSON, you look it up — and
-**Aplicación** is the thing actually running.
+**Application** is the thing actually running.
 
 Each page is its own script, so the heavy imports of one are not paid by the
 other: dropping in to look at a table does not drag in the simulator or its
@@ -13,35 +13,38 @@ import streamlit as st
 
 st.set_page_config(page_title="fluent-speak", page_icon="🎙️", layout="wide")
 
-APLICACION = [
-    st.Page(
-        "paginas/simulador.py", title="Simulador", icon=":material/forum:", url_path="simulador"
-    ),
+# The directory is `views/` and not `pages/` on purpose: a `pages/` directory next
+# to the entry script is a magic name in Streamlit, and having it compete with the
+# explicit `st.navigation` below is a confusion nobody needs.
+APPLICATION = [
+    st.Page("views/simulator.py", title="Simulator", icon=":material/forum:", url_path="simulator"),
 ]
 
 # Named for what each one does, with the acronym anyone technical would search
-# for. They used to be "caja 2", "caja 3", "caja 4": the numbers are internal
-# shorthand from the plan and say nothing to whoever opens the app. The URLs stay
-# as they were so old links keep working.
-MODULOS = [
+# for. They used to be "box 2", "box 3", "box 4": the numbers are internal
+# shorthand from the plan and say nothing to whoever opens the app.
+MODULES = [
     # No `url_path`: the default page is served at the root and Streamlit ignores
     # it, so `/cajas` was a route that never existed — it answered with the shell
     # and then a "page not found" toast.
-    st.Page("paginas/portada.py", title="Resumen", icon=":material/dashboard:", default=True),
+    st.Page("views/home.py", title="Overview", icon=":material/dashboard:", default=True),
     st.Page(
-        "paginas/transcriptor.py",
-        title="Transcripción · STT",
+        "views/transcriber.py",
+        title="Transcription · STT",
         icon=":material/graphic_eq:",
-        url_path="transcriptor",
+        url_path="transcriber",
     ),
     st.Page(
-        "paginas/voz.py", title="Síntesis de voz · TTS", icon=":material/campaign:", url_path="voz"
+        "views/voice.py",
+        title="Speech synthesis · TTS",
+        icon=":material/campaign:",
+        url_path="voice",
     ),
     st.Page(
-        "paginas/cerebro.py",
-        title="Razonamiento · LLM",
+        "views/brain.py",
+        title="Reasoning · LLM",
         icon=":material/neurology:",
-        url_path="cerebro",
+        url_path="brain",
     ),
 ]
 
@@ -68,7 +71,7 @@ st.markdown(
         content: "fluent-speak"; font-size: 1.4rem; font-weight: 700; line-height: 1.25;
       }
       [data-testid="stLogoSpacer"]::after {
-        content: "Asistente de voz, medido módulo a módulo.";
+        content: "A voice assistant, measured module by module.";
         font-size: .78rem; opacity: .55; line-height: 1.3;
       }
 
@@ -95,4 +98,4 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-st.navigation({"Aplicación": APLICACION, "Módulos": MODULOS}).run()
+st.navigation({"Application": APPLICATION, "Modules": MODULES}).run()

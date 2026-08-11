@@ -1,13 +1,13 @@
 # syntax=docker/dockerfile:1
 
-# Imagen del transcriptor y su banco de pruebas.
+# Image for the voice assistant and its test bench.
 #
 #   docker compose build
-#   docker compose run --rm bench      # mide todas las combinaciones
-#   docker compose up -d               # abre el benchmark en el navegador
+#   docker compose run --rm bench      # measures every combination
+#   docker compose up -d               # opens the benchmark in the browser
 #
-# Los modelos NO se hornean: se descargan a un volumen la primera vez. Hornearlos
-# multiplicaría el tamaño y obligaría a reconstruir al tocar una línea.
+# The models are NOT baked in: they are downloaded to a volume the first time.
+# Baking them would multiply the size and force a rebuild over a one-line change.
 
 FROM python:3.12-slim AS builder
 
@@ -27,15 +27,15 @@ COPY src/ ./src/
 RUN if [ -n "$EXTRAS" ]; then pip install --no-cache-dir ".[$EXTRAS]"; \
     else pip install --no-cache-dir .; fi
 
-# ── Imagen final ─────────────────────────────────────────────────────
+# ── Final image ──────────────────────────────────────────────────────
 FROM python:3.12-slim
 
-# ffmpeg: faster-whisper decodifica con él los ficheros ya codificados
+# ffmpeg: faster-whisper uses it to decode already-encoded files
 RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg \
     && rm -rf /var/lib/apt/lists/*
 
-# ctranslate2 abre libcublas y libcudnn con dlopen y no las busca en el venv:
-# hay que señalarle dónde las dejó pip. Inofensivo si no están.
+# ctranslate2 opens libcublas and libcudnn with dlopen and does not look inside
+# the venv: it has to be told where pip left them. Harmless if they are absent.
 ENV NVIDIA_LIBS=/opt/venv/lib/python3.12/site-packages/nvidia
 ENV LD_LIBRARY_PATH="$NVIDIA_LIBS/cublas/lib:$NVIDIA_LIBS/cudnn/lib"
 
@@ -45,10 +45,10 @@ ENV VIRTUAL_ENV=/opt/venv \
     PYTHONDONTWRITEBYTECODE=1 \
     HF_HOME=/models/huggingface \
     TTS_HOME=/models/coqui \
-    # XTTS pide aceptar su licencia por stdin y en un contenedor eso cuelga
+    # XTTS asks for licence acceptance on stdin, which hangs in a container
     COQUI_TOS_AGREED=1 \
-    # numba y matplotlib, que arrastra Coqui, escriben caché al importar y por
-    # defecto lo intentan dentro de site-packages, donde no se puede
+    # numba and matplotlib, which Coqui drags in, write a cache on import and by
+    # default try to do it inside site-packages, where they cannot
     NUMBA_CACHE_DIR=/models/numba \
     MPLCONFIGDIR=/models/matplotlib \
     STREAMLIT_SERVER_HEADLESS=true \
@@ -57,7 +57,7 @@ ENV VIRTUAL_ENV=/opt/venv \
 
 COPY --from=builder /opt/venv /opt/venv
 
-# UID del host: los resultados se escriben en ./data, montado desde fuera
+# The host's UID: results are written into ./data, mounted from outside
 ARG UID=1000
 ARG GID=1000
 RUN groupadd -g $GID app 2>/dev/null || true \

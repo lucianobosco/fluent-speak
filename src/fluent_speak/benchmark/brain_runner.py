@@ -55,7 +55,7 @@ PHRASES = [
     "¿Vale la pena migrar a la versión nueva ahora o espero?",
 ]
 
-DIRTY_INPUTS_CACHE = Path("data/entradas_sucias.json")
+DIRTY_INPUTS_CACHE = Path("data/dirty-inputs.json")
 
 
 @dataclass
@@ -102,8 +102,8 @@ def dirty_inputs(
         ear = asyncio.run(transcriber.transcribe(speech.audio))
         inputs.append(
             {
-                "dicho": phrase,
-                "entendido": ear.text.strip(),
+                "said": phrase,
+                "understood": ear.text.strip(),
                 "wer": round(word_error_rate(phrase, ear.text).wer, 4),
             }
         )
@@ -136,17 +136,17 @@ def run_brain(
         result.load_s = time.monotonic() - started
         result.vram_mb = _engine_vram(brain)
 
-        primeras: list[float] = []
+        first_sentences: list[float] = []
         disciplined = 0
         wers: list[float] = []
 
         for entry in inputs:
             brain.forget()
-            reply = asyncio.run(brain.think(entry["entendido"]))
+            reply = asyncio.run(brain.think(entry["understood"]))
 
-            pasa, motivos = is_speakable(reply.text)
-            disciplined += int(pasa)
-            primeras.append(reply.first_sentence_s)
+            ok, reasons = is_speakable(reply.text)
+            disciplined += int(ok)
+            first_sentences.append(reply.first_sentence_s)
 
             # Speakability: the reply goes out through module 3 and comes back through module 2
             returned = ""
@@ -160,19 +160,19 @@ def run_brain(
             result.turns += 1
             result.samples.append(
                 {
-                    "entrada": entry["entendido"],
-                    "respuesta": reply.text,
-                    "primera_frase_s": round(reply.first_sentence_s, 3),
-                    "tokens_por_s": round(reply.tokens_per_s, 1),
-                    "disciplina": "" if pasa else ", ".join(motivos),
-                    "wer_decible": round(wer, 4),
-                    "entendido_de_vuelta": returned.strip(),
+                    "input": entry["understood"],
+                    "reply": reply.text,
+                    "first_sentence_s": round(reply.first_sentence_s, 3),
+                    "tokens_per_s": round(reply.tokens_per_s, 1),
+                    "discipline": "" if ok else ", ".join(reasons),
+                    "speakable_wer": round(wer, 4),
+                    "understood_back": returned.strip(),
                 }
             )
 
         if result.turns:
-            result.first_sentence_median_s = median(primeras)
-            result.first_sentence_worst_s = max(primeras)
+            result.first_sentence_median_s = median(first_sentences)
+            result.first_sentence_worst_s = max(first_sentences)
             result.discipline = disciplined / result.turns
             result.speakable_wer = sum(wers) / len(wers) if wers else 0.0
             result.tokens_per_s = brain.diagnostics.tokens_per_s
@@ -193,17 +193,17 @@ def _unload(config: BrainConfig) -> None:
     from fluent_speak.brain.engines import build
 
     engine = build(config)
-    soltar = getattr(engine, "unload", None)
-    if callable(soltar):
-        soltar()
+    unload_fn = getattr(engine, "unload", None)
+    if callable(unload_fn):
+        unload_fn()
 
 
 def _engine_vram(brain: Brain) -> int:
     """VRAM is reported by Ollama, which knows what it has loaded; nvidia-smi
     would also count the transcriber, which sits on the same GPU."""
     engine = brain._engine
-    medir = getattr(engine, "vram_mb", None)
-    return medir() if callable(medir) else 0
+    read_vram = getattr(engine, "vram_mb", None)
+    return read_vram() if callable(read_vram) else 0
 
 
 def pick_winner(
@@ -219,7 +219,7 @@ def pick_winner(
     """
     valid = [r for r in results if r.error is None and r.turns > 0]
     if not valid:
-        return None, "Ningún modelo llegó a ejecutarse."
+        return None, "No model managed to run."
 
     eligible = [
         r
@@ -233,10 +233,10 @@ def pick_winner(
 
     winner = min(eligible, key=lambda r: (round(r.first_sentence_median_s, 2), r.vram_mb))
     return winner, (
-        f"{winner.label}: {winner.first_sentence_median_s:.2f}s hasta la primera frase, "
-        f"{winner.discipline:.0%} de disciplina de formato y {winner.speakable_wer:.1%} de WER "
-        f"de decibilidad. Es el más rápido en poder hablar de los {len(eligible)} que pasan los "
-        f"tres filtros; {len(valid) - len(eligible)} quedaron fuera."
+        f"{winner.label}: {winner.first_sentence_median_s:.2f}s to the first sentence, "
+        f"{winner.discipline:.0%} format discipline and {winner.speakable_wer:.1%} speakability "
+        f"WER. The quickest to start speaking of the {len(eligible)} that pass all three "
+        f"filters; {len(valid) - len(eligible)} were left out."
     )
 
 
@@ -250,13 +250,13 @@ def _why_none_qualified(
         if r.first_sentence_median_s > max_s:
             failures.append(f"{r.first_sentence_median_s:.2f}s")
         if r.discipline < min_disc:
-            failures.append(f"{r.discipline:.0%} de disciplina")
+            failures.append(f"{r.discipline:.0%} discipline")
         if r.speakable_wer > max_wer:
-            failures.append(f"{r.speakable_wer:.1%} de WER")
+            failures.append(f"{r.speakable_wer:.1%} WER")
         parts.append(f"{r.label} ({', '.join(failures)})")
     return (
-        f"Ninguno pasa los tres filtros ({max_s:.1f}s, {min_disc:.0%} de disciplina, "
-        f"{max_wer:.0%} de WER). En qué falla cada uno: " + "; ".join(parts) + "."
+        f"None passes all three filters ({max_s:.1f}s, {min_disc:.0%} discipline, "
+        f"{max_wer:.0%} WER). Where each one fails: " + "; ".join(parts) + "."
     )
 
 
@@ -266,8 +266,8 @@ def save(results: list[BrainResult], path: str | Path) -> Path:
     target.write_text(
         json.dumps(
             {
-                "fecha": datetime.now(UTC).isoformat(timespec="seconds"),
-                "resultados": [asdict(r) for r in results],
+                "date": datetime.now(UTC).isoformat(timespec="seconds"),
+                "results": [asdict(r) for r in results],
             },
             ensure_ascii=False,
             indent=2,
@@ -279,7 +279,7 @@ def save(results: list[BrainResult], path: str | Path) -> Path:
 
 def load(path: str | Path) -> list[BrainResult]:
     raw = json.loads(Path(path).read_text(encoding="utf-8"))
-    return [BrainResult(**r) for r in raw.get("resultados", [])]
+    return [BrainResult(**r) for r in raw.get("results", [])]
 
 
 def default_ears_and_mouth() -> tuple[Transcriber, Voice]:

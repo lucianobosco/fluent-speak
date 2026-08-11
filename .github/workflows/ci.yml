@@ -27,58 +27,86 @@ jobs:
           cache: pip
           cache-dependency-path: pyproject.toml
 
-      # portaudio hace falta para compilar pyaudio (extra `mic`)
-      - name: Instalar dependencias del sistema
+      # portaudio is needed to compile pyaudio (the `mic` extra)
+      - name: Install system dependencies
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends portaudio19-dev
 
-      # Sin tts-local a propósito: torch son 2,5 GB y ningún test lo toca
-      - name: Instalar el proyecto
+      # No tts-local on purpose: torch is 2.5 GB and no test touches it
+      - name: Install the project
         run: pip install -e ".[cloud,mic,dev]"
 
       - name: Lint
         run: ruff check src/ tests/
 
-      - name: Formato
+      - name: Format
         run: ruff format --check src/ tests/
 
-      - name: Tests
+      - name: Types
+        run: mypy
+
+      # The coverage gate lives in pyproject: fail_under = 100 over everything
+      # except the Streamlit layer. See AGENTS.md for why that line is drawn there.
+      - name: Tests and coverage
         run: pytest tests/ -v
 
-      # Los adapters importan sus dependencias pesadas de forma perezosa; si
-      # alguien lo rompe, la imagen slim y la suite dejan de arrancar
-      - name: Los tests no dependen de torch
+      # The adapters import their heavy dependencies lazily; if someone breaks
+      # that, the slim image and the suite both stop starting
+      - name: The tests do not depend on torch
         run: |
           python -c "
           import importlib.util, sys
           if importlib.util.find_spec('torch'):
-              sys.exit('torch se coló en el entorno de tests')
+              sys.exit('torch leaked into the test environment')
           "
 
+  leaks:
+    name: leaks
+    runs-on: ubuntu-latest
+    steps:
+      # The whole history, not just the diff: this is a public repository and a
+      # secret is just as published on the tenth commit back.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_CONFIG: .gitleaks.toml
+
   docker:
-    name: imagen docker
+    name: docker image
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
       - uses: docker/setup-buildx-action@v3
 
-      - name: Construir la imagen
+      # `cloud` only. The `mic` extra needs pyaudio and evdev, which want a C
+      # compiler and the portaudio headers that python:*-slim does not carry —
+      # and nothing imports them yet, because module 1, the recorder, does not
+      # exist. Building it here failed on every push for exactly that reason.
+      - name: Build the image
         uses: docker/build-push-action@v6
         with:
           context: .
-          build-args: EXTRAS=cloud,mic
+          build-args: EXTRAS=cloud
           push: false
           load: true
           tags: fluent-speak:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      - name: Comprobar que arranca
+      - name: Check that it starts
         run: |
-          docker run --rm fluent-speak:ci config
+          docker run --rm fluent-speak:ci --help
           docker run --rm --entrypoint python fluent-speak:ci -c "
-          from fluent_speak.application.providers import Providers
-          from fluent_speak.kernel.settings import load_settings
-          p = Providers.from_settings(load_settings())
-          print('providers OK:', type(p.llm).__name__, type(p.stt).__name__, type(p.tts).__name__)
+          from fluent_speak.brain import Brain, BrainConfig
+          from fluent_speak.transcriber import Transcriber, TranscriberConfig
+          from fluent_speak.voice import Voice, VoiceConfig
+          from fluent_speak.channel import Channel
+          # Building must name a concrete engine without loading it: that is what
+          # keeps the image slim and the suite fast.
+          print('modules OK:', Transcriber(TranscriberConfig()), Voice(VoiceConfig()),
+                Brain(BrainConfig()), Channel(client=object()))
           "
