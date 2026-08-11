@@ -5,56 +5,56 @@ build-backend = "hatchling.build"
 [project]
 name = "fluent-speak"
 version = "0.1.0"
-description = "Programa con la voz — conversational programming assistant (STT→LLM→TTS)"
+description = "A voice-driven programming assistant, measured rather than guessed (STT→LLM→TTS)"
 readme = "README.md"
 requires-python = ">=3.11"
 
-# Núcleo: lo que necesita la configuración por defecto (ollama + faster-whisper + edge-tts).
-# faster-whisper usa CTranslate2, NO torch: torch solo entra con el extra `tts-local`.
+# Core: what the default configuration needs (ollama + faster-whisper + edge-tts).
+# faster-whisper runs on CTranslate2, NOT torch: torch only arrives with the `tts-local` extra.
 dependencies = [
-    "httpx>=0.25",      # cliente HTTP de los adapters ollama/groq
-    "redis>=5.0",       # canal entre el simulador y la interfaz
+    "httpx>=0.25",      # HTTP client behind the ollama/groq adapters
+    "redis>=5.0",       # the channel between the simulator and the interface
     "faster-whisper",   # STT
-    "edge-tts",         # TTS por defecto
-    "numpy",            # conversión de audio
+    "edge-tts",         # default TTS
+    "numpy",            # audio conversion
     "streamlit",        # UI
     "typer",            # CLI
     "loguru",           # logging
-    "pandas",           # tabla del benchmark
+    "pandas",           # the benchmark table
 ]
 
 [project.optional-dependencies]
-# Motores de voz. Piper es local y ligero; edge va por red; xtts clona una voz
-# a cambio de arrastrar torch (~2 GB).
+# Voice engines. piper is local and light; edge goes over the network; xtts clones
+# a voice in exchange for dragging in torch (~2 GB).
 piper = ["piper-tts"]
 edge = ["edge-tts"]
-# torch va explícito: coqui-tts 0.27 dejó de declararlo y sin él el motor
-# arranca y falla al primer uso. transformers<5 porque usa isin_mps_friendly,
-# que desapareció en la 5.x.
+# torch is explicit: coqui-tts 0.27 stopped declaring it, and without it the engine
+# starts and fails on first use. transformers<5 because it uses isin_mps_friendly,
+# which disappeared in 5.x.
 xtts = ["coqui-tts[codec]", "transformers<5", "torch", "torchaudio"]
-# Proveedores LLM en la nube (Groq habla la API de OpenAI, así que comparten SDK)
+# Cloud LLM providers (Groq speaks the OpenAI API, so they share an SDK)
 cloud = ["openai>=1.0"]
-# TTS local: arrastra torch (~2,5 GB con CUDA). Instalá la rueda CPU si no tenés GPU:
+# Local TTS: drags in torch (~2.5 GB with CUDA). Install the CPU wheel if you have no GPU:
 #   pip install torch --index-url https://download.pytorch.org/whl/cpu
 #
-# Dos restricciones que no declara coqui-tts y sin las cuales `from TTS.api import TTS`
-# falla nada más importar:
-#   - transformers<5: usa isin_mps_friendly, que desapareció en la 5.x
-#   - extra [codec]: desde torch 2.9 la E/S de audio necesita torchcodec
+# Two constraints coqui-tts does not declare, without which `from TTS.api import TTS`
+# fails on import alone:
+#   - transformers<5: it uses isin_mps_friendly, which disappeared in 5.x
+#   - the [codec] extra: since torch 2.9, audio I/O needs torchcodec
 tts-local = ["coqui-tts[codec]", "transformers<5"]
-# Aceleración por GPU de faster-whisper. ctranslate2 enlaza con cuBLAS y cuDNN
-# en tiempo de ejecución y no los declara nadie, así que van aquí.
-# Requiere driver NVIDIA en el host y el runtime nvidia en Docker.
+# GPU acceleration for faster-whisper. ctranslate2 links against cuBLAS and cuDNN
+# at runtime and nobody declares them, so they live here.
+# Needs the NVIDIA driver on the host and the nvidia runtime in Docker.
 gpu = ["nvidia-cublas-cu12", "nvidia-cudnn-cu12"]
-# Verificación de locutor: solo atender a la voz del dueño. onnxruntime ya lo
-# arrastra faster-whisper, pero se declara porque este extra depende de él.
+# Speaker verification: only listen to the owner's voice. faster-whisper already
+# pulls onnxruntime in, but it is declared because this extra depends on it.
 speaker = ["onnxruntime", "kaldi-native-fbank"]
-# Captura de micrófono local y tecla global.
-# webrtcvad-wheels en vez de webrtcvad: el paquete original importa pkg_resources,
-# que setuptools 81+ ya no expone, así que `import webrtcvad` falla en Python 3.12.
-# El fork expone el mismo módulo y además trae ruedas precompiladas.
+# Local microphone capture and a global hotkey.
+# webrtcvad-wheels rather than webrtcvad: the original package imports pkg_resources,
+# which setuptools 81+ no longer exposes, so `import webrtcvad` fails on Python 3.12.
+# The fork exposes the same module and ships prebuilt wheels.
 mic = ["pyaudio", "webrtcvad-wheels", "sounddevice", "pynput"]
-dev = ["pytest", "pytest-asyncio", "ruff"]
+dev = ["pytest", "pytest-asyncio", "pytest-cov", "mypy", "ruff"]
 all = ["fluent-speak[cloud,tts-local,mic,gpu,speaker,dev]"]
 
 [project.scripts]
@@ -64,8 +64,8 @@ fluent-speak = "fluent_speak.cli:main"
 line-length = 100
 target-version = "py311"
 
-# Conjunto explícito: los defaults de ruff cambian entre versiones y eso rompería
-# el CI sin que nadie haya tocado el código.
+# An explicit set: ruff's defaults change between versions, and that would break CI
+# without anyone having touched the code.
 [tool.ruff.lint]
 select = [
     "E",    # pycodestyle
@@ -74,15 +74,53 @@ select = [
     "UP",   # pyupgrade
     "B",    # bugbear
     "SIM",  # simplify
-    "RUF",  # reglas propias de ruff
-    "BLE",  # except Exception a pelo
+    "RUF",  # ruff's own rules
+    "BLE",  # bare `except Exception`
 ]
-# Los prompts de la CLI usan › a propósito
+# The CLI prompts use › deliberately
 allowed-confusables = ["›", "×", "·"]
 
 [tool.ruff.lint.per-file-ignores]
-# Los tests tocan helpers privados a propósito y usan asserts por todas partes
+# The tests reach into private helpers on purpose and assert everywhere
 "tests/**" = ["S101"]
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
+addopts = "--cov --cov-report=term-missing"
+
+[tool.mypy]
+python_version = "3.11"
+files = ["src", "tests"]
+strict = true
+# The third-party half of this project has no types worth trusting: faster-whisper,
+# coqui-tts, piper and streamlit ship none. They are all reached through a Protocol
+# and a lazy import, so the untyped edge stops at the adapter.
+ignore_missing_imports = true
+# Nothing here is a package boundary anyone imports as a library.
+disallow_untyped_decorators = false
+
+[[tool.mypy.overrides]]
+# The Streamlit pages are declarative glue: every call returns Any, and annotating
+# them would be annotating streamlit.
+module = "fluent_speak.ui.*"
+disallow_untyped_defs = false
+
+[tool.coverage.run]
+source = ["fluent_speak"]
+branch = true
+omit = [
+    # The Streamlit layer is drawn, not computed. See AGENTS.md.
+    "*/fluent_speak/ui/*",
+]
+
+[tool.coverage.report]
+# The logic is covered completely or the build fails. The modules under test are the
+# ones where a mistake is silent: a WER computed wrong, a turn lost on the channel.
+fail_under = 100
+show_missing = true
+skip_covered = true
+exclude_also = [
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+    "\\.\\.\\.$",
+]

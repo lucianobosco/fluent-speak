@@ -26,9 +26,21 @@ Thumbs.db
 # Disabled git repo (backup)
 .git_disabled/
 
-#.env
+# Secrets and local settings
 *.log
 .env
 
-# Muestras de audio del benchmark (se descargan, no se versionan)
+# Test and type-check output
+.coverage
+coverage.xml
+htmlcov/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# The list of names that must not be published. Inside the repository it would be
+# the leak itself; see .leakwords.local.example.
+.leakwords.local
+
+# Benchmark audio samples: downloaded by `make data`, not versioned (~530 MB)
 data/
