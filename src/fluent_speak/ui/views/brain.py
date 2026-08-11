@@ -32,6 +32,15 @@ if source is None:
 results = load_results(
     source, lambda c: [brain_runner.BrainResult(**r) for r in c.get("results", [])]
 )
+if not results:
+    st.info(
+        f"`{source.name}` carries no results. A sweep that measured nothing leaves an "
+        "empty file behind — and so does one saved by an older version of this project, "
+        "which used different keys. Run the sweep again to write a fresh one."
+    )
+    st.stop()
+
+
 valid = [r for r in results if not r.error]
 
 wait_cap = remembered("cap_wait", 1.0)
@@ -101,8 +110,8 @@ st.dataframe(
                 "Model": r.model,
                 "First sentence (s)": round(r.first_sentence_median_s, 2),
                 "Worst case (s)": round(r.first_sentence_worst_s, 2),
-                "Discipline": r.discipline,
-                "Speakable WER": r.speakable_wer,
+                "Discipline": r.discipline * 100,
+                "Speakable WER": r.speakable_wer * 100,
                 "Tokens/s": round(r.tokens_per_s, 1),
                 "VRAM (MB)": r.vram_mb,
                 "Error": r.error or "",
@@ -113,11 +122,14 @@ st.dataframe(
     width="stretch",
     hide_index=True,
     column_config={
+        # Percentages, and Streamlit's printf format does not scale a fraction:
+        # 0.875 with "%.0f%%" prints "1%". Scaled here instead, so the bar and
+        # the number agree and the CSV download reads the same as the screen.
         "Discipline": st.column_config.ProgressColumn(
-            "Discipline", format="%.0f%%", min_value=0.0, max_value=1.0
+            "Discipline", format="%.0f%%", min_value=0.0, max_value=100.0
         ),
         "Speakable WER": st.column_config.ProgressColumn(
-            "Speakable WER", format="%.1f%%", min_value=0.0, max_value=1.0
+            "Speakable WER", format="%.1f%%", min_value=0.0, max_value=100.0
         ),
     },
 )

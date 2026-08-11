@@ -16,8 +16,9 @@ build/
 .agents/
 .claude/
 
-# Streamlit
-.streamlit/
+# Streamlit: the theme ships (the UI is designed dark and hard-codes it), only
+# the secrets file stays out
+.streamlit/secrets.toml
 
 # OS
 .DS_Store

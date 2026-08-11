@@ -50,8 +50,15 @@ def pick_measurement(fresh: Path, pattern: str) -> Path | None:
 
 
 @st.cache_data(show_spinner=False)
-def _read_text(path: str, _mtime: float) -> str:
-    """The mtime is part of the key: touching the file invalidates only its cache entry."""
+def _read_text(path: str, mtime: float) -> str:
+    """The mtime is part of the key, so re-saving a sweep invalidates just that entry.
+
+    `mtime` must NOT be named `_mtime`: Streamlit deliberately leaves out of the
+    cache key any argument whose name starts with an underscore, which is how you
+    pass it something unhashable. Called that way the key was the path alone, the
+    cache never expired, and `make save` left the page showing the previous numbers
+    until the server was restarted.
+    """
     return Path(path).read_text(encoding="utf-8")
 
 
